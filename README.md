@@ -522,3 +522,19 @@ The application is pre-configured for one-click deployment on [Render](https://r
 
 > [!NOTE]
 > On Render's Free tier, services spin down after 15 minutes of inactivity. When a new request arrives, a cold start takes approximately 30–50 seconds to initialize the container and load the PyTorch model into memory. Subsequent requests respond instantly.
+
+---
+
+## 27. Current Production M1 OCR System (Backup & Restoration)
+
+The active production OCR deployment on [Render](https://tamil-handwritten-unicode.onrender.com) runs the **TamilCRNN M1** word-level OCR engine coupled with an adaptive full-page line/word segmentation pipeline.
+
+- **Authoritative Checkpoint:** `checkpoints/crnn/best_model.pt` (Tracked via Git LFS, SHA-256: `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`)
+- **CTC Vocabulary:** `checkpoints/crnn/tamil_ctc_char_vocab.json` (73 classes, blank index 0)
+- **Model Architecture:** `TamilCRNN` in `src/models/crnn.py` (5-layer CNN + 2-layer Bidirectional LSTM + Linear, 4.35M parameters)
+- **Full Pipeline Flow:** Document Image $\to$ `PageSegmenter` Line Segmentation $\to$ Vertical Word Segmentation $\to$ Word Crop Illumination/Bilinear Preprocessing $\to$ `TamilCRNN` Forward Pass $\to$ CTC Greedy Decode $\to$ Geminate Virama Repair & Unicode NFC Normalization.
+- **Automated Test Suite:** `pytest tests/test_render_ocr_production.py -v` (10 passing integration tests)
+
+For complete technical specifications, architecture diagrams, remote reproduction scripts, and cloud GPU deployment instructions, consult the official snapshot documentation:
+👉 **[docs/PRODUCTION_M1_BACKUP.md](docs/PRODUCTION_M1_BACKUP.md)**
+
