@@ -1,0 +1,1122 @@
+{
+  "total_raw_vocab": 13294,
+  "unique_nfc_vocab": 13290,
+  "non_nfc_count": 41,
+  "all_encode_identically_after_nfc": true,
+  "nfc_collision_groups": [
+    {
+      "nfc_word": "கோடை",
+      "nfc_codepoints": "U+0B95 U+0BCB U+0B9F U+0BC8",
+      "colliding_vocab_entries": [
+        {
+          "vocab_id": 4641,
+          "raw_word": "கோடை",
+          "raw_codepoints": "U+0B95 U+0BC7 U+0BBE U+0B9F U+0BC8",
+          "counts": {
+            "train": 8,
+            "val": 1,
+            "test": 0
+          }
+        },
+        {
+          "vocab_id": 4859,
+          "raw_word": "கோடை",
+          "raw_codepoints": "U+0B95 U+0BCB U+0B9F U+0BC8",
+          "counts": {
+            "train": 6,
+            "val": 1,
+            "test": 3
+          }
+        }
+      ]
+    },
+    {
+      "nfc_word": "தொடர்ந்து",
+      "nfc_codepoints": "U+0BA4 U+0BCA U+0B9F U+0BB0 U+0BCD U+0BA8 U+0BCD U+0BA4 U+0BC1",
+      "colliding_vocab_entries": [
+        {
+          "vocab_id": 7290,
+          "raw_word": "தொடர்ந்து",
+          "raw_codepoints": "U+0BA4 U+0BC6 U+0BBE U+0B9F U+0BB0 U+0BCD U+0BA8 U+0BCD U+0BA4 U+0BC1",
+          "counts": {
+            "train": 6,
+            "val": 0,
+            "test": 0
+          }
+        },
+        {
+          "vocab_id": 7425,
+          "raw_word": "தொடர்ந்து",
+          "raw_codepoints": "U+0BA4 U+0BCA U+0B9F U+0BB0 U+0BCD U+0BA8 U+0BCD U+0BA4 U+0BC1",
+          "counts": {
+            "train": 6,
+            "val": 0,
+            "test": 1
+          }
+        }
+      ]
+    },
+    {
+      "nfc_word": "பொருள்கள்",
+      "nfc_codepoints": "U+0BAA U+0BCA U+0BB0 U+0BC1 U+0BB3 U+0BCD U+0B95 U+0BB3 U+0BCD",
+      "colliding_vocab_entries": [
+        {
+          "vocab_id": 9895,
+          "raw_word": "பொருள்கள்",
+          "raw_codepoints": "U+0BAA U+0BC6 U+0BBE U+0BB0 U+0BC1 U+0BB3 U+0BCD U+0B95 U+0BB3 U+0BCD",
+          "counts": {
+            "train": 6,
+            "val": 2,
+            "test": 1
+          }
+        },
+        {
+          "vocab_id": 10064,
+          "raw_word": "பொருள்கள்",
+          "raw_codepoints": "U+0BAA U+0BCA U+0BB0 U+0BC1 U+0BB3 U+0BCD U+0B95 U+0BB3 U+0BCD",
+          "counts": {
+            "train": 8,
+            "val": 0,
+            "test": 1
+          }
+        }
+      ]
+    },
+    {
+      "nfc_word": "பொழுதும்",
+      "nfc_codepoints": "U+0BAA U+0BCA U+0BB4 U+0BC1 U+0BA4 U+0BC1 U+0BAE U+0BCD",
+      "colliding_vocab_entries": [
+        {
+          "vocab_id": 9896,
+          "raw_word": "பொழுதும்",
+          "raw_codepoints": "U+0BAA U+0BC6 U+0BBE U+0BB4 U+0BC1 U+0BA4 U+0BC1 U+0BAE U+0BCD",
+          "counts": {
+            "train": 7,
+            "val": 0,
+            "test": 0
+          }
+        },
+        {
+          "vocab_id": 10096,
+          "raw_word": "பொழுதும்",
+          "raw_codepoints": "U+0BAA U+0BCA U+0BB4 U+0BC1 U+0BA4 U+0BC1 U+0BAE U+0BCD",
+          "counts": {
+            "train": 8,
+            "val": 0,
+            "test": 2
+          }
+        }
+      ]
+    }
+  ],
+  "non_nfc_entries": [
+    {
+      "vocab_id": 62,
+      "raw_word": "அங்கோர்",
+      "raw_codepoints": "U+0B85 U+0B99 U+0BCD U+0B95 U+0BC7 U+0BBE U+0BB0 U+0BCD",
+      "nfc_word": "அங்கோர்",
+      "nfc_codepoints": "U+0B85 U+0B99 U+0BCD U+0B95 U+0BCB U+0BB0 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        3,
+        16,
+        49,
+        15,
+        47,
+        28,
+        49
+      ],
+      "counts_by_split": {
+        "train": 0,
+        "val": 0,
+        "test": 5
+      }
+    },
+    {
+      "vocab_id": 300,
+      "raw_word": "அதிலொருவர்",
+      "raw_codepoints": "U+0B85 U+0BA4 U+0BBF U+0BB2 U+0BC6 U+0BBE U+0BB0 U+0BC1 U+0BB5 U+0BB0 U+0BCD",
+      "nfc_word": "அதிலொருவர்",
+      "nfc_codepoints": "U+0B85 U+0BA4 U+0BBF U+0BB2 U+0BCA U+0BB0 U+0BC1 U+0BB5 U+0BB0 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        3,
+        22,
+        39,
+        30,
+        46,
+        28,
+        41,
+        33,
+        28,
+        49
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 1,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 748,
+      "raw_word": "அலட்டிக்கொள்ளாமல்",
+      "raw_codepoints": "U+0B85 U+0BB2 U+0B9F U+0BCD U+0B9F U+0BBF U+0B95 U+0BCD U+0B95 U+0BC6 U+0BBE U+0BB3 U+0BCD U+0BB3 U+0BBE U+0BAE U+0BB2 U+0BCD",
+      "nfc_word": "அலட்டிக்கொள்ளாமல்",
+      "nfc_codepoints": "U+0B85 U+0BB2 U+0B9F U+0BCD U+0B9F U+0BBF U+0B95 U+0BCD U+0B95 U+0BCA U+0BB3 U+0BCD U+0BB3 U+0BBE U+0BAE U+0BB2 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        3,
+        30,
+        20,
+        49,
+        20,
+        39,
+        15,
+        49,
+        15,
+        46,
+        31,
+        49,
+        31,
+        38,
+        26,
+        30,
+        49
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 1,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 2049,
+      "raw_word": "உணர்ந்துகொள்ளும்வகையில்",
+      "raw_codepoints": "U+0B89 U+0BA3 U+0BB0 U+0BCD U+0BA8 U+0BCD U+0BA4 U+0BC1 U+0B95 U+0BC6 U+0BBE U+0BB3 U+0BCD U+0BB3 U+0BC1 U+0BAE U+0BCD U+0BB5 U+0B95 U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD",
+      "nfc_word": "உணர்ந்துகொள்ளும்வகையில்",
+      "nfc_codepoints": "U+0B89 U+0BA3 U+0BB0 U+0BCD U+0BA8 U+0BCD U+0BA4 U+0BC1 U+0B95 U+0BCA U+0BB3 U+0BCD U+0BB3 U+0BC1 U+0BAE U+0BCD U+0BB5 U+0B95 U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        7,
+        21,
+        28,
+        49,
+        23,
+        49,
+        22,
+        41,
+        15,
+        46,
+        31,
+        49,
+        31,
+        41,
+        26,
+        49,
+        33,
+        15,
+        45,
+        27,
+        39,
+        30,
+        49
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 1,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 2732,
+      "raw_word": "எரிபொருள்",
+      "raw_codepoints": "U+0B8E U+0BB0 U+0BBF U+0BAA U+0BC6 U+0BBE U+0BB0 U+0BC1 U+0BB3 U+0BCD",
+      "nfc_word": "எரிபொருள்",
+      "nfc_codepoints": "U+0B8E U+0BB0 U+0BBF U+0BAA U+0BCA U+0BB0 U+0BC1 U+0BB3 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        9,
+        28,
+        39,
+        25,
+        46,
+        28,
+        41,
+        31,
+        49
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 0,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 2762,
+      "raw_word": "எல்லோரும்",
+      "raw_codepoints": "U+0B8E U+0BB2 U+0BCD U+0BB2 U+0BC7 U+0BBE U+0BB0 U+0BC1 U+0BAE U+0BCD",
+      "nfc_word": "எல்லோரும்",
+      "nfc_codepoints": "U+0B8E U+0BB2 U+0BCD U+0BB2 U+0BCB U+0BB0 U+0BC1 U+0BAE U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        9,
+        30,
+        49,
+        30,
+        47,
+        28,
+        41,
+        26,
+        49
+      ],
+      "counts_by_split": {
+        "train": 4,
+        "val": 1,
+        "test": 2
+      }
+    },
+    {
+      "vocab_id": 3357,
+      "raw_word": "கணடுகொண்டிருக்க",
+      "raw_codepoints": "U+0B95 U+0BA3 U+0B9F U+0BC1 U+0B95 U+0BC6 U+0BBE U+0BA3 U+0BCD U+0B9F U+0BBF U+0BB0 U+0BC1 U+0B95 U+0BCD U+0B95",
+      "nfc_word": "கணடுகொண்டிருக்க",
+      "nfc_codepoints": "U+0B95 U+0BA3 U+0B9F U+0BC1 U+0B95 U+0BCA U+0BA3 U+0BCD U+0B9F U+0BBF U+0BB0 U+0BC1 U+0B95 U+0BCD U+0B95",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        15,
+        21,
+        20,
+        41,
+        15,
+        46,
+        21,
+        49,
+        20,
+        39,
+        28,
+        41,
+        15,
+        49,
+        15
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 0,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 4574,
+      "raw_word": "கொடியை",
+      "raw_codepoints": "U+0B95 U+0BC6 U+0BBE U+0B9F U+0BBF U+0BAF U+0BC8",
+      "nfc_word": "கொடியை",
+      "nfc_codepoints": "U+0B95 U+0BCA U+0B9F U+0BBF U+0BAF U+0BC8",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        15,
+        46,
+        20,
+        39,
+        27,
+        45
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 4575,
+      "raw_word": "கொடுக்கும்போது",
+      "raw_codepoints": "U+0B95 U+0BC6 U+0BBE U+0B9F U+0BC1 U+0B95 U+0BCD U+0B95 U+0BC1 U+0BAE U+0BCD U+0BAA U+0BCB U+0BA4 U+0BC1",
+      "nfc_word": "கொடுக்கும்போது",
+      "nfc_codepoints": "U+0B95 U+0BCA U+0B9F U+0BC1 U+0B95 U+0BCD U+0B95 U+0BC1 U+0BAE U+0BCD U+0BAA U+0BCB U+0BA4 U+0BC1",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        15,
+        46,
+        20,
+        41,
+        15,
+        49,
+        15,
+        41,
+        26,
+        49,
+        25,
+        47,
+        22,
+        41
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 4576,
+      "raw_word": "கொண்ட",
+      "raw_codepoints": "U+0B95 U+0BC6 U+0BBE U+0BA3 U+0BCD U+0B9F",
+      "nfc_word": "கொண்ட",
+      "nfc_codepoints": "U+0B95 U+0BCA U+0BA3 U+0BCD U+0B9F",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        15,
+        46,
+        21,
+        49,
+        20
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 4577,
+      "raw_word": "கொண்டிருக்கிறோம்",
+      "raw_codepoints": "U+0B95 U+0BC6 U+0BBE U+0BA3 U+0BCD U+0B9F U+0BBF U+0BB0 U+0BC1 U+0B95 U+0BCD U+0B95 U+0BBF U+0BB1 U+0BCB U+0BAE U+0BCD",
+      "nfc_word": "கொண்டிருக்கிறோம்",
+      "nfc_codepoints": "U+0B95 U+0BCA U+0BA3 U+0BCD U+0B9F U+0BBF U+0BB0 U+0BC1 U+0B95 U+0BCD U+0B95 U+0BBF U+0BB1 U+0BCB U+0BAE U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        15,
+        46,
+        21,
+        49,
+        20,
+        39,
+        28,
+        41,
+        15,
+        49,
+        15,
+        39,
+        29,
+        47,
+        26,
+        49
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 2,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 4578,
+      "raw_word": "கொள்ள",
+      "raw_codepoints": "U+0B95 U+0BC6 U+0BBE U+0BB3 U+0BCD U+0BB3",
+      "nfc_word": "கொள்ள",
+      "nfc_codepoints": "U+0B95 U+0BCA U+0BB3 U+0BCD U+0BB3",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        15,
+        46,
+        31,
+        49,
+        31
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 1,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 4641,
+      "raw_word": "கோடை",
+      "raw_codepoints": "U+0B95 U+0BC7 U+0BBE U+0B9F U+0BC8",
+      "nfc_word": "கோடை",
+      "nfc_codepoints": "U+0B95 U+0BCB U+0B9F U+0BC8",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        15,
+        47,
+        20,
+        45
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 1,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 5037,
+      "raw_word": "சத்யஜோதி",
+      "raw_codepoints": "U+0B9A U+0BA4 U+0BCD U+0BAF U+0B9C U+0BC7 U+0BBE U+0BA4 U+0BBF",
+      "nfc_word": "சத்யஜோதி",
+      "nfc_codepoints": "U+0B9A U+0BA4 U+0BCD U+0BAF U+0B9C U+0BCB U+0BA4 U+0BBF",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        17,
+        22,
+        49,
+        27,
+        18,
+        47,
+        22,
+        39
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 0,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 6336,
+      "raw_word": "டொரன்டோவில்",
+      "raw_codepoints": "U+0B9F U+0BC6 U+0BBE U+0BB0 U+0BA9 U+0BCD U+0B9F U+0BCB U+0BB5 U+0BBF U+0BB2 U+0BCD",
+      "nfc_word": "டொரன்டோவில்",
+      "nfc_codepoints": "U+0B9F U+0BCA U+0BB0 U+0BA9 U+0BCD U+0B9F U+0BCB U+0BB5 U+0BBF U+0BB2 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        20,
+        46,
+        28,
+        24,
+        49,
+        20,
+        47,
+        33,
+        39,
+        30,
+        49
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 0,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 7288,
+      "raw_word": "தொடங்க",
+      "raw_codepoints": "U+0BA4 U+0BC6 U+0BBE U+0B9F U+0B99 U+0BCD U+0B95",
+      "nfc_word": "தொடங்க",
+      "nfc_codepoints": "U+0BA4 U+0BCA U+0B9F U+0B99 U+0BCD U+0B95",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        46,
+        20,
+        16,
+        49,
+        15
+      ],
+      "counts_by_split": {
+        "train": 9,
+        "val": 0,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 7289,
+      "raw_word": "தொடர்கின்றது",
+      "raw_codepoints": "U+0BA4 U+0BC6 U+0BBE U+0B9F U+0BB0 U+0BCD U+0B95 U+0BBF U+0BA9 U+0BCD U+0BB1 U+0BA4 U+0BC1",
+      "nfc_word": "தொடர்கின்றது",
+      "nfc_codepoints": "U+0BA4 U+0BCA U+0B9F U+0BB0 U+0BCD U+0B95 U+0BBF U+0BA9 U+0BCD U+0BB1 U+0BA4 U+0BC1",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        46,
+        20,
+        28,
+        49,
+        15,
+        39,
+        24,
+        49,
+        29,
+        22,
+        41
+      ],
+      "counts_by_split": {
+        "train": 5,
+        "val": 2,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 7290,
+      "raw_word": "தொடர்ந்து",
+      "raw_codepoints": "U+0BA4 U+0BC6 U+0BBE U+0B9F U+0BB0 U+0BCD U+0BA8 U+0BCD U+0BA4 U+0BC1",
+      "nfc_word": "தொடர்ந்து",
+      "nfc_codepoints": "U+0BA4 U+0BCA U+0B9F U+0BB0 U+0BCD U+0BA8 U+0BCD U+0BA4 U+0BC1",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        46,
+        20,
+        28,
+        49,
+        23,
+        49,
+        22,
+        41
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 7291,
+      "raw_word": "தொழிற்துறையில்",
+      "raw_codepoints": "U+0BA4 U+0BC6 U+0BBE U+0BB4 U+0BBF U+0BB1 U+0BCD U+0BA4 U+0BC1 U+0BB1 U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD",
+      "nfc_word": "தொழிற்துறையில்",
+      "nfc_codepoints": "U+0BA4 U+0BCA U+0BB4 U+0BBF U+0BB1 U+0BCD U+0BA4 U+0BC1 U+0BB1 U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        46,
+        32,
+        39,
+        29,
+        49,
+        22,
+        41,
+        29,
+        45,
+        27,
+        39,
+        30,
+        49
+      ],
+      "counts_by_split": {
+        "train": 0,
+        "val": 0,
+        "test": 5
+      }
+    },
+    {
+      "vocab_id": 7292,
+      "raw_word": "தொழில்துறை",
+      "raw_codepoints": "U+0BA4 U+0BC6 U+0BBE U+0BB4 U+0BBF U+0BB2 U+0BCD U+0BA4 U+0BC1 U+0BB1 U+0BC8",
+      "nfc_word": "தொழில்துறை",
+      "nfc_codepoints": "U+0BA4 U+0BCA U+0BB4 U+0BBF U+0BB2 U+0BCD U+0BA4 U+0BC1 U+0BB1 U+0BC8",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        46,
+        32,
+        39,
+        30,
+        49,
+        22,
+        41,
+        29,
+        45
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 7293,
+      "raw_word": "தொழுதே",
+      "raw_codepoints": "U+0BA4 U+0BC6 U+0BBE U+0BB4 U+0BC1 U+0BA4 U+0BC7",
+      "nfc_word": "தொழுதே",
+      "nfc_codepoints": "U+0BA4 U+0BCA U+0BB4 U+0BC1 U+0BA4 U+0BC7",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        46,
+        32,
+        41,
+        22,
+        44
+      ],
+      "counts_by_split": {
+        "train": 5,
+        "val": 2,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 7367,
+      "raw_word": "தேவையில்லாதுபோயிற்று",
+      "raw_codepoints": "U+0BA4 U+0BC7 U+0BB5 U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD U+0BB2 U+0BBE U+0BA4 U+0BC1 U+0BAA U+0BC7 U+0BBE U+0BAF U+0BBF U+0BB1 U+0BCD U+0BB1 U+0BC1",
+      "nfc_word": "தேவையில்லாதுபோயிற்று",
+      "nfc_codepoints": "U+0BA4 U+0BC7 U+0BB5 U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD U+0BB2 U+0BBE U+0BA4 U+0BC1 U+0BAA U+0BCB U+0BAF U+0BBF U+0BB1 U+0BCD U+0BB1 U+0BC1",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        44,
+        33,
+        45,
+        27,
+        39,
+        30,
+        49,
+        30,
+        38,
+        22,
+        41,
+        25,
+        47,
+        27,
+        39,
+        29,
+        49,
+        29,
+        41
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 7369,
+      "raw_word": "தோண்டுவதற்கான",
+      "raw_codepoints": "U+0BA4 U+0BC7 U+0BBE U+0BA3 U+0BCD U+0B9F U+0BC1 U+0BB5 U+0BA4 U+0BB1 U+0BCD U+0B95 U+0BBE U+0BA9",
+      "nfc_word": "தோண்டுவதற்கான",
+      "nfc_codepoints": "U+0BA4 U+0BCB U+0BA3 U+0BCD U+0B9F U+0BC1 U+0BB5 U+0BA4 U+0BB1 U+0BCD U+0B95 U+0BBE U+0BA9",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        47,
+        21,
+        49,
+        20,
+        41,
+        33,
+        22,
+        29,
+        49,
+        15,
+        38,
+        24
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 2,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 7370,
+      "raw_word": "தோன்றும்",
+      "raw_codepoints": "U+0BA4 U+0BC7 U+0BBE U+0BA9 U+0BCD U+0BB1 U+0BC1 U+0BAE U+0BCD",
+      "nfc_word": "தோன்றும்",
+      "nfc_codepoints": "U+0BA4 U+0BCB U+0BA9 U+0BCD U+0BB1 U+0BC1 U+0BAE U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        22,
+        47,
+        24,
+        49,
+        29,
+        41,
+        26,
+        49
+      ],
+      "counts_by_split": {
+        "train": 4,
+        "val": 1,
+        "test": 3
+      }
+    },
+    {
+      "vocab_id": 7761,
+      "raw_word": "நற்சொல்",
+      "raw_codepoints": "U+0BA8 U+0BB1 U+0BCD U+0B9A U+0BC6 U+0BBE U+0BB2 U+0BCD",
+      "nfc_word": "நற்சொல்",
+      "nfc_codepoints": "U+0BA8 U+0BB1 U+0BCD U+0B9A U+0BCA U+0BB2 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        23,
+        29,
+        49,
+        17,
+        46,
+        30,
+        49
+      ],
+      "counts_by_split": {
+        "train": 9,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 8347,
+      "raw_word": "நோக்கிச்",
+      "raw_codepoints": "U+0BA8 U+0BC7 U+0BBE U+0B95 U+0BCD U+0B95 U+0BBF U+0B9A U+0BCD",
+      "nfc_word": "நோக்கிச்",
+      "nfc_codepoints": "U+0BA8 U+0BCB U+0B95 U+0BCD U+0B95 U+0BBF U+0B9A U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        23,
+        47,
+        15,
+        49,
+        15,
+        39,
+        17,
+        49
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 1,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 9559,
+      "raw_word": "புதுக்கோட்டையில்",
+      "raw_codepoints": "U+0BAA U+0BC1 U+0BA4 U+0BC1 U+0B95 U+0BCD U+0B95 U+0BC7 U+0BBE U+0B9F U+0BCD U+0B9F U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD",
+      "nfc_word": "புதுக்கோட்டையில்",
+      "nfc_codepoints": "U+0BAA U+0BC1 U+0BA4 U+0BC1 U+0B95 U+0BCD U+0B95 U+0BCB U+0B9F U+0BCD U+0B9F U+0BC8 U+0BAF U+0BBF U+0BB2 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        41,
+        22,
+        41,
+        15,
+        49,
+        15,
+        47,
+        20,
+        49,
+        20,
+        45,
+        27,
+        39,
+        30,
+        49
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 0,
+        "test": 2
+      }
+    },
+    {
+      "vocab_id": 9892,
+      "raw_word": "பொதுக்குழு",
+      "raw_codepoints": "U+0BAA U+0BC6 U+0BBE U+0BA4 U+0BC1 U+0B95 U+0BCD U+0B95 U+0BC1 U+0BB4 U+0BC1",
+      "nfc_word": "பொதுக்குழு",
+      "nfc_codepoints": "U+0BAA U+0BCA U+0BA4 U+0BC1 U+0B95 U+0BCD U+0B95 U+0BC1 U+0BB4 U+0BC1",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        46,
+        22,
+        41,
+        15,
+        49,
+        15,
+        41,
+        32,
+        41
+      ],
+      "counts_by_split": {
+        "train": 9,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 9893,
+      "raw_word": "பொருட்டு",
+      "raw_codepoints": "U+0BAA U+0BC6 U+0BBE U+0BB0 U+0BC1 U+0B9F U+0BCD U+0B9F U+0BC1",
+      "nfc_word": "பொருட்டு",
+      "nfc_codepoints": "U+0BAA U+0BCA U+0BB0 U+0BC1 U+0B9F U+0BCD U+0B9F U+0BC1",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        46,
+        28,
+        41,
+        20,
+        49,
+        20,
+        41
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 2,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 9894,
+      "raw_word": "பொருள்",
+      "raw_codepoints": "U+0BAA U+0BC6 U+0BBE U+0BB0 U+0BC1 U+0BB3 U+0BCD",
+      "nfc_word": "பொருள்",
+      "nfc_codepoints": "U+0BAA U+0BCA U+0BB0 U+0BC1 U+0BB3 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        46,
+        28,
+        41,
+        31,
+        49
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 1,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 9895,
+      "raw_word": "பொருள்கள்",
+      "raw_codepoints": "U+0BAA U+0BC6 U+0BBE U+0BB0 U+0BC1 U+0BB3 U+0BCD U+0B95 U+0BB3 U+0BCD",
+      "nfc_word": "பொருள்கள்",
+      "nfc_codepoints": "U+0BAA U+0BCA U+0BB0 U+0BC1 U+0BB3 U+0BCD U+0B95 U+0BB3 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        46,
+        28,
+        41,
+        31,
+        49,
+        15,
+        31,
+        49
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 2,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 9896,
+      "raw_word": "பொழுதும்",
+      "raw_codepoints": "U+0BAA U+0BC6 U+0BBE U+0BB4 U+0BC1 U+0BA4 U+0BC1 U+0BAE U+0BCD",
+      "nfc_word": "பொழுதும்",
+      "nfc_codepoints": "U+0BAA U+0BCA U+0BB4 U+0BC1 U+0BA4 U+0BC1 U+0BAE U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        46,
+        32,
+        41,
+        22,
+        41,
+        26,
+        49
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 9897,
+      "raw_word": "பௌத்தம்",
+      "raw_codepoints": "U+0BAA U+0BC6 U+0BD7 U+0BA4 U+0BCD U+0BA4 U+0BAE U+0BCD",
+      "nfc_word": "பௌத்தம்",
+      "nfc_codepoints": "U+0BAA U+0BCC U+0BA4 U+0BCD U+0BA4 U+0BAE U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        48,
+        22,
+        49,
+        22,
+        26,
+        49
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 9983,
+      "raw_word": "போன்றவள்",
+      "raw_codepoints": "U+0BAA U+0BC7 U+0BBE U+0BA9 U+0BCD U+0BB1 U+0BB5 U+0BB3 U+0BCD",
+      "nfc_word": "போன்றவள்",
+      "nfc_codepoints": "U+0BAA U+0BCB U+0BA9 U+0BCD U+0BB1 U+0BB5 U+0BB3 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        47,
+        24,
+        49,
+        29,
+        33,
+        31,
+        49
+      ],
+      "counts_by_split": {
+        "train": 7,
+        "val": 0,
+        "test": 2
+      }
+    },
+    {
+      "vocab_id": 9984,
+      "raw_word": "போர்",
+      "raw_codepoints": "U+0BAA U+0BC7 U+0BBE U+0BB0 U+0BCD",
+      "nfc_word": "போர்",
+      "nfc_codepoints": "U+0BAA U+0BCB U+0BB0 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        47,
+        28,
+        49
+      ],
+      "counts_by_split": {
+        "train": 0,
+        "val": 0,
+        "test": 5
+      }
+    },
+    {
+      "vocab_id": 9985,
+      "raw_word": "போலீஸ்",
+      "raw_codepoints": "U+0BAA U+0BC7 U+0BBE U+0BB2 U+0BC0 U+0BB8 U+0BCD",
+      "nfc_word": "போலீஸ்",
+      "nfc_codepoints": "U+0BAA U+0BCB U+0BB2 U+0BC0 U+0BB8 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        25,
+        47,
+        30,
+        40,
+        36,
+        49
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 1,
+        "test": 2
+      }
+    },
+    {
+      "vocab_id": 11284,
+      "raw_word": "மொத்த",
+      "raw_codepoints": "U+0BAE U+0BC6 U+0BBE U+0BA4 U+0BCD U+0BA4",
+      "nfc_word": "மொத்த",
+      "nfc_codepoints": "U+0BAE U+0BCA U+0BA4 U+0BCD U+0BA4",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        26,
+        46,
+        22,
+        49,
+        22
+      ],
+      "counts_by_split": {
+        "train": 5,
+        "val": 1,
+        "test": 2
+      }
+    },
+    {
+      "vocab_id": 11285,
+      "raw_word": "மொபைல்கள்",
+      "raw_codepoints": "U+0BAE U+0BC6 U+0BBE U+0BAA U+0BC8 U+0BB2 U+0BCD U+0B95 U+0BB3 U+0BCD",
+      "nfc_word": "மொபைல்கள்",
+      "nfc_codepoints": "U+0BAE U+0BCA U+0BAA U+0BC8 U+0BB2 U+0BCD U+0B95 U+0BB3 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        26,
+        46,
+        25,
+        45,
+        30,
+        49,
+        15,
+        31,
+        49
+      ],
+      "counts_by_split": {
+        "train": 9,
+        "val": 0,
+        "test": 1
+      }
+    },
+    {
+      "vocab_id": 11286,
+      "raw_word": "மொபைல்போன்",
+      "raw_codepoints": "U+0BAE U+0BC6 U+0BBE U+0BAA U+0BC8 U+0BB2 U+0BCD U+0BAA U+0BCB U+0BA9 U+0BCD",
+      "nfc_word": "மொபைல்போன்",
+      "nfc_codepoints": "U+0BAE U+0BCA U+0BAA U+0BC8 U+0BB2 U+0BCD U+0BAA U+0BCB U+0BA9 U+0BCD",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        26,
+        46,
+        25,
+        45,
+        30,
+        49,
+        25,
+        47,
+        24,
+        49
+      ],
+      "counts_by_split": {
+        "train": 4,
+        "val": 0,
+        "test": 2
+      }
+    },
+    {
+      "vocab_id": 11323,
+      "raw_word": "மேற்கொள்ள",
+      "raw_codepoints": "U+0BAE U+0BC7 U+0BB1 U+0BCD U+0B95 U+0BC6 U+0BBE U+0BB3 U+0BCD U+0BB3",
+      "nfc_word": "மேற்கொள்ள",
+      "nfc_codepoints": "U+0BAE U+0BC7 U+0BB1 U+0BCD U+0B95 U+0BCA U+0BB3 U+0BCD U+0BB3",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        26,
+        44,
+        29,
+        49,
+        15,
+        46,
+        31,
+        49,
+        31
+      ],
+      "counts_by_split": {
+        "train": 6,
+        "val": 1,
+        "test": 0
+      }
+    },
+    {
+      "vocab_id": 13263,
+      "raw_word": "ஹோசினி",
+      "raw_codepoints": "U+0BB9 U+0BC7 U+0BBE U+0B9A U+0BBF U+0BA9 U+0BBF",
+      "nfc_word": "ஹோசினி",
+      "nfc_codepoints": "U+0BB9 U+0BCB U+0B9A U+0BBF U+0BA9 U+0BBF",
+      "encode_identical": true,
+      "encoded_token_ids": [
+        37,
+        47,
+        17,
+        39,
+        24,
+        39
+      ],
+      "counts_by_split": {
+        "train": 8,
+        "val": 0,
+        "test": 0
+      }
+    }
+  ]
+}

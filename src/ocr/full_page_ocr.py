@@ -40,6 +40,14 @@ INDEPENDENT_SHORT_WORDS = {
     'என்', 'உன்', 'தன்', 'முன்', 'பின்', 'நாள்', 'பால்', 'தான்', 'ஆம்', 'ஒரு', 'அது', 'ஓடி'
 }
 
+def _resolve_bool_env_flag(env_var: str, explicit_setting: Optional[bool] = None) -> bool:
+    """Resolve an opt-in boolean feature flag from explicit argument or environment variable."""
+    if explicit_setting is not None:
+        return bool(explicit_setting)
+    val = os.environ.get(env_var, '').strip().lower()
+    return val in {'true', '1', 'yes'}
+
+
 def is_word_refusion_enabled(explicit_setting: Optional[bool] = None) -> bool:
     """
     Resolves the feature flag for word re-fusion:
@@ -48,10 +56,12 @@ def is_word_refusion_enabled(explicit_setting: Optional[bool] = None) -> bool:
     - Default is strictly False: only affirmative values ('true', '1', 'yes') enable the feature.
     - Missing, empty, or unrecognized values safely resolve to False.
     """
-    if explicit_setting is not None:
-        return bool(explicit_setting)
-    val = os.environ.get('ENABLE_WORD_REFUSION', '').strip().lower()
-    return val in {'true', '1', 'yes'}
+    return _resolve_bool_env_flag('ENABLE_WORD_REFUSION', explicit_setting)
+
+
+def is_enhanced_segmentation_enabled(explicit_setting: Optional[bool] = None) -> bool:
+    """Resolves the opt-in feature flag for Phase 2 enhanced page segmentation (default: False)."""
+    return _resolve_bool_env_flag('ENABLE_ENHANCED_SEGMENTATION', explicit_setting)
 
 def validate_tamil_unicode_sequence(text: str) -> List[Dict[str, Any]]:
     """
@@ -130,7 +140,8 @@ class TamilFullPageOCR:
                  vocab_path: str = "reports/tamil_ctc_char_vocab.json",
                  device: str = "auto",
                  target_height: int = 64,
-                 max_width: int = 512):
+                 max_width: int = 512,
+                 enhanced_segmentation: Optional[bool] = None):
         """
         Initializes the Full-Page OCR pipeline.
         """
@@ -141,7 +152,8 @@ class TamilFullPageOCR:
             
         self.target_height = target_height
         self.max_width = max_width
-        self.segmenter = PageSegmenter()
+        self.enhanced_segmentation = is_enhanced_segmentation_enabled(enhanced_segmentation)
+        self.segmenter = PageSegmenter(enhanced_segmentation=self.enhanced_segmentation)
         
         # Load Vocabulary
         self.vocab = TamilCTCCharacterVocabulary()

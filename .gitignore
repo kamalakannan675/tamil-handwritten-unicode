@@ -69,6 +69,9 @@ experiments/*
 !experiments/m1_accuracy_optimization/
 experiments/m1_accuracy_optimization/checkpoints/*.pt
 experiments/m1_accuracy_optimization/visualizations/*.png
+!experiments/m1_cloud_finetuning_phase2/
+experiments/m1_cloud_finetuning_phase2/checkpoints/*.pt
+experiments/m1_cloud_finetuning_phase2/visualizations/*.png
 documentation/
 phase09.zip
 PHASE09_*
