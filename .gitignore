@@ -75,6 +75,7 @@ experiments/m1_cloud_finetuning_phase2/visualizations/*.png
 !experiments/tamil_ocr_complete_optimization/
 experiments/tamil_ocr_complete_optimization/checkpoints/*.pt
 experiments/tamil_ocr_complete_optimization/visualizations/*.png
+experiments/tamil_ocr_complete_optimization/kaggle_bundle/files_for_upload/
 documentation/
 phase09.zip
 PHASE09_*
