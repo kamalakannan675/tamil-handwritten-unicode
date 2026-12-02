@@ -1,0 +1,492 @@
+[
+  {
+    "sample_id": "U17_SMP_001",
+    "image_size": [
+      3219,
+      984
+    ],
+    "preflight_status": "good",
+    "median_line_height_px": 243.0,
+    "gt_line_count": 3,
+    "pred_line_count": 3,
+    "gt_word_count": 4,
+    "pred_word_count": 12,
+    "word_count_ratio": 3.0,
+    "line_details": [
+      {
+        "line_idx": 0,
+        "bbox": [
+          286,
+          167,
+          2470,
+          243
+        ],
+        "word_count": 6,
+        "line_text": "இர விக் னே ஷ் வர ன்",
+        "word_widths_px": [
+          473,
+          482,
+          365,
+          291,
+          365,
+          381
+        ]
+      },
+      {
+        "line_idx": 1,
+        "bbox": [
+          890,
+          497,
+          1467,
+          253
+        ],
+        "word_count": 4,
+        "line_text": "திரு பு வண ன",
+        "word_widths_px": [
+          494,
+          167,
+          465,
+          303
+        ]
+      },
+      {
+        "line_idx": 2,
+        "bbox": [
+          904,
+          753,
+          613,
+          12
+        ],
+        "word_count": 2,
+        "line_text": "௮ ௭",
+        "word_widths_px": [
+          46,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "U17_SMP_002",
+    "image_size": [
+      2643,
+      1487
+    ],
+    "preflight_status": "good",
+    "median_line_height_px": 168.0,
+    "gt_line_count": 3,
+    "pred_line_count": 4,
+    "gt_word_count": 8,
+    "pred_word_count": 9,
+    "word_count_ratio": 1.12,
+    "line_details": [
+      {
+        "line_idx": 0,
+        "bbox": [
+          0,
+          332,
+          2643,
+          24
+        ],
+        "word_count": 1,
+        "line_text": "உிட்",
+        "word_widths_px": [
+          2643
+        ]
+      },
+      {
+        "line_idx": 1,
+        "bbox": [
+          87,
+          383,
+          2556,
+          258
+        ],
+        "word_count": 4,
+        "line_text": "அகர முதல் எழுத்தெல்லாம் ஆதி",
+        "word_widths_px": [
+          393,
+          380,
+          1104,
+          440
+        ]
+      },
+      {
+        "line_idx": 2,
+        "bbox": [
+          152,
+          684,
+          1993,
+          199
+        ],
+        "word_count": 3,
+        "line_text": "பகவன் முதற்றே உலகு",
+        "word_widths_px": [
+          567,
+          636,
+          493
+        ]
+      },
+      {
+        "line_idx": 3,
+        "bbox": [
+          210,
+          969,
+          852,
+          168
+        ],
+        "word_count": 1,
+        "line_text": "திருக்குறள்",
+        "word_widths_px": [
+          852
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "U17_SMP_003",
+    "image_size": [
+      956,
+      471
+    ],
+    "preflight_status": "good",
+    "median_line_height_px": 55.0,
+    "gt_line_count": 5,
+    "pred_line_count": 5,
+    "gt_word_count": 21,
+    "pred_word_count": 24,
+    "word_count_ratio": 1.14,
+    "line_details": [
+      {
+        "line_idx": 0,
+        "bbox": [
+          115,
+          82,
+          822,
+          62
+        ],
+        "word_count": 6,
+        "line_text": "உலகம் என்பது ஒடும் நீ ரடை போலதற்",
+        "word_widths_px": [
+          147,
+          157,
+          100,
+          33,
+          123,
+          162
+        ]
+      },
+      {
+        "line_idx": 1,
+        "bbox": [
+          92,
+          156,
+          812,
+          52
+        ],
+        "word_count": 4,
+        "line_text": "எப்போதும் ஓடி கொண்டேதான் இருக்கும்",
+        "word_widths_px": [
+          198,
+          70,
+          271,
+          160
+        ]
+      },
+      {
+        "line_idx": 2,
+        "bbox": [
+          94,
+          223,
+          787,
+          55
+        ],
+        "word_count": 4,
+        "line_text": "உன் ஒருவனுக்காக அது கத்திருக்னது",
+        "word_widths_px": [
+          97,
+          261,
+          89,
+          239
+        ]
+      },
+      {
+        "line_idx": 3,
+        "bbox": [
+          106,
+          291,
+          680,
+          63
+        ],
+        "word_count": 5,
+        "line_text": "ந் தான் உண்கான வழியை ஈக",
+        "word_widths_px": [
+          45,
+          105,
+          223,
+          133,
+          98
+        ]
+      },
+      {
+        "line_idx": 4,
+        "bbox": [
+          112,
+          371,
+          686,
+          44
+        ],
+        "word_count": 5,
+        "line_text": "அரில் ப யணம் செய்ய வேண்டும்",
+        "word_widths_px": [
+          103,
+          34,
+          128,
+          113,
+          161
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "U17_SMP_005",
+    "image_size": [
+      2991,
+      3756
+    ],
+    "preflight_status": "good",
+    "median_line_height_px": 77.5,
+    "gt_line_count": 3,
+    "pred_line_count": 4,
+    "gt_word_count": 10,
+    "pred_word_count": 12,
+    "word_count_ratio": 1.2,
+    "line_details": [
+      {
+        "line_idx": 0,
+        "bbox": [
+          197,
+          352,
+          1957,
+          163
+        ],
+        "word_count": 3,
+        "line_text": "ஆயிரம் கவலைகளுக்கு மத்தியில்",
+        "word_widths_px": [
+          412,
+          806,
+          517
+        ]
+      },
+      {
+        "line_idx": 1,
+        "bbox": [
+          191,
+          647,
+          2098,
+          141
+        ],
+        "word_count": 4,
+        "line_text": "அவளுடன் ஒருக்கும் சில நாடிகளில்",
+        "word_widths_px": [
+          520,
+          462,
+          205,
+          649
+        ]
+      },
+      {
+        "line_idx": 2,
+        "bbox": [
+          273,
+          894,
+          236,
+          14
+        ],
+        "word_count": 2,
+        "line_text": "ப்ு ௮",
+        "word_widths_px": [
+          162,
+          38
+        ]
+      },
+      {
+        "line_idx": 3,
+        "bbox": [
+          209,
+          909,
+          1929,
+          162
+        ],
+        "word_count": 3,
+        "line_text": "வாழ்ககை அழகாக மறவிடுகிறது",
+        "word_widths_px": [
+          514,
+          471,
+          757
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "U17_SMP_006",
+    "image_size": [
+      4160,
+      1393
+    ],
+    "preflight_status": "good",
+    "median_line_height_px": 167.0,
+    "gt_line_count": 4,
+    "pred_line_count": 5,
+    "gt_word_count": 14,
+    "pred_word_count": 17,
+    "word_count_ratio": 1.21,
+    "line_details": [
+      {
+        "line_idx": 0,
+        "bbox": [
+          146,
+          295,
+          3605,
+          167
+        ],
+        "word_count": 5,
+        "line_text": "அகளில் லா்க்கு அவ்வுலகம் இல்லை பொளத",
+        "word_widths_px": [
+          574,
+          570,
+          688,
+          462,
+          1002
+        ]
+      },
+      {
+        "line_idx": 1,
+        "bbox": [
+          121,
+          560,
+          2122,
+          174
+        ],
+        "word_count": 3,
+        "line_text": "உவ்வுலகம் இல்லாகி யாங்குள",
+        "word_widths_px": [
+          784,
+          580,
+          563
+        ]
+      },
+      {
+        "line_idx": 2,
+        "bbox": [
+          133,
+          880,
+          3504,
+          186
+        ],
+        "word_count": 4,
+        "line_text": "டெய்வானை நாடி வினைந்ாடிக் கலத்தோடு",
+        "word_widths_px": [
+          881,
+          344,
+          785,
+          1189
+        ]
+      },
+      {
+        "line_idx": 3,
+        "bbox": [
+          180,
+          1180,
+          1584,
+          149
+        ],
+        "word_count": 3,
+        "line_text": "எய்து உணர்ந்த லெல்",
+        "word_widths_px": [
+          377,
+          635,
+          403
+        ]
+      },
+      {
+        "line_idx": 4,
+        "bbox": [
+          217,
+          1365,
+          2795,
+          12
+        ],
+        "word_count": 2,
+        "line_text": "இ ௮",
+        "word_widths_px": [
+          127,
+          43
+        ]
+      }
+    ]
+  },
+  {
+    "sample_id": "U17_SMP_009",
+    "image_size": [
+      240,
+      135
+    ],
+    "preflight_status": "caution_low_res",
+    "median_line_height_px": 22.0,
+    "gt_line_count": 3,
+    "pred_line_count": 3,
+    "gt_word_count": 8,
+    "pred_word_count": 8,
+    "word_count_ratio": 1.0,
+    "line_details": [
+      {
+        "line_idx": 0,
+        "bbox": [
+          7,
+          34,
+          233,
+          25
+        ],
+        "word_count": 4,
+        "line_text": "அகர ல் எழுத்தெல்லாம் ஆதி",
+        "word_widths_px": [
+          37,
+          36,
+          102,
+          41
+        ]
+      },
+      {
+        "line_idx": 1,
+        "bbox": [
+          12,
+          61,
+          182,
+          22
+        ],
+        "word_count": 3,
+        "line_text": "பவன் முதற்றே உலரு",
+        "word_widths_px": [
+          55,
+          61,
+          46
+        ]
+      },
+      {
+        "line_idx": 2,
+        "bbox": [
+          17,
+          85,
+          81,
+          20
+        ],
+        "word_count": 1,
+        "line_text": "திருக்குறள்",
+        "word_widths_px": [
+          81
+        ]
+      }
+    ]
+  }
+]

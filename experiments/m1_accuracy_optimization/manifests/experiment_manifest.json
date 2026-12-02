@@ -1,0 +1,32 @@
+{
+  "experiment_package": "m1_accuracy_optimization",
+  "date": "2026-12-02",
+  "branch": "experiment/m1-accuracy-optimization",
+  "base_production_commit": "cfc04cb5ab5213e2a966a6a9b6f1672133c95288",
+  "production_checkpoint": "checkpoints/crnn/best_model.pt",
+  "production_checkpoint_sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+  "active_dataset_zip": "datasets/raw/tamil_word_dataset.zip",
+  "scripts": [
+    "experiments/m1_accuracy_optimization/scripts/run_dataset_audit.py",
+    "experiments/m1_accuracy_optimization/scripts/eval_full_page_benchmark.py",
+    "experiments/m1_accuracy_optimization/scripts/eval_word_baseline_and_ablations.py",
+    "experiments/m1_accuracy_optimization/scripts/eval_word_preproc_ablation.py",
+    "experiments/m1_accuracy_optimization/scripts/analyze_segmentation_errors.py",
+    "experiments/m1_accuracy_optimization/scripts/finetune_m1.py",
+    "experiments/m1_accuracy_optimization/scripts/benchmark_cpu_inference.py"
+  ],
+  "configs": [
+    "experiments/m1_accuracy_optimization/configs/finetune_config.json",
+    "experiments/m1_accuracy_optimization/configs/cloud_gpu_launcher.md"
+  ],
+  "metrics": [
+    "experiments/m1_accuracy_optimization/metrics/dataset_audit_report.json",
+    "experiments/m1_accuracy_optimization/metrics/word_val_500_ablation.json",
+    "experiments/m1_accuracy_optimization/metrics/word_test_500_baseline.json",
+    "experiments/m1_accuracy_optimization/metrics/word_preproc_ablation_500.json",
+    "experiments/m1_accuracy_optimization/metrics/full_page_benchmark_results.json",
+    "experiments/m1_accuracy_optimization/metrics/segmentation_diagnostics.json",
+    "experiments/m1_accuracy_optimization/metrics/local_cpu_profile.json",
+    "experiments/m1_accuracy_optimization/metrics/model_comparison.csv"
+  ]
+}

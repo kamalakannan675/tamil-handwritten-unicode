@@ -65,7 +65,10 @@ checkpoints/crnn/*.bak*
 # Scratch, experiments, and temporary research files
 isolated_files/
 scratch/
-experiments/
+experiments/*
+!experiments/m1_accuracy_optimization/
+experiments/m1_accuracy_optimization/checkpoints/*.pt
+experiments/m1_accuracy_optimization/visualizations/*.png
 documentation/
 phase09.zip
 PHASE09_*
