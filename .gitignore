@@ -63,6 +63,7 @@ checkpoints/crnn/*
 checkpoints/crnn/*.bak*
 
 # Scratch, experiments, and temporary research files
+isolated_files/
 scratch/
 experiments/
 documentation/

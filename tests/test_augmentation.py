@@ -2,6 +2,7 @@
 test_augmentation.py - Unit tests for Tamil OCR data augmentation pipeline.
 """
 
+import os
 import unittest
 import torch
 from model.augmentation import (
@@ -77,10 +78,25 @@ class TestAugmentation(unittest.TestCase):
 
     def test_unaugmented_val_and_test_datasets(self):
         """Validation and test datasets must default to transform=None."""
-        val_ds = uTHCDDataset(split='val', max_samples=10)
-        test_ds = uTHCDDataset(split='test', max_samples=10)
-        self.assertIsNone(val_ds.transform)
-        self.assertIsNone(test_ds.transform)
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        candidate_paths = [
+            os.path.join(repo_root, 'data', 'hdf5_uTHCD_compressed.h5'),
+            os.path.join(repo_root, 'isolated_files', 'datasets', 'data_uthcd', 'hdf5_uTHCD_compressed.h5'),
+        ]
+        hdf5_path = next((p for p in candidate_paths if os.path.exists(p)), None)
+        if hdf5_path is None:
+            self.skipTest(
+                "uTHCD HDF5 dataset not found in active data/ or isolated_files/datasets/data_uthcd/."
+            )
+
+        val_ds = uTHCDDataset(hdf5_path=hdf5_path, split='val', max_samples=10)
+        test_ds = uTHCDDataset(hdf5_path=hdf5_path, split='test', max_samples=10)
+        try:
+            self.assertIsNone(val_ds.transform)
+            self.assertIsNone(test_ds.transform)
+        finally:
+            val_ds.close()
+            test_ds.close()
 
 if __name__ == '__main__':
     unittest.main()

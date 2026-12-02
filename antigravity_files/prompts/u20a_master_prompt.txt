@@ -1,0 +1,300 @@
+<USER_REQUEST>
+# MASTER PROMPT — PHASE U20-A: TAMIL NUMERAL REGRESSION DIAGNOSTIC & TARGETED EXPERIMENT DESIGN
+
+**Project:** Tamil Handwritten Character Recognition and Unicode Conversion System  
+**Project root:** `D:\Projects\Tamil_Handwritten_Unicode_Project`  
+**Branch:** `experiment/u14-iiit-indic-hw-uc`  
+**Production URL:** `https://tamil-handwritten-unicode.onrender.com`  
+**Phase:** U20-A — Diagnostic Audit Only
+
+## 1. Objective
+
+Investigate the Tamil numeral recognition regression identified during U19 evaluation.
+
+The U19-A evidence reports:
+
+- Production correctly recognized the numeral line containing `௮ ௭`.
+- U16-D predicted `யா எ` instead.
+- U16-D nevertheless achieved lower aggregate CER and WER than production.
+- U16-D exact-line accuracy was 4/46, compared with production's 5/46.
+
+The objective is to identify the technical cause and design a controlled experiment that can improve numeral recognition without sacrificing U16-D's broader handwriting improvements.
+
+This is an investigation and experiment-design phase. Do not train a model.
+
+## 2. Protected assets
+
+Production checkpoint:
+
+`checkpoints/crnn/best_model.pt`
+
+Expected SHA-256:
+
+`CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`
+
+U16-D checkpoint:
+
+`experiments/u16_dual_dataset/checkpoints/best_model_u16d.pt`
+
+Expected SHA-256:
+
+`A362C510A5358FC15AD0148F8A6306CAE585212BA23A26A983E7FF069D5016E6`
+
+Production CTC vocabulary:
+
+`checkpoints/crnn/tamil_ctc_char_vocab.json`
+
+Expected SHA-256:
+
+`421A891154F3B30AC8AECCC8DBBCE3F9C6FAB752E02D2E43AE2C0ACCF650CEA7`
+
+Do not modify these files.
+
+Never change the existing 73-token vocabulary or the production architecture during this diagnostic phase.
+
+## 3. Investigation A — Tamil numeral vocabulary coverage
+
+Inspect the actual production CTC vocabulary.
+
+Determine whether it contains:
+
+- `௦`
+- `௧`
+- `௨`
+- `௩`
+- `௪`
+- `௫`
+- `௬`
+- `௭`
+- `௮`
+- `௯`
+
+For every numeral, report:
+
+- Unicode code point.
+- Vocabulary index, if present.
+- Whether it can be encoded.
+- Whether it can be decoded.
+- Whether the production and U16-D checkpoints have compatible output classes.
+
+Do not assume a numeral exists merely because the vocabulary contains 73 output classes.
+
+If any numeral is absent, explain the architectural and data implications. Do not change the vocabulary.
+
+## 4. Investigation B — Training-data coverage
+
+Inspect the permitted legacy and IIIT-Indic-HW-UC training and validation manifests.
+
+Measure the occurrence of every Tamil numeral in:
+
+1. Legacy training labels.
+2. Legacy validation labels.
+3. HW-UC training labels.
+4. HW-UC validation labels.
+
+Report:
+
+- Occurrence count per numeral.
+- Number of distinct word images containing each numeral.
+- Number of distinct document IDs containing each numeral.
+- Percentage of the relevant dataset containing numerals.
+- Whether numerals occur in isolated or mixed word contexts.
+
+Separate actual training samples from validation samples.
+
+Do not use quarantined test samples for training or data balancing.
+
+Do not merge validation samples into training.
+
+Check whether the U16-D filtering pipeline removed any numeral-containing samples because of OOV characters, empty labels, or CTC-invalid sequence lengths.
+
+Report each exclusion reason separately.
+
+## 5. Investigation C — Model behavior
+
+Use the existing U19 evaluation outputs and original sample images.
+
+Compare production and U16-D predictions for:
+
+- `௮`
+- `௭`
+- Other available Tamil numerals.
+- Words containing numerals.
+- Ordinary Tamil handwriting.
+- Classical Tamil handwriting.
+
+Inspect the exact numeral failure from SMP001.
+
+Determine whether the error is caused by:
+
+- Missing vocabulary classes.
+- Insufficient training examples.
+- Similar visual appearance between numerals and Tamil letters.
+- Image preprocessing or resizing.
+- CTC decoding.
+- Training distribution shift.
+- Other evidence-supported causes.
+
+Do not assert a cause without evidence.
+
+If possible, inspect intermediate model logits for the affected crop using both checkpoints, without modifying either checkpoint.
+
+Report the top predicted classes and their probabilities for the numeral crop.
+
+Do not use the evaluation ground truth to train, tune, or select a model.
+
+## 6. Investigation D — Preprocessing and decoding parity
+
+Audit both models for identical:
+
+- Grayscale conversion.
+- Image resizing.
+- Aspect-ratio handling.
+- Inversion and normalization.
+- Horizontal padding.
+- CNN output-length calculation.
+- CTC greedy decoding.
+- Unicode NFC normalization.
+- `geminate_virama_repair`.
+
+Confirm that the evaluation pipeline is not introducing a numeral-specific preprocessing difference.
+
+Do not modify the production inference implementation.
+
+## 7. Investigation E — Proposed controlled interventions
+
+Evaluate the feasibility of these possible interventions:
+
+A. Numeral-balanced sampling from existing permitted training data.
+
+B. Controlled oversampling of existing numeral-containing training examples.
+
+C. Numeral-aware data augmentation that preserves the original Unicode label.
+
+D. Targeted synthetic data, only if its visual style and annotation quality can be validated.
+
+E. A separate numeral diagnostic benchmark with real handwritten samples.
+
+For each intervention, explain:
+
+- Evidence supporting it.
+- Risks.
+- Expected benefits.
+- Possible impact on ordinary Tamil handwriting.
+- How to prevent training/validation leakage.
+- Whether it can preserve the 73-token vocabulary and existing architecture.
+
+Do not implement or execute any intervention yet.
+
+Do not generate synthetic images as a substitute for real-world validation.
+
+## 8. Evaluation design for U20-B
+
+Design a separate numeral-focused evaluation set containing:
+
+- All ten Tamil numerals where available.
+- Multiple handwriting styles.
+- Isolated numerals.
+- Numerals inside Tamil words or text.
+- Similar-looking Tamil letter controls.
+- Clear and difficult image-quality conditions.
+
+Keep the existing U19 benchmark unchanged as a historical comparison.
+
+Separate training, validation, and final test data by source document or writer wherever reliable identity information exists.
+
+Do not claim writer-independent evaluation unless writer separation can actually be verified.
+
+For the final comparison, include:
+
+1. Production baseline.
+2. U16-D.
+3. U20 candidate.
+
+Use identical image inputs and decoding conventions.
+
+Report overall CER, WER, exact-line accuracy, numeral-specific accuracy, and per-numeral accuracy.
+
+Include complete-reference and partial-reference partitions separately.
+
+For a sufficiently large evaluation set, use paired document-level bootstrap confidence intervals. Explicitly acknowledge when sample size is too small for meaningful statistical conclusions.
+
+## 9. U20-B acceptance criteria proposal
+
+Prepare a measurable acceptance specification.
+
+The proposed candidate should satisfy all of these before promotion is considered:
+
+1. Overall CER no worse than U16-D on the unchanged U19 benchmark.
+2. Overall WER no worse than U16-D on the unchanged U19 benchmark.
+3. Exact-line accuracy at least equal to the production baseline's historical 5/46.
+4. Numeral-specific accuracy at least equal to production on a properly sized, independently annotated numeral benchmark.
+5. No unexplained material regression on complete-reference handwriting.
+6. No test-set leakage.
+7. Reproducible checkpoint and vocabulary hashes.
+8. Independent checkpoint; no overwrite of production or U16-D.
+
+The existing nine-document U19 benchmark is too small to establish broad statistical superiority. Do not present it as sufficient proof of generalization.
+
+If these thresholds need modification based on the diagnostic findings, explain why and propose the change before any training.
+
+## 10. Required output files
+
+Create:
+
+`reports/phase_u20a_diagnostic/`
+
+Generate:
+
+1. `u20a_diagnostic_report.md`
+2. `u20a_numeral_vocabulary_audit.json`
+3. `u20a_training_data_numeral_coverage.csv`
+4. `u20a_filtering_impact_report.json`
+5. `u20a_model_prediction_comparison.csv`
+6. `u20a_preprocessing_parity_report.json`
+7. `u20a_experiment_options.md`
+8. `u20a_u20b_acceptance_criteria.md`
+9. `u20a_checkpoint_integrity_report.json`
+
+The report must distinguish:
+
+- Verified facts.
+- Measured observations.
+- Hypotheses.
+- Unknowns.
+- Recommended experiment.
+
+## 11. Absolute restrictions
+
+- No training or fine-tuning.
+- No production checkpoint modification.
+- No U16-D checkpoint modification.
+- No vocabulary modification.
+- No dataset deletion or rewriting.
+- No Git commit, push, merge, or branch change.
+- No Render deployment.
+- No production model promotion.
+- No use of quarantined test data for training.
+- No claiming success based on synthetic examples alone.
+
+Verify the three protected SHA-256 hashes before and after the audit.
+
+## 12. Final response
+
+Return:
+
+1. Whether all ten Tamil numerals exist in the vocabulary.
+2. Their actual training-data coverage.
+3. Whether U16-D filtering disproportionately excluded numeral examples.
+4. The evidence-supported explanation for the SMP001 regression.
+5. Whether preprocessing and decoding are equivalent.
+6. The recommended intervention.
+7. U20-B's proposed acceptance criteria.
+8. The generated artifact paths.
+9. Confirmation that no training or deployment occurred.
+
+Stop after U20-A and wait for explicit authorization before U20-B.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-06T18:09:03+05:30.
+</ADDITIONAL_METADATA>

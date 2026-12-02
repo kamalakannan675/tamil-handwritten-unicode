@@ -1,0 +1,199 @@
+{
+  "isolated_hdf5": {
+    "hdf5_uTHCD_80_20_split.h5": {
+      "size_bytes": 33478955,
+      "groups": {
+        "Test Data": {
+          "Images": [
+            19190,
+            64,
+            64
+          ],
+          "Labels": [
+            19190
+          ],
+          "images": [
+            19190,
+            64,
+            64
+          ],
+          "labels": [
+            19190
+          ]
+        },
+        "Train Data": {
+          "Images": [
+            71760,
+            64,
+            64
+          ],
+          "Labels": [
+            71760
+          ],
+          "images": [
+            71760,
+            64,
+            64
+          ],
+          "labels": [
+            71760
+          ]
+        }
+      },
+      "readable": true
+    },
+    "hdf5_uTHCD_85_15_split.h5": {
+      "size_bytes": 33479394,
+      "groups": {
+        "Test Data": {
+          "Images": [
+            13574,
+            64,
+            64
+          ],
+          "Labels": [
+            13574
+          ],
+          "images": [
+            13574,
+            64,
+            64
+          ],
+          "labels": [
+            13574
+          ]
+        },
+        "Train Data": {
+          "Images": [
+            77376,
+            64,
+            64
+          ],
+          "Labels": [
+            77376
+          ],
+          "images": [
+            77376,
+            64,
+            64
+          ],
+          "labels": [
+            77376
+          ]
+        }
+      },
+      "readable": true
+    },
+    "hdf5_uTHCD_90_10_split.h5": {
+      "size_bytes": 33470545,
+      "groups": {
+        "Test Data": {
+          "Images": [
+            9050,
+            64,
+            64
+          ],
+          "Labels": [
+            9050
+          ],
+          "images": [
+            9050,
+            64,
+            64
+          ],
+          "labels": [
+            9050
+          ]
+        },
+        "Train Data": {
+          "Images": [
+            81900,
+            64,
+            64
+          ],
+          "Labels": [
+            81900
+          ],
+          "images": [
+            81900,
+            64,
+            64
+          ],
+          "labels": [
+            81900
+          ]
+        }
+      },
+      "readable": true
+    },
+    "hdf5_uTHCD_compressed.h5": {
+      "size_bytes": 20651124,
+      "groups": {
+        "Test Data": {
+          "x_test": [
+            28080,
+            64,
+            64
+          ],
+          "y_test": [
+            28080
+          ]
+        },
+        "Train Data": {
+          "x_train": [
+            62870,
+            64,
+            64
+          ],
+          "y_train": [
+            62870
+          ]
+        }
+      },
+      "readable": true
+    }
+  },
+  "cold_preflight_sample_1_sec": 6.2572,
+  "warm_preflight_samples": {
+    "sample_1": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.174
+    },
+    "sample_2": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.2367
+    },
+    "sample_3": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.0821
+    },
+    "sample_4": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.1035
+    },
+    "sample_5": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.873
+    },
+    "sample_6": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.4526
+    },
+    "sample_7": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.1531
+    },
+    "sample_8": {
+      "status": 200,
+      "success": true,
+      "elapsed_sec": 0.0968
+    }
+  }
+}

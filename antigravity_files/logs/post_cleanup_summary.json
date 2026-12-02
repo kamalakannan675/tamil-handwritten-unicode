@@ -1,0 +1,103 @@
+{
+  "moved_total": 458,
+  "skipped_total": 0,
+  "moved_by_category": {
+    "datasets": 11,
+    "checkpoints": 16,
+    "backups": 5,
+    "old_reports": 92,
+    "experiments": 183,
+    "notebooks": 3,
+    "antigravity_prompts": 1,
+    "research": 1,
+    "temporary_files": 146
+  },
+  "active_root_files": [
+    [
+      ".gitattributes",
+      42
+    ],
+    [
+      ".gitignore",
+      2373
+    ],
+    [
+      "LICENSE",
+      1099
+    ],
+    [
+      "Procfile",
+      53
+    ],
+    [
+      "README.md",
+      28185
+    ],
+    [
+      "gunicorn.conf.py",
+      794
+    ],
+    [
+      "render.yaml",
+      449
+    ],
+    [
+      "requirements.txt",
+      277
+    ]
+  ],
+  "active_directories": {
+    "antigravity_files": {
+      "files": 16,
+      "bytes": 2451780
+    },
+    "app": {
+      "files": 11,
+      "bytes": 410626
+    },
+    "checkpoints": {
+      "files": 2,
+      "bytes": 17424138
+    },
+    "datasets": {
+      "files": 1,
+      "bytes": 5121780332
+    },
+    "docs": {
+      "files": 2,
+      "bytes": 16776
+    },
+    "model": {
+      "files": 18,
+      "bytes": 161877014
+    },
+    "notebooks": {
+      "files": 1,
+      "bytes": 11360
+    },
+    "outputs": {
+      "files": 128,
+      "bytes": 14852047
+    },
+    "reports": {
+      "files": 4,
+      "bytes": 21543
+    },
+    "research": {
+      "files": 1,
+      "bytes": 3360777
+    },
+    "scripts": {
+      "files": 11,
+      "bytes": 64849
+    },
+    "src": {
+      "files": 14,
+      "bytes": 99653
+    },
+    "tests": {
+      "files": 22,
+      "bytes": 130563
+    }
+  }
+}

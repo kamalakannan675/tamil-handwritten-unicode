@@ -1,0 +1,58 @@
+{
+  "check_1_2_checkpoint_sha256": {
+    "passed": true,
+    "path": "checkpoints/crnn/best_model.pt",
+    "size_bytes": 17421557,
+    "sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB"
+  },
+  "check_3_vocab_loaded": {
+    "passed": true,
+    "num_classes": 73,
+    "blank_id": 0
+  },
+  "check_4_5_6_model_forward_ctc": {
+    "passed": true,
+    "logits_shape": [
+      32,
+      1,
+      73
+    ],
+    "dummy_decoded": [
+      "த"
+    ]
+  },
+  "check_7_full_page_ocr_init": {
+    "passed": true
+  },
+  "check_11_representative_tamil_ocr": {
+    "passed": true,
+    "sample": "outputs/verification/sample_testing_after_pdf_change/sample_1/sample_1.jpg",
+    "total_lines": 3,
+    "total_words": 12,
+    "text_preview": "இர விக் னே ஷ் வர ன்\nதிரு பு வண ன\n௮ ௭"
+  },
+  "check_8_9_flask_health": {
+    "passed": true,
+    "root_status": 200,
+    "health": {
+      "status": "ok"
+    },
+    "api_health": {
+      "checkpoint_exists": true,
+      "checkpoint_size_bytes": 17421557,
+      "load_error": null,
+      "num_classes": 156,
+      "ocr_engine_loaded": true,
+      "status": "healthy",
+      "timestamp": "2026-12-02T15:33:17.068824",
+      "vocab_exists": true
+    }
+  },
+  "check_12_13_zero_coupling": {
+    "passed": true,
+    "forbidden_refs": []
+  },
+  "active_datasets_tree": [
+    "datasets/raw/tamil_word_dataset.zip"
+  ]
+}
