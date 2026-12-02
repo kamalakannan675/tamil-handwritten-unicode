@@ -120,6 +120,8 @@ def code_cell(code: str) -> dict:
 
 
 def build_notebook() -> Path:
+    finetune_latest_src = (REPO_ROOT / "experiments" / "m1_accuracy_optimization" / "scripts" / "finetune_m1.py").read_text(encoding="utf-8")
+    finetune_latest_b64 = __import__("base64").b64encode(finetune_latest_src.encode("utf-8")).decode("ascii")
     cells = [
         md_cell("""
 # Tamil Handwritten OCR — Autonomous Kaggle GPU Fine-Tuning & Evaluation (`TamilCRNN` M1)
@@ -245,21 +247,61 @@ m1_sha = sha256_fast(BASE_CKPT_PATH)
 assert m1_size == EXPECTED_M1_SIZE and m1_sha == EXPECTED_M1_SHA256, f"M1 mismatch: size={m1_size}, sha={m1_sha}"
 print(f"[VERIFIED] Base M1 checkpoint: {BASE_CKPT_PATH} ({m1_size} bytes, SHA-256={m1_sha})")
 
-# Verify dataset archive or extracted folder
+# Auto-upgrade WORK_ROOT finetune_m1.py in-place so existing Kaggle bundle runs 2x GPU DataParallel + fast DataLoader without re-upload
+import base64
+_ft_target = WORK_ROOT / "experiments" / "m1_accuracy_optimization" / "scripts" / "finetune_m1.py"
+_ft_target.parent.mkdir(parents=True, exist_ok=True)
+_ft_target.write_bytes(base64.b64decode("__FINETUNE_M1_B64__"))
+print("[SYNCED] Upgraded finetune_m1.py with DataParallel (2x T4) + pin_memory + live logging.")
+
+# Verify & stage dataset onto fast local /kaggle/working/extracted_m1 SSD (eliminates slow remote /kaggle/input seeks!)
+import time as _time
+from concurrent.futures import ThreadPoolExecutor
+
 DS_ZIP_ARG = None
 EXTRACTED_DIR_ARG = None
+EXTRACT_TARGET = Path("/kaggle/working/extracted_m1")
+
+def stage_folder_to_ssd(src_root: Path, dst_root: Path):
+    if (dst_root / ".staged_ok").exists() and (dst_root / "test.txt").exists():
+        print("[CACHED] Local SSD dataset already staged at:", dst_root)
+        return str(dst_root)
+    t_s = _time.time()
+    dst_root.mkdir(parents=True, exist_ok=True)
+    for fn in ["vocab.txt", "train.txt", "val.txt", "test.txt"]:
+        sp = src_root / fn
+        if sp.exists():
+            shutil.copy2(sp, dst_root / fn)
+    for sp_name in ["train", "val", "test"]:
+        sp_zip = src_root / f"{sp_name}.zip"
+        sp_dir = src_root / sp_name
+        out_sp = dst_root / sp_name
+        if sp_zip.exists() and not out_sp.exists():
+            print(f"  Unpacking {sp_zip.name} to fast local SSD...")
+            with zipfile.ZipFile(sp_zip, "r") as zsp:
+                zsp.extractall(out_sp)
+        elif sp_dir.exists() and not out_sp.exists():
+            print(f"  Staging {sp_dir} -> {out_sp} via fast tar/parallel copy...")
+            tar_res = subprocess.run(
+                f'tar -C "{src_root}" -cf - "{sp_name}" | tar -C "{dst_root}" -xf -',
+                shell=True,
+            )
+            if tar_res.returncode != 0:
+                shutil.copytree(sp_dir, out_sp, dirs_exist_ok=True)
+    (dst_root / ".staged_ok").write_text("ok", encoding="utf-8")
+    print(f"[STAGED] Local SSD dataset ready in {_time.time() - t_s:.1f}s -> {dst_root}")
+    return str(dst_root)
+
 if found_ds_zip is not None:
     ds_size = found_ds_zip.stat().st_size
     print(f"Verifying dataset SHA-256 on {found_ds_zip} ({ds_size} bytes)...")
     ds_sha = sha256_fast(found_ds_zip)
     assert ds_size == EXPECTED_DS_SIZE and ds_sha == EXPECTED_DS_SHA256, f"Dataset mismatch: size={ds_size}, sha={ds_sha}"
     print(f"[VERIFIED] Dataset ZIP SHA-256={ds_sha}")
-    # Fast SSD extract once if enough free space (> 14 GB) for maximum DataLoader GPU throughput
-    EXTRACT_TARGET = Path("/kaggle/working/extracted_m1")
-    if disk_free_gb >= 14.0:
-        if not (EXTRACT_TARGET / "test.txt").exists() or not (EXTRACT_TARGET / "train").exists():
+    if disk_free_gb >= 12.0:
+        if not (EXTRACT_TARGET / ".staged_ok").exists():
             EXTRACT_TARGET.mkdir(parents=True, exist_ok=True)
-            print("Extracting outer + nested split ZIPs to /kaggle/working/extracted_m1 for fast GPU I/O...")
+            print("Extracting outer + nested split ZIPs to /kaggle/working/extracted_m1...")
             with zipfile.ZipFile(found_ds_zip, "r") as zouter:
                 for member in ["vocab.txt", "train.txt", "val.txt", "test.txt", "train.zip", "val.zip", "test.zip"]:
                     if member in zouter.namelist():
@@ -271,14 +313,18 @@ if found_ds_zip is not None:
                     with zipfile.ZipFile(sp_zip, "r") as zsp:
                         zsp.extractall(sp_dir)
                     sp_zip.unlink()
+            (EXTRACT_TARGET / ".staged_ok").write_text("ok", encoding="utf-8")
         EXTRACTED_DIR_ARG = str(EXTRACT_TARGET)
-        print("[READY] Using fast extracted directory:", EXTRACTED_DIR_ARG)
+        print("[READY] Using fast SSD directory:", EXTRACTED_DIR_ARG)
     else:
         DS_ZIP_ARG = str(found_ds_zip)
-        print("[READY] Low disk (<14GB free): using chunked disk-backed ZIP streaming:", DS_ZIP_ARG)
+        print("[READY] Using disk-backed ZIP streaming:", DS_ZIP_ARG)
 elif found_extracted_dir is not None:
-    EXTRACTED_DIR_ARG = str(found_extracted_dir)
-    print("[READY] Using attached extracted dataset folder:", EXTRACTED_DIR_ARG)
+    if disk_free_gb >= 12.0:
+        EXTRACTED_DIR_ARG = stage_folder_to_ssd(found_extracted_dir, EXTRACT_TARGET)
+    else:
+        EXTRACTED_DIR_ARG = str(found_extracted_dir)
+        print("[READY] Using attached extracted dataset folder:", EXTRACTED_DIR_ARG)
 else:
     raise FileNotFoundError(
         "Dataset not found under /kaggle/input! Attach your uploaded Tamil word dataset containing "
@@ -357,19 +403,30 @@ del model, ckpt
 torch.cuda.empty_cache()
 """),
         code_cell("""
-# [Step 13, 14, 15 & 16] Full Resumable GPU Fine-Tuning (uses existing finetune_m1.py)
-# Tune batch size slightly only if abundant VRAM (>12GB -> keep 64 for reproducible dynamics)
+# [Step 13, 14, 15 & 16] Full Resumable Multi-GPU Fine-Tuning (live streaming logs)
 cfg_path = WORK_ROOT / "experiments" / "m1_accuracy_optimization" / "configs" / "finetune_config.json"
 cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-if EXTRACTED_DIR_ARG:
-    pass  # finetune_m1.py uses --extracted_dir
-print("Launching finetune_m1.py with config:", json.dumps(cfg, indent=2))
+n_gpus = torch.cuda.device_count()
+eff_bs = 256 if n_gpus >= 2 else 128
+eff_lr = 4e-5 if eff_bs >= 256 else 3e-5
+eff_workers = min(4, os.cpu_count() or 2)
+eff_epochs = 15
+eff_patience = 4
+
+cfg_eff = {**cfg, "batch_size": eff_bs, "learning_rate": eff_lr, "num_workers": eff_workers, "max_epochs": eff_epochs, "early_stopping_patience": eff_patience, "gpu_count": n_gpus}
+print("Launching full-capacity GPU fine-tuning with effective settings:", json.dumps({k: cfg_eff[k] for k in ["batch_size", "learning_rate", "num_workers", "max_epochs", "early_stopping_patience", "gpu_count"]}, indent=2))
 
 cmd = [
-    sys.executable,
+    sys.executable, "-u",
     str(WORK_ROOT / "experiments" / "m1_accuracy_optimization" / "scripts" / "finetune_m1.py"),
     "--config", str(cfg_path),
     "--output_dir", str(OUT_DIR),
+    "--batch_size", str(eff_bs),
+    "--lr", str(eff_lr),
+    "--num_workers", str(eff_workers),
+    "--max_epochs", str(eff_epochs),
+    "--patience", str(eff_patience),
+    "--log_interval", "50",
 ]
 if EXTRACTED_DIR_ARG:
     cmd.extend(["--extracted_dir", EXTRACTED_DIR_ARG])
@@ -379,8 +436,14 @@ if last_ckpt.exists():
     print("Found existing last_checkpoint.pt — resuming interrupted run!")
     cmd.extend(["--resume", str(last_ckpt)])
 
-subprocess.run(cmd, check=True)
-(OUT_DIR / "training_configuration.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+for line in proc.stdout:
+    print(line, end="", flush=True)
+ret = proc.wait()
+if ret != 0:
+    raise subprocess.CalledProcessError(ret, cmd)
+
+(OUT_DIR / "training_configuration.json").write_text(json.dumps(cfg_eff, indent=2), encoding="utf-8")
 (OUT_DIR / "environment_metadata.json").write_text(json.dumps(gpu_info, indent=2), encoding="utf-8")
 print("Training completed. Files in OUT_DIR:", [p.name for p in sorted(OUT_DIR.iterdir())])
 """),
@@ -400,14 +463,14 @@ print(log_df.to_string(index=False))
 FINE_CKPT_PATH = OUT_DIR / "best_model_finetuned.pt"
 assert FINE_CKPT_PATH.exists(), "best_model_finetuned.pt missing!"
 
-def evaluate_word_split(ckpt_p: Path, split_name: str, batch_size: int = 64):
+def evaluate_word_split(ckpt_p: Path, split_name: str, batch_size: int = 256):
     c = torch.load(ckpt_p, map_location="cuda")
     m = TamilCRNN(num_classes=len(vocab), in_channels=1, hidden_size=c.get("hidden_size", 256)).cuda()
     m.load_state_dict(c["model_state_dict"])
     m.eval()
     crit = nn.CTCLoss(blank=0, zero_infinity=True)
     with TamilWordDataset(split=split_name, **ds_kwargs) as ds:
-        loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=2, collate_fn=pad_collate_fn)
+        loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=min(4, os.cpu_count() or 2), pin_memory=True, collate_fn=pad_collate_fn)
         preds, gts, loss_sum, anoms = [], [], 0.0, 0
         t0 = time.perf_counter()
         with torch.no_grad():
@@ -525,6 +588,10 @@ print((OUT_DIR / "checkpoint_hashes.json").read_text(encoding="utf-8"))
         "nbformat": 4,
         "nbformat_minor": 5,
     }
+    for c in cells:
+        if c["cell_type"] == "code":
+            c["source"] = [ln.replace("__FINETUNE_M1_B64__", finetune_latest_b64) for ln in c["source"]]
+
     nb_dir = OPT_ROOT / "notebooks"
     nb_dir.mkdir(parents=True, exist_ok=True)
     nb_path = nb_dir / "Tamil_Handwritten_OCR_M1_Fine_Tuning.ipynb"
