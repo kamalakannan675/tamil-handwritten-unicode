@@ -44,13 +44,18 @@ pip install -r requirements.txt
 
 `requirements.txt` uses PyTorch's CPU wheel index (`--extra-index-url https://download.pytorch.org/whl/cpu`) and installs Flask, Gunicorn, NumPy, Pillow, SciPy, Matplotlib, `python-docx`, `fonttools`, `reportlab`, `scikit-learn`, and `h5py`.
 
+### Runtime vs. Training & Optional Research Datasets
+- **Runtime Inference (Required):** Only the Git-tracked source files, `reports/tamil_ctc_char_vocab.json`, and the two Git LFS model checkpoints (`checkpoints/crnn/best_model.pt` for M1 full-page OCR and `model/checkpoints/best_model.pt` for legacy `/api/predict`) are required to run the web application and REST APIs.
+- **M1 Training Dataset (Not Required for Inference):** `datasets/raw/tamil_word_dataset.zip` (4.77 GB IIIT-INDIC-HW Tamil Word Dataset) is excluded from GitHub (`datasets/` in `.gitignore`), is **not** included in a fresh clone, and is only needed if retraining `src/training/train_crnn.py`, running `src/inference/evaluate_crnn.py`, or running the opt-in `RUN_SLOW_ZIP_TEST=1` dataset loader test.
+- **Optional Local Research Datasets (Local-Only):** Archived datasets under `isolated_files/datasets/` (such as `data_uthcd/*.h5`, `iiit_indic_hw_uc`, and `synthetic_tamil_lines`) are excluded from GitHub clones and never required by the production web application.
+
 ---
 
 ## 3. Runtime Configuration
 
-- **Port:** `app/main.py` defaults to `PORT=10000` (overridable via environment variable `PORT`).
+- **Port & Entry Point:** `app/main.py` is the local entrypoint (`run.py` and `wsgi.py` do not exist) and defaults to `PORT=10000` on `0.0.0.0` (`http://localhost:10000`), overridable via the `PORT` environment variable.
 - **PyTorch CPU Threads:** Bounded inside `app/main.py` via `torch.set_num_threads(1)` and `torch.set_num_interop_threads(1)` for memory stability on constrained containers.
-- **Gunicorn Production Config (`gunicorn.conf.py`):** Uses `workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, `max_requests = 0`.
+- **Gunicorn Production WSGI (`Procfile`, `render.yaml`, `gunicorn.conf.py`):** Launches `gunicorn app.main:app --config gunicorn.conf.py` (`workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, `max_requests = 0`).
 - **Optional Feature Flag:** `ENABLE_WORD_REFUSION` defaults to disabled (`False`); leave unset in standard production runs.
 - **Upload Limits:** Maximum request size `10 MB`; allowed image extensions `.png`, `.jpg`, `.jpeg`, `.bmp`.
 
@@ -91,9 +96,9 @@ Once the server is running:
 4. **Review & Edit Unicode Output:** Correct any misrecognized characters or punctuation directly inside the Tamil Unicode text editor.
 5. **Copy or Export:**
    - Click **Copy Text** to copy the edited Unicode string to the clipboard.
-   - Click **TXT** (`POST /api/export/txt`) to download UTF-8 plain text (`tamil_handwritten_ocr.txt` in browser download trigger / `tamil_recognized_text.txt` server attachment name).
-   - Click **DOCX** (`POST /api/export/docx`) to download a formatted Word document styled with `Nirmala UI` complex-script font metadata.
-   - Click **PDF** (`POST /api/export/pdf`) to download a paginated vector PDF rendered with the bundled `NotoSansTamil-Regular.ttf` font.
+   - Click **TXT** (`POST /api/export/txt`) to download UTF-8 plain text (browser UI saves as `tamil_handwritten_ocr.txt` via `<a download>` in `app/static/js/app.js`; direct API calls receive backend attachment name `tamil_recognized_text.txt` from `app/main.py`).
+   - Click **DOCX** (`POST /api/export/docx`) to download a formatted Word document styled with `Nirmala UI` complex-script font metadata (browser download: `tamil_handwritten_ocr.docx`; direct backend attachment: `tamil_recognized_text.docx`).
+   - Click **PDF** (`POST /api/export/pdf`) to download a paginated vector PDF rendered with the bundled `NotoSansTamil-Regular.ttf` font (browser download: `tamil_handwritten_ocr.pdf`; direct backend attachment: `tamil_recognized_text.pdf`).
 
 ---
 

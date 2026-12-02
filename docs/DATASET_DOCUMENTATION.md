@@ -12,7 +12,11 @@ Only **one** training/evaluation dataset remains in the active `datasets/` direc
 
 - **Path:** `datasets/raw/tamil_word_dataset.zip`
 - **File Size:** `5,121,780,332 bytes` (~4.77 GB)
-- **Git Status:** Excluded from Git tracking (`datasets/` is in `.gitignore`). This 4.77 GB archive is not uploaded to GitHub in normal commits.
+- **Git Status & Availability:** Excluded from Git tracking (`datasets/` is in `.gitignore`). This archive is **not** included in a fresh GitHub clone and is **not** required to run runtime OCR inference.
+
+### Distinct Datasets: IIIT-INDIC-HW (M1 Word-Level) vs. uTHCD (Legacy 156-Class Character-Level)
+- **M1 Dataset (`IIIT-INDIC-HW Tamil Word Dataset`):** A **word-level** dataset (`103,518` word crops, `13,294` unique words, `73` CTC tokens). The full-page OCR pipeline segments document pages into lines and words first and then uses **TamilCRNN M1** to transcribe individual word crops.
+- **Legacy `uTHCD` Dataset (Isolated Characters):** A separate **isolated-character** benchmark dataset (`156` fixed character classes) used historically to train the legacy `uTHCDNet` classifier (`POST /api/predict` $\to$ `model/checkpoints/best_model.pt`). Its 156-class glyph taxonomy is **not directly interchangeable** with M1's 73-token CTC character vocabulary, and its `.h5` files are isolated locally under `isolated_files/datasets/data_uthcd/`.
 
 ### Archive Structure & Verified Split Counts
 

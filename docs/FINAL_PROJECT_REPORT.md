@@ -60,7 +60,7 @@ The system runs on Flask (`app/main.py`) served in production by Gunicorn (`guni
   - **Validation:** `11,598` word images (`val.zip` / `val.txt`)
   - **Test:** `16,184` word images (`test.zip` / `test.txt`)
   - **Total:** `103,518` word instances across `13,294` unique Tamil words (`72` unique characters + `<blank>` = `73` CTC tokens).
-- **Active vs. Isolated Separation:** Only `datasets/raw/tamil_word_dataset.zip` stays in `datasets/` (gitignored). Experimental datasets (`data/hdf5_uTHCD_*.h5`, `tamil_hw_uc.zip`, `iiit_indic_hw_uc`, `synthetic_tamil_lines`, `u20c_numeral_benchmark`, and redundant extracted folders) are preserved locally under `isolated_files/datasets/`.
+- **Word-Level vs. Legacy uTHCD Separation & Clone Availability:** The IIIT-INDIC-HW dataset is a word-level dataset used to train M1 (`73` CTC tokens) for post-segmentation word recognition; it is distinct from the isolated-character **uTHCD** dataset (`156` fixed classes used by the separate `uTHCDNet` model on `/api/predict`, whose class inventory is not directly interchangeable with M1's 73-token vocabulary). Neither `datasets/raw/tamil_word_dataset.zip` nor the archived datasets under `isolated_files/datasets/` (`data/hdf5_uTHCD_*.h5`, `tamil_hw_uc.zip`, `iiit_indic_hw_uc`, `synthetic_tamil_lines`, `u20c_numeral_benchmark`, and redundant extracted folders) are included in a fresh GitHub clone.
 
 ---
 
@@ -97,20 +97,34 @@ The application exposes `GET /`, `GET /health`, `GET /api/health`, `POST /api/oc
 
 ## 11. Testing and Evaluation
 
-Active verification tests (`tests/`, 22 files) recorded after cleanup and test repairs:
-- `pytest tests/test_augmentation.py -v`: **9 passed** (0 failed, 0 skipped)
-- `pytest tests/test_render_ocr_production.py -v`: **10 passed** (0 failed)
-- `pytest tests/ --ignore=tests/test_render_ocr_production.py -v`: **133 passed, 5 skipped, 0 failed**
-- **Combined active suite:** **143 passed, 5 skipped, 0 failed** (4 skips when `data/hdf5_uTHCD_compressed.h5` is isolated; 1 skip unless `RUN_SLOW_ZIP_TEST=1`).
-- Production lock script `verify_production_lock.py`: **passed** (M1 SHA-256 confirmed).
+Reported verification results across the active test suite (`tests/`, 22 files) from the previously recorded post-cleanup verification run (not re-executed during documentation audits):
+- Broad active suite (`pytest tests/ --ignore=tests/test_render_ocr_production.py -v`): **133 passed, 5 skipped, 0 failed** *(already includes `tests/test_augmentation.py`: **9 passed**)*.
+- Production integration suite (`pytest tests/test_render_ocr_production.py -v`): **10 passed, 0 failed**.
+- **Combined active suite:** **143 passed, 5 skipped, 0 failed** (`133 + 10 = 143`, without double-counting the 9 augmentation tests; 4 skips when `data/hdf5_uTHCD_compressed.h5` is absent, 1 skip unless `RUN_SLOW_ZIP_TEST=1`).
+- Production lock script `verify_production_lock.py`: **passed** in that verification run (M1 SHA-256 confirmed).
 
 ---
 
 ## 12. Results
 
-### A. TamilCRNN M1 Word-Level Split Evaluation (Not Full-Page Accuracy)
-- **Best Checkpoint (`epoch = 21` of `25`):** Validation word-crop split (`11,598` words): CTC Loss `0.063329`, **Word-level CER `1.01%` (`0.010057`)**, **WER `7.35%` (`0.073461`)**, **Exact Word Match Accuracy `92.65%` (`0.926539`)**.
-- **Archived Held-Out Test Split (`16,184` words, `isolated_files/old_reports/checkpoints_crnn/evaluation_crnn_test.json`):** CTC Loss `0.063609`, **Word-level CER `1.13%` (`0.011254`)**, **WER `8.03%` (`0.080264`)**, **Exact Word Match Accuracy `91.97%` (`0.919736`)**.
+### A. TamilCRNN M1 Word-Crop Evaluation (Not Full-Page OCR Accuracy)
+
+> [!IMPORTANT]
+> The metrics below evaluate **isolated word-crop recognition** on the IIIT-INDIC-HW validation and test splits. They are **NOT** full-page OCR accuracy measurements. In full-page usage, end-to-end quality depends separately on:
+> 1. **Line segmentation performance** (`segment_lines` / `compute_bounded_line_crop_y`)
+> 2. **Word segmentation performance** (`segment_words_in_line`)
+> 3. **Word recognition performance** (`TamilCRNN M1`, table below)
+> 4. **Unicode reconstruction accuracy** (`repair_geminate_virama`, `assemble_line_words`, `NFC` normalization)
+> 5. **Full-page OCR performance** (combined result of all stages; no quantitative full-page accuracy benchmark percentage is claimed)
+
+| Metric | Validation (`11,598` words, `epoch = 21`) | Test (`16,184` words, local archived record) |
+|---|---:|---:|
+| **Character Error Rate (CER)** | `1.0057%` (`0.010057`) | `1.1254%` (`0.011254`) |
+| **Word Error Rate (WER)** | `7.3461%` (`0.073461`) | `8.0264%` (`0.080264`) |
+| **Exact Word Match Accuracy** | `92.6539%` (`0.926539`) | `91.9736%` (`0.919736`) |
+| **Average CTC Loss** | `0.063329` | `0.063609` |
+
+*Archived Source Clarification:* Validation metrics above are stored directly inside `checkpoints/crnn/best_model.pt` (`val_metrics`). The detailed split logs (`evaluation_crnn_val.json` and `evaluation_crnn_test.json`) under `isolated_files/old_reports/checkpoints_crnn/` are **local-only archived files** excluded from GitHub via `.gitignore` and are not present in a fresh GitHub clone.
 
 ### B. Legacy Isolated-Character uTHCDNet (`outputs/reports/model_comparison.csv`)
 - Baseline (5K / 5 epochs, no aug): `71.84%` Top-1 | `87.10%` Top-3 on `28,080` uTHCD test images.

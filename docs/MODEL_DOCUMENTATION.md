@@ -33,7 +33,7 @@
    - Permuted to `(T, B, 73)` for `torch.nn.CTCLoss` and greedy decoding.
 
 > [!NOTE]
-> **Documentation Reconciliation:** Earlier backup notes (`docs/PRODUCTION_M1_BACKUP.md` and `docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md`) described the CNN backbone as 5 layers starting at 32 channels with `4,354,825` parameters. Inspection of `src/models/crnn.py` and `checkpoints/crnn/best_model.pt` confirms the actual implementation uses **4 convolutional stages (`1 -> 64 -> 128 -> 256 -> 512`)** with **`4,350,153` trainable parameters** and **`4,352,077` total state-dictionary tensor elements**.
+> **Documentation Reconciliation:** Earlier backup notes (`docs/PRODUCTION_M1_BACKUP.md` original Nov 15 draft and `docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md`) described the CNN backbone as 5 layers starting at 32 channels with `4,354,825` parameters. Inspection of `src/models/crnn.py` and `checkpoints/crnn/best_model.pt` confirms that the superseded 5-layer figure does not reflect the implemented M1 model, which uses **4 convolutional stages (`1 -> 64 -> 128 -> 256 -> 512`)**, `Linear(512, 256)`, 2-layer BiLSTM (`hidden_size=256`, `dropout=0.2`), and `Linear(512, 73)` with **`4,350,153` trainable parameters** and **`4,352,077` total state-dictionary tensor elements**.
 
 ---
 
@@ -84,12 +84,14 @@ Verified from `src/training/train_crnn.py`, `notebooks/kaggle_tamil_crnn_trainin
 
 ## 5. Word-Level Benchmark Metrics (Not Full-Page Accuracy)
 
-All metrics stored in `checkpoints/crnn/best_model.pt` (`val_metrics`) and archived evaluation logs (`isolated_files/old_reports/checkpoints_crnn/evaluation_crnn_val.json` and `evaluation_crnn_test.json`) measure **isolated word-crop recognition performance** on the `tamil_word_dataset.zip` validation and test splits. **These are word-level dataset metrics and must not be interpreted as full-page OCR accuracy**, because full-page accuracy also depends on layout segmentation (`PageSegmenter`), photo lighting, and handwriting density.
+All metrics stored in `checkpoints/crnn/best_model.pt` (`val_metrics`) and the **local-only** archived evaluation logs under `isolated_files/old_reports/checkpoints_crnn/` (`evaluation_crnn_val.json`, `evaluation_crnn_test.json`, `training_log.json` — excluded from GitHub via `.gitignore` and not present in a fresh clone) measure **isolated word-crop recognition performance** on the **IIIT-INDIC-HW Tamil Word Dataset** (`tamil_word_dataset.zip`) splits. **These are word-level dataset metrics and must NOT be interpreted as full-page OCR accuracy**:
+- **Word recognition performance (reported below):** Measured on pre-cropped dataset words.
+- **Line segmentation, word segmentation, Unicode reconstruction, and end-to-end full-page OCR performance:** Depend additionally on `PageSegmenter`, photo quality, layout geometry, and orthographic post-processing; no full-page benchmark accuracy score is claimed in the checkpoint metadata.
 
 | Split | Source Record | Samples | Avg CTC Loss | Word-Level CER | Word-Level WER | Exact Word Match Accuracy |
 |---|---|---:|---:|---:|---:|---:|
-| **Validation (`val`, Epoch 21)** | `best_model.pt` (`val_metrics`) & `evaluation_crnn_val.json` | `11,598` | `0.063329` | `0.010057` (`1.01%`) | `0.073461` (`7.35%`) | `0.926539` (`92.65%`) |
-| **Test (`test`, Epoch 21)** | Archived `evaluation_crnn_test.json` (Kaggle run) | `16,184` | `0.063609` | `0.011254` (`1.13%`) | `0.080264` (`8.03%`) | `0.919736` (`91.97%`) |
+| **Validation (`val`, Epoch 21)** | `best_model.pt` (`val_metrics`) & local `evaluation_crnn_val.json` | `11,598` | `0.063329` | `0.010057` (`1.0057%`) | `0.073461` (`7.3461%`) | `0.926539` (`92.6539%`) |
+| **Test (`test`, Epoch 21)** | Local archived `evaluation_crnn_test.json` (Kaggle run) | `16,184` | `0.063609` | `0.011254` (`1.1254%`) | `0.080264` (`8.0264%`) | `0.919736` (`91.9736%`) |
 
 ---
 
@@ -114,4 +116,5 @@ All metrics stored in `checkpoints/crnn/best_model.pt` (`val_metrics`) and archi
 - **Domain Gap:** Trained on clean cropped IIIT-INDIC-HW Tamil words rather than arbitrarily skewed, shadowed, or multi-column handwritten notebook photos.
 - **Decoding Strategy:** Uses greedy CTC decoding without dictionary/language-model rescoring or beam search in production; visually close pairs (e.g., *pulli* dots, `ா`/`ர` tails, or subtle short/long loops) have no contextual spell-correction.
 - **Word Width Cap:** Crops wider than `512 px` at `H = 64` are compressed horizontally to `512 px`, reducing horizontal resolution per glyph (`T = 128` time steps).
-- **Separate Legacy Model (`uTHCDNet`):** `POST /api/predict` loads `model/checkpoints/best_model.pt` (`uTHCDNet`, 156 fixed classes, `161,649,013 bytes`), which is completely separate from `TamilCRNN M1` (`checkpoints/crnn/best_model.pt`).
+- **Word-Level Role vs. End-to-End Full Page:** `TamilCRNN M1` is a word-crop sequence recognizer executed after `PageSegmenter` extracts word boxes; it is not a standalone end-to-end page-level model.
+- **Separate Legacy Model (`uTHCDNet`):** `POST /api/predict` loads `model/checkpoints/best_model.pt` (`uTHCDNet`, 156 fixed isolated-character classes from the separate uTHCD dataset), which is completely separate from and not interchangeable with `TamilCRNN M1`'s 73-token CTC vocabulary (`checkpoints/crnn/best_model.pt`).

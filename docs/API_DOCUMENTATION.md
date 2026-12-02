@@ -53,7 +53,8 @@ All routes documented below were inspected directly in `app/main.py`.
     "timestamp": "2026-12-02T12:00:00.000000"
   }
   ```
-  - Note: `status` is `"healthy"` if `ocr_engine_loaded` is `true`, otherwise `"unhealthy"`. `num_classes` reflects `model.unicode_mapping.NUM_CLASSES` (`156`).
+  - Note: `status` is `"healthy"` if `ocr_engine_loaded` is `true`, otherwise `"unhealthy"`.
+  - **Important `num_classes` Distinction:** `num_classes: 156` in `/api/health` is imported globally from the **legacy isolated-character mapping** (`model.unicode_mapping.NUM_CLASSES`), **not** from TamilCRNN M1. **TamilCRNN M1** uses **73** CTC tokens (`reports/tamil_ctc_char_vocab.json`), which is not emitted separately in `/api/health` JSON.
 - **Error Response (`500`):** `{"status": "error", "error": "...", "timestamp": "..."}`.
 
 ---
@@ -125,14 +126,19 @@ All routes documented below were inspected directly in `app/main.py`.
     "anomalies": []
   }
   ```
-- **Error Responses:**
-  - `400 Bad Request`: Missing file/field, unsupported extension, or empty image payload (`{"success": false, "error": "..."}`).
-  - `413 Payload Too Large`: Upload exceeds `10 MB`.
-  - If M1 engine failed to load or runtime processing raises an exception: returns `200 OK` with `{"success": false, "error": "...", "traceback": "..."}` (for unhandled processing exceptions).
+- **Error & Response Behavior Breakdown:**
+  - **Successful OCR (`200 OK`):** JSON payload above with `"success": true`.
+  - **HTTP Client / Input Validation Errors (`400` / `413`):**
+    - `400 Bad Request`: Missing `image` file/field, empty filename, unsupported extension (`.png`, `.jpg`, `.jpeg`, `.bmp` only), invalid content type, or empty payload (`{"success": false, "error": "..."}`).
+    - `413 Payload Too Large`: Request body exceeds `10 MB` (`MAX_CONTENT_LENGTH`).
+  - **Application-Level OCR Errors (`200 OK`):**
+    - If `get_full_page_ocr_engine()` returns `None` (`_full_page_ocr_engine` unavailable), returns `200 OK` with `{"success": false, "error": "Full-Page OCR engine could not be initialized: ..."}`.
+    - If image decoding (`Image.open`) or `engine.process_document()` raises an unexpected exception (`except BaseException as e`), returns `200 OK` with `{"success": false, "error": "Document OCR processing error: ...", "traceback": "..."}`.
+  - *(Security Note: Returning internal `traceback` strings in production HTTP `200` error payloads on `/api/ocr/document` and `/api/ocr/test_sample` can disclose internal file paths and implementation details; this behavior should be reviewed in a separate security task and has **not** been modified in this documentation task.)*
 
 ### `GET /api/ocr/test_sample`
 - **Engine:** Production `TamilFullPageOCR` (M1).
-- **Purpose:** Diagnostic sanity endpoint that feeds a blank white `200x64` RGB PIL image through `engine.process_document()` and reports `elapsed_sec` alongside the document JSON fields (`200 OK`).
+- **Purpose:** Diagnostic sanity endpoint that feeds a blank white `200x64` RGB PIL image through `engine.process_document()` and reports `elapsed_sec` alongside the document JSON fields (`200 OK`). Unhandled exceptions likewise return `200 OK` with `{"success": false, "error": "...", "traceback": "..."}`.
 
 ---
 
@@ -140,17 +146,20 @@ All routes documented below were inspected directly in `app/main.py`.
 
 All three export endpoints read `text` from JSON (`{"text": "..."}`) or form data (`text=...`). If `text` is missing or empty, they return `400 Bad Request` (`{"error": "No text provided for export"}`).
 
+> [!NOTE]
+> **Download Filename Distinction (Backend vs. Browser UI):** Direct HTTP callers receive `Content-Disposition` filenames returned by `app/main.py` (`tamil_recognized_text.txt`, `tamil_recognized_text.docx`, `tamil_recognized_text.pdf`). When triggered from the web UI (`app/static/js/app.js` `triggerExport()`), the frontend creates an `<a download=...>` element that overrides the saved browser filename to `tamil_handwritten_ocr.txt`, `tamil_handwritten_ocr.docx`, or `tamil_handwritten_ocr.pdf`.
+
 ### `POST /api/export/txt`
 - **Purpose:** Exports text with `\r\n`/`\r` normalized to `\n` as UTF-8 plain text.
-- **Response (`200 OK`):** File download (`tamil_recognized_text.txt`, `text/plain; charset=utf-8`).
+- **Response (`200 OK`):** Backend attachment `tamil_recognized_text.txt` (`text/plain; charset=utf-8`); browser UI saves as `tamil_handwritten_ocr.txt`.
 
 ### `POST /api/export/docx`
 - **Purpose:** Exports line-by-line Tamil paragraphs styled with `Nirmala UI` (`13 pt`, `1.3` line spacing) and explicit Word OpenXML complex-script attributes (`w:cs`, `w:szCs="26"`).
-- **Response (`200 OK`):** File download (`tamil_recognized_text.docx`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`).
+- **Response (`200 OK`):** Backend attachment `tamil_recognized_text.docx` (`application/vnd.openxmlformats-officedocument.wordprocessingml.document`); browser UI saves as `tamil_handwritten_ocr.docx`.
 
 ### `POST /api/export/pdf`
 - **Purpose:** Thread-safe PDF generation (`_pdf_export_lock`) using Matplotlib `FigureCanvasPdf` (`pdf.fonttype = 42`), `NotoSansTamil-Regular.ttf`, automatic pagination, and `fontTools` `ToUnicode` CMap mapping.
-- **Response (`200 OK`):** File download (`tamil_recognized_text.pdf`, `application/pdf`).
+- **Response (`200 OK`):** Backend attachment `tamil_recognized_text.pdf` (`application/pdf`); browser UI saves as `tamil_handwritten_ocr.pdf`.
 
 ---
 

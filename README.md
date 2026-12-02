@@ -44,11 +44,10 @@ This repository contains two separate OCR pipelines that load **different archit
   - **Sequence Encoder:** 2-layer Bidirectional LSTM (`input_size=256`, `hidden_size=256`, `bidirectional=True`, `dropout=0.2`)
   - **CTC Head:** `Linear(512, 73)` decoded with greedy CTC decoding (`src/inference/ctc_decoder.py`, `blank_idx=0`)
 - **Parameter Counts:** `4,350,153` trainable parameters (`4,352,077` total `state_dict` elements)
-- **Best Checkpoint Epoch & Word-Level Metrics:** Epoch `21` of `25` on the isolated word-crop validation split (`11,598` words from `tamil_word_dataset.zip`):
-  - **Word-Level Validation CER:** `0.010057` (`1.01%`)
-  - **Word-Level Validation WER:** `0.073461` (`7.35%`)
-  - **Word-Level Validation Exact Match:** `0.926539` (`92.65%`)
-  *(Note: These are word-level dataset split metrics, not full-page document accuracy.)*
+- **Best Checkpoint Epoch & Word-Level Metrics:** Epoch `21` of `25` on the isolated word-crop validation split (`11,598` words from `tamil_word_dataset.zip`; local archived test split `16,184` words):
+  - **Word-Level Validation CER / WER / Exact Match:** `1.0057%` (`0.010057`) / `7.3461%` (`0.073461`) / `92.6539%` (`0.926539`)
+  - **Word-Level Test CER / WER / Exact Match:** `1.1254%` (`0.011254`) / `8.0264%` (`0.080264`) / `91.9736%` (`0.919736`)
+  *(Note: M1 recognizes segmented word crops after page layout segmentation. These are isolated word-crop dataset metrics, NOT full-page OCR accuracy measurements.)*
 
 ---
 
@@ -65,7 +64,7 @@ This repository contains two separate OCR pipelines that load **different archit
 
 ## 5. Dataset Summary
 
-The sole active training/evaluation dataset retained in `datasets/` is the **IIIT-INDIC-HW Tamil Word Dataset** (`datasets/raw/tamil_word_dataset.zip`, `5,121,780,332 bytes`, excluded from Git via `.gitignore`):
+The sole active training/evaluation dataset retained locally in `datasets/` is the **IIIT-INDIC-HW Tamil Word Dataset** (`datasets/raw/tamil_word_dataset.zip`, `5,121,780,332 bytes`). It is excluded from Git via `.gitignore`, is **not** included in a fresh GitHub clone, and is **not** required to run runtime OCR inference (only to retrain/evaluate M1 or run `RUN_SLOW_ZIP_TEST=1` loader tests):
 
 | Split / Component | Count |
 |---|---:|
@@ -144,11 +143,11 @@ Complete technical documentation is organized under `docs/`:
 
 ## 10. Testing & Verification
 
-Latest recorded verification across all **22 active test files** (`tests/`):
+Previously reported verification results across all **22 active test files** (`tests/`):
 
-- **`pytest tests/ --ignore=tests/test_render_ocr_production.py -v`:** `133 passed, 5 skipped, 0 failed` (`tests/test_augmentation.py` passed `9/9`)
-- **`pytest tests/test_render_ocr_production.py -v`:** `10 passed, 0 failed`
-- **Combined Active Suites:** **`143 passed, 5 skipped, 0 failed`**
+- **Broad Active Suite (`pytest tests/ --ignore=tests/test_render_ocr_production.py -v`):** `133 passed, 5 skipped, 0 failed` *(includes `tests/test_augmentation.py`'s `9 passed`)*
+- **Production Integration Suite (`pytest tests/test_render_ocr_production.py -v`):** `10 passed, 0 failed`
+- **Combined Active Suites:** **`143 passed, 5 skipped, 0 failed`** (`133 + 10 = 143`)
 - **Skipped Tests:** 4 tests in `tests/test_dataset.py` skip explicitly when isolated uTHCD HDF5 data (`data/hdf5_uTHCD_compressed.h5`) is absent; 1 test in `tests/test_crnn_dataset.py` skips unless `RUN_SLOW_ZIP_TEST=1`.
 
 ---

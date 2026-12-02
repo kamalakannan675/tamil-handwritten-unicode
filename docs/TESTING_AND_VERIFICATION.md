@@ -8,17 +8,18 @@
 
 ## 1. Latest Verified Active Test Suite Results
 
-The test counts below reflect the recorded post-cleanup verification suite executed across all **22 active test modules** (`antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md`):
+The test counts below reflect the **historical reported results** from the post-cleanup verification run across all **22 active test modules** (`antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md`). *(These suites were not re-executed during this documentation consistency audit.)*
 
 | Test Command / Scope | Reported Result | Duration | Notes |
 |---|---|---:|---|
-| `pytest tests/test_augmentation.py -v` | **9 passed**, 0 skipped, 0 failed | 48.76 s | Falls back cleanly to `isolated_files/datasets/data_uthcd/hdf5_uTHCD_compressed.h5` for unaugmented uTHCD val/test checks |
-| `pytest tests/test_render_ocr_production.py -v` | **10 passed**, 0 failed | 80.09 s | Includes preflight 8-sample test (after `setUpClass` warm-up), full-page OCR across 8 user samples, TXT/DOCX/PDF export, concurrency |
-| `pytest tests/ --ignore=tests/test_render_ocr_production.py -v` | **133 passed**, 5 skipped, 0 failed | 143.10 s | Covers `test_app.py`, `test_augmentation.py`, `test_bounded_padding.py`, `test_crnn_dataset.py`, `test_dataset.py`, `test_experiments.py`, and M1 OCR/segmentation unit suites |
-| **Combined Active Test Suites (All 22 Files)** | **143 passed, 5 skipped, 0 failed** | — | 133 passed + 10 passed = 143 passed (`test_augmentation.py` is included in the 133 count) |
+| Broad active suite (`pytest tests/ --ignore=tests/test_render_ocr_production.py -v`) | **133 passed**, 5 skipped, 0 failed | 143.10 s | Covers 21 active modules (`test_app.py`, `test_augmentation.py` [9 passed], `test_bounded_padding.py`, `test_crnn_dataset.py`, `test_dataset.py`, `test_experiments.py`, M1 OCR/segmentation suites) |
+| Production integration suite (`pytest tests/test_render_ocr_production.py -v`) | **10 passed**, 0 failed | 80.09 s | Includes preflight 8-sample test (after `setUpClass` warm-up), full-page OCR across 8 user samples, TXT/DOCX/PDF export, concurrency |
+| **Combined Active Test Suites (All 22 Files)** | **143 passed, 5 skipped, 0 failed** | — | **`133 + 10 = 143 passed` (`test_augmentation.py`'s 9 passed tests are already included inside the 133 broad-suite count and must not be added again)** |
 
 > [!NOTE]
-> These figures are the recorded results from the post-cleanup verification run completed immediately after test-path and warm-up adjustments.
+> These figures are historical reported results from the previously executed post-cleanup verification run, not a new test run from the documentation audit.
+>
+> Likewise, any CER/WER word-crop benchmarks (`1.0057%` val CER / `92.6539%` val exact word match; `1.1254%` test CER / `91.9736%` test exact word match) evaluate **isolated word recognition** on IIIT-INDIC-HW splits and are **not** full-page OCR, line/word segmentation, or Unicode reconstruction accuracy measurements.
 
 ---
 

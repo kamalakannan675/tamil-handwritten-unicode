@@ -38,13 +38,12 @@ The production weights and vocabulary were verified locally and remotely followi
 - **Relative Path:** `checkpoints/crnn/best_model.pt`
 - **File Size:** `17,421,557 bytes` (16.61 MB)
 - **SHA-256 Checksum:** `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`
-- **Architecture:** `TamilCRNN` (5 Conv2D + BatchNorm + ReLU layers + 4 MaxPool layers + 2-layer Bidirectional LSTM + Linear projection)
-- **Trainable Parameters:** 4,354,825 parameters (~17.4 MB in FP32)
-- **Storage Backend:** Git Large File Storage (Git LFS) tracked via `.gitattributes`
+- **Architecture *(Superseded Historical Description)*:** The original Nov 15 snapshot report described `TamilCRNN` as `5 Conv2D + BatchNorm + ReLU layers + 4 MaxPool layers` with `4,354,825` trainable parameters. Verified source inspection of [src/models/crnn.py](../src/models/crnn.py) confirms the actual M1 implementation uses **4 CNN stages** (`1 -> 64 -> 128 -> 256 -> 512`), `Linear(512, 256)`, 2-layer Bidirectional LSTM (`hidden_size=256`, `dropout=0.2`), and `Linear(512, 73)` with **`4,350,153` trainable parameters** (`4,352,077` total `state_dict` elements).
+- **Storage Backend:** Git Large File Storage (Git LFS) tracked via `.gitattributes` (`*.pt`)
 - **Integrity Status:** **100% EXACT MATCH** across local working tree and remote clone.
 
-### B. CTC Vocabulary (`checkpoints/crnn/tamil_ctc_char_vocab.json`)
-- **Relative Path:** `checkpoints/crnn/tamil_ctc_char_vocab.json`
+### B. CTC Vocabulary (`checkpoints/crnn/tamil_ctc_char_vocab.json` & `reports/tamil_ctc_char_vocab.json`)
+- **Relative Paths:** `checkpoints/crnn/tamil_ctc_char_vocab.json` (checkpoint-adjacent copy) and `reports/tamil_ctc_char_vocab.json` (active runtime default loaded by `app/main.py` and `src/ocr/full_page_ocr.py`)
 - **Total Classes:** 73 discrete tokens
 - **CTC Blank Index:** Index `0` (`<blank>`)
 - **Character Indices:** Indices `1` to `72` representing unique Tamil Unicode glyphs, vowel signs, and virama marks
@@ -105,10 +104,10 @@ Results:
 
 ## 6. Documentation Deliverables
 
-1. **[docs/PRODUCTION_M1_BACKUP.md](docs/PRODUCTION_M1_BACKUP.md)**:
-   - Comprehensive restoration manual detailing M1 architecture, tensor specifications, CTC decoding rules, full-page segmentation logic, virtual environment setup, and cloud GPU deployment (Kaggle / RunPod / Colab).
-2. **[README.md](README.md)**:
-   - Updated with Section 27 ("Current Production M1 OCR System") highlighting the frozen production baseline and linking directly to `docs/PRODUCTION_M1_BACKUP.md`.
+1. **[docs/PRODUCTION_M1_BACKUP.md](./PRODUCTION_M1_BACKUP.md)**:
+   - Restoration manual detailing M1 architecture, tensor specifications, CTC decoding rules, full-page segmentation logic, virtual environment setup, and cloud deployment.
+2. **[README.md](../README.md)**:
+   - Historical note: At the Nov 15 backup commit (`7577229`), `README.md` Section 27 linked to the backup guide; `README.md` was subsequently rewritten into the unified landing page for the final documentation release.
 
 ---
 

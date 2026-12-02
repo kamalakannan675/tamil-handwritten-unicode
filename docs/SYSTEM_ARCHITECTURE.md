@@ -65,7 +65,7 @@ flowchart TD
   - Submits `FormData` to `POST /api/ocr/document`, displays `total_lines`, `total_words`, and `full_text` inside `#tamil-editor` for optional manual editing, and triggers blob downloads from `/api/export/{txt,docx,pdf}`.
 
 ### B. Backend Runtime & Memory Concurrency (`app/main.py`, `gunicorn.conf.py`)
-- **WSGI Configuration (`gunicorn.conf.py`):** Configured for Render and low-RAM containers with `workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, and `max_requests = 0` (preventing worker respawn downtime on single-worker instances).
+- **Local & WSGI Server Configuration (`app/main.py`, `Procfile`, `render.yaml`, `gunicorn.conf.py`):** Local runs execute `python app/main.py` defaulting to `PORT=10000` (`http://localhost:10000`, overridable via `PORT`; neither `run.py` nor `wsgi.py` exists). Production containers launch `gunicorn app.main:app --config gunicorn.conf.py` with `workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, and `max_requests = 0` (preventing worker respawn downtime on single-worker instances).
 - **Thread Concurrency & Memory Bounds (`app/main.py`):**
   - Bounds PyTorch CPU threads (`torch.set_num_threads(1)`, `torch.set_num_interop_threads(1)`).
   - Serializes heavy OCR & preflight array operations using `_ocr_processing_lock` (`threading.Lock()`).

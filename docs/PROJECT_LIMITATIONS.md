@@ -40,8 +40,9 @@ Because M1 recognizes cropped word boxes produced sequentially by `src/ocr/page_
 
 ## 5. Dataset Coverage & Metric Scope
 
-- **Word-Crop Training Only:** `datasets/raw/tamil_word_dataset.zip` contains isolated handwritten word images (`103,518` total), not full-page multi-line annotated manuscripts.
-- **Out-of-Vocabulary Words & Writer Distribution:** Upstream dataset splits contain OOV words (`532` in val, `1,198` in test per `reports/dataset_audit.md`), and benchmark CER (`0.010057` val) / accuracy (`0.926539` val) reflect isolated word-crop validation performance—**not** full-page real-world document accuracy.
+- **Word-Crop Training Only & GitHub Exclusion:** `datasets/raw/tamil_word_dataset.zip` contains isolated handwritten word images (`103,518` total), not full-page multi-line annotated manuscripts. Neither `datasets/raw/tamil_word_dataset.zip` nor the separate isolated datasets under `isolated_files/datasets/` (such as uTHCD `.h5` files) are included in a fresh GitHub clone.
+- **Metric Scope Distinction:** Benchmark validation/test CER (`1.0057%` / `1.1254%`) and exact word accuracy (`92.6539%` / `91.9736%`) reflect isolated word-crop recognition only—**not** full-page OCR accuracy, line/word segmentation accuracy, or Unicode reconstruction accuracy.
+- **Non-Interchangeable Taxonomies:** M1's 73-token CTC character vocabulary (`IIIT-INDIC-HW`) is distinct from and not directly interchangeable with the legacy 156-class isolated-character uTHCD taxonomy used on `/api/predict`.
 - **Writer Generalization:** No separate cross-institution writer-ID stratification audit is published in the M1 checkpoint metadata beyond the official IIIT-INDIC-HW `train` / `val` / `test` split evaluation.
 
 ---
