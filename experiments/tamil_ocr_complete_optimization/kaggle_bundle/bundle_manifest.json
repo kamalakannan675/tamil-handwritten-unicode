@@ -1,7 +1,7 @@
 {
   "bundle_zip": "experiments/tamil_ocr_complete_optimization/kaggle_bundle/m1-ocr-checkpoint-bundle.zip",
-  "bundle_zip_size_bytes": 23900374,
-  "bundle_zip_sha256": "40990B648FB40D9E34F4195DBA525EF2B11D659507D62D4BED95211EDAC83C53",
+  "bundle_zip_size_bytes": 23901374,
+  "bundle_zip_sha256": "1C74F4CFF256A662D7D894D8312EA61934DD4B7A4E10CF2B15BBD8EFD03A6885",
   "recommended_kaggle_dataset_slug": "m1-tamil-ocr-checkpoint-bundle",
   "m1_checkpoint_sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
   "files_included": [
@@ -27,8 +27,8 @@
     },
     {
       "path": "experiments/m1_accuracy_optimization/scripts/finetune_m1.py",
-      "size_bytes": 16742,
-      "sha256": "F6FDF6C2AD094F9735CF7D8DE1BEA85978C5971510B1AF202433BADFAD9E28EB"
+      "size_bytes": 19832,
+      "sha256": "EAA3FDE3071800B4229B6270AB252967F86D6DB29E21EE45A8BA8F61362C66E9"
     },
     {
       "path": "experiments/m1_accuracy_optimization/full_page_benchmark/benchmark_manifest.json",

@@ -19,6 +19,7 @@ import platform
 import random
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -39,14 +40,32 @@ from src.models.crnn import TamilCRNN
 
 
 class AugmentedWordDataset(TamilWordDataset):
-    """Wraps TamilWordDataset with conservative handwriting augmentations on training split."""
+    """Wraps TamilWordDataset with optional parallel RAM preloading and conservative training augmentations."""
 
-    def __init__(self, aug_cfg: dict, *args, **kwargs):
+    def __init__(self, aug_cfg: dict, *args, preload_ram: bool = False, preload_workers: int = 32, **kwargs):
         super().__init__(*args, **kwargs)
         self.aug_cfg = aug_cfg
+        self._ram_cache = None
+        if preload_ram and len(self.records) > 0:
+            self._ram_cache = preload_split_to_ram(self, max_workers=preload_workers)
 
     def __getitem__(self, idx: int):
-        sample = super().__getitem__(idx)
+        if self._ram_cache is not None:
+            raw_u8, new_w, word_text, img_rel_path = self._ram_cache[idx]
+            arr = np.frombuffer(raw_u8, dtype=np.uint8).reshape(self.target_height, new_w).astype(np.float32)
+            tensor_img = torch.from_numpy((255.0 - arr) / 255.0).unsqueeze(0)
+            target_indices = self.vocab.encode(word_text)
+            sample = {
+                "image": tensor_img,
+                "text": word_text,
+                "target": torch.tensor(target_indices, dtype=torch.long),
+                "target_length": len(target_indices),
+                "width": new_w,
+                "img_path": img_rel_path,
+            }
+        else:
+            sample = super().__getitem__(idx)
+
         if self.split != "train":
             return sample
         t_img = sample["image"]  # (1, H, W), ink=1.0, bg=0.0
@@ -64,6 +83,34 @@ class AugmentedWordDataset(TamilWordDataset):
             t_img = torch.clamp(t_img + noise, 0.0, 1.0)
         sample["image"] = t_img
         return sample
+
+
+def preload_split_to_ram(ds: TamilWordDataset, max_workers: int = 32):
+    """Preloads resized uint8 word arrays concurrently (~1 GB for 75k words) to avoid slow remote filesystem seeks."""
+    total = len(ds.records)
+    t0 = time.time()
+    print(f"Preloading {total} '{ds.split}' images into RAM with {max_workers} parallel readers...", flush=True)
+
+    def _load_one(rec):
+        img_rel_path, _, word_text = rec
+        gray = ds._load_pil_image(img_rel_path)
+        orig_w, orig_h = gray.size
+        new_w = max(16, min(ds.max_width, int(round(orig_w * ds.target_height / max(1, orig_h)))))
+        resized = gray.resize((new_w, ds.target_height), Image.Resampling.BILINEAR)
+        return np.array(resized, dtype=np.uint8).tobytes(), new_w, word_text, img_rel_path
+
+    # Only safe across threads when using extracted_dir (zipfile handles are not shared concurrently across threads)
+    if not ds.extracted_dir:
+        return [_load_one(rec) for rec in ds.records]
+
+    out = [None] * total
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for i, item in enumerate(pool.map(_load_one, ds.records, chunksize=64)):
+            out[i] = item
+            if (i + 1) % 5000 == 0 or (i + 1) == total:
+                dt = time.time() - t0
+                print(f"  [{ds.split}] cached {i + 1}/{total} ({(i + 1)/max(0.1, dt):.0f} img/s)", flush=True)
+    return out
 
 
 class _BatchFirstWrapper(nn.Module):
@@ -89,6 +136,8 @@ def main():
     parser.add_argument("--max_epochs", type=int, default=None, help="Override max_epochs from config")
     parser.add_argument("--patience", type=int, default=None, help="Override early_stopping_patience from config")
     parser.add_argument("--log_interval", type=int, default=50, help="Print batch progress every N batches")
+    parser.add_argument("--preload_ram", action="store_true", help="Preload train/val resized grayscale bytes into RAM (for fast 31GB cloud hosts)")
+    parser.add_argument("--preload_workers", type=int, default=32, help="Concurrent reader threads when --preload_ram is set")
     parser.add_argument("--dry_run", action="store_true", help="Verify architecture, optimizer, and config wiring without training")
     args = parser.parse_args()
 
@@ -168,9 +217,27 @@ def main():
     (out_dir / "training_config_snapshot.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
 
     zip_arg = None if args.extracted_dir else str(REPO_ROOT / cfg["dataset_zip_path"])
-    train_ds = AugmentedWordDataset(cfg["augmentation"], split="train", zip_path=zip_arg, extracted_dir=args.extracted_dir, vocab=vocab, normalize_unicode=True)
-    val_ds = TamilWordDataset(split="val", zip_path=zip_arg, extracted_dir=args.extracted_dir, vocab=vocab, normalize_unicode=True)
-    nw = max(0, int(args.num_workers))
+    train_ds = AugmentedWordDataset(
+        cfg["augmentation"],
+        split="train",
+        zip_path=zip_arg,
+        extracted_dir=args.extracted_dir,
+        vocab=vocab,
+        normalize_unicode=True,
+        preload_ram=args.preload_ram,
+        preload_workers=args.preload_workers,
+    )
+    val_ds = AugmentedWordDataset(
+        {"rotation_deg": 0.0, "scale_range": [1.0, 1.0], "translate_frac": 0.0, "brightness_contrast_jitter": 0.0, "gaussian_noise_std": 0.0},
+        split="val",
+        zip_path=zip_arg,
+        extracted_dir=args.extracted_dir,
+        vocab=vocab,
+        normalize_unicode=True,
+        preload_ram=args.preload_ram,
+        preload_workers=args.preload_workers,
+    )
+    nw = 0 if args.preload_ram else max(0, int(args.num_workers))
     loader_extra = {"persistent_workers": True, "prefetch_factor": 4} if nw > 0 else {}
     train_loader = DataLoader(train_ds, batch_size=cfg["batch_size"], shuffle=True, num_workers=nw, pin_memory=True, collate_fn=pad_collate_fn, **loader_extra)
     val_loader = DataLoader(val_ds, batch_size=cfg["batch_size"], shuffle=False, num_workers=nw, pin_memory=True, collate_fn=pad_collate_fn, **loader_extra)

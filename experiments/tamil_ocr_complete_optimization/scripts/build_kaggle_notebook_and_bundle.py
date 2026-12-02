@@ -320,11 +320,8 @@ if found_ds_zip is not None:
         DS_ZIP_ARG = str(found_ds_zip)
         print("[READY] Using disk-backed ZIP streaming:", DS_ZIP_ARG)
 elif found_extracted_dir is not None:
-    if disk_free_gb >= 12.0:
-        EXTRACTED_DIR_ARG = stage_folder_to_ssd(found_extracted_dir, EXTRACT_TARGET)
-    else:
-        EXTRACTED_DIR_ARG = str(found_extracted_dir)
-        print("[READY] Using attached extracted dataset folder:", EXTRACTED_DIR_ARG)
+    EXTRACTED_DIR_ARG = str(found_extracted_dir)
+    print("[READY] Using attached extracted dataset folder directly (zero slow tar copy; Cell 6 preloads into 31GB RAM in parallel):", EXTRACTED_DIR_ARG)
 else:
     raise FileNotFoundError(
         "Dataset not found under /kaggle/input! Attach your uploaded Tamil word dataset containing "
@@ -427,6 +424,8 @@ cmd = [
     "--max_epochs", str(eff_epochs),
     "--patience", str(eff_patience),
     "--log_interval", "50",
+    "--preload_ram",
+    "--preload_workers", "32",
 ]
 if EXTRACTED_DIR_ARG:
     cmd.extend(["--extracted_dir", EXTRACTED_DIR_ARG])
