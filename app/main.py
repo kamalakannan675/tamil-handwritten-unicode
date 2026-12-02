@@ -41,8 +41,12 @@ from werkzeug.utils import secure_filename
 from PIL import Image
 
 import torch
-# Bound thread allocations for resource-constrained Render free-tier container
-torch.set_num_threads(1)
+# Bound thread allocations for resource-constrained Render free-tier container (override via TORCH_NUM_THREADS)
+try:
+    _torch_threads = max(1, int(os.environ.get('TORCH_NUM_THREADS', '1')))
+except ValueError:
+    _torch_threads = 1
+torch.set_num_threads(_torch_threads)
 try:
     torch.set_num_interop_threads(1)
 except Exception:

@@ -154,6 +154,51 @@ def filter_spurious_line_bounds(
 
     return kept if kept else line_bounds
 
+
+def reattach_adjacent_ascender_bands(
+    binary: np.ndarray,
+    line_bounds: List[Tuple[int, int]],
+    max_gap_px: int = 2,
+) -> List[Tuple[int, int]]:
+    """
+    Re-attaches tiny detached ascender/diacritic horizontal strips sitting within
+    `max_gap_px` vertically of a full text line without absorbing distinct short lines
+    separated by larger inter-line gaps.
+    """
+    if len(line_bounds) <= 1:
+        return line_bounds
+
+    heights = [y2 - y1 for (y1, y2) in line_bounds]
+    major_heights = [lh for lh in heights if lh >= max(16, int(0.3 * max(heights)))]
+    ref_h = float(np.median(major_heights)) if major_heights else float(np.median(heights))
+    fgs = [int(np.sum(binary[y1:y2, :])) for (y1, y2) in line_bounds]
+    major_fgs = [fg for lh, fg in zip(heights, fgs) if lh >= 0.5 * ref_h]
+    ref_fg = float(np.median(major_fgs)) if major_fgs else 1.0
+
+    merged: List[Tuple[int, int]] = []
+    skip_next = False
+    for i, (y1, y2) in enumerate(line_bounds):
+        if skip_next:
+            skip_next = False
+            continue
+        lh = y2 - y1
+        fg = fgs[i]
+        is_tiny_sliver = (lh < 0.16 * ref_h) and (fg < 0.03 * ref_fg)
+        if is_tiny_sliver and i + 1 < len(line_bounds):
+            ny1, ny2 = line_bounds[i + 1]
+            if (ny1 - y2) <= max_gap_px and (ny2 - ny1) >= 0.5 * ref_h:
+                merged.append((y1, ny2))
+                skip_next = True
+                continue
+        if is_tiny_sliver and merged:
+            py1, py2 = merged[-1]
+            if (y1 - py2) <= max_gap_px and (py2 - py1) >= 0.5 * ref_h:
+                merged[-1] = (py1, y2)
+                continue
+        merged.append((y1, y2))
+
+    return merged
+
 def detect_interline_rule_rows(binary: np.ndarray,
                                line_bounds: List[Tuple[int, int]],
                                min_run_ratio: float = 0.30) -> set:
@@ -586,6 +631,7 @@ class PageSegmenter:
         line_bounds = segment_lines(binary, min_line_height=self.min_line_height)
         if self.enhanced_segmentation:
             line_bounds = filter_spurious_line_bounds(binary, line_bounds)
+            line_bounds = reattach_adjacent_ascender_bands(binary, line_bounds, max_gap_px=2)
         rule_rows = detect_interline_rule_rows(raw_binary, line_bounds)
         del raw_binary
 
