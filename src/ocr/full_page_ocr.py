@@ -19,13 +19,13 @@ import os
 import unicodedata
 from typing import List, Dict, Any, Union, Tuple, Optional
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 import torch
 
 from src.data.vocab import TamilCTCCharacterVocabulary, TAMIL_COMBINING_MARKS, repair_geminate_virama
 from src.models.crnn import TamilCRNN
-from src.inference.ctc_decoder import ctc_greedy_decode
-from src.ocr.page_segmentation import PageSegmenter
+from src.inference.ctc_decoder import ctc_greedy_decode, compute_ctc_word_confidence
+from src.ocr.page_segmentation import PageSegmenter, otsu_threshold
 
 # Tamil Unicode Codepoint Sets for Non-Destructive Advisory Validation
 TAMIL_INDEPENDENT_VOWELS = set(range(0x0B85, 0x0B95))  # அ to ஔ
@@ -62,6 +62,11 @@ def is_word_refusion_enabled(explicit_setting: Optional[bool] = None) -> bool:
 def is_enhanced_segmentation_enabled(explicit_setting: Optional[bool] = None) -> bool:
     """Resolves the opt-in feature flag for Phase 2 enhanced page segmentation (default: False)."""
     return _resolve_bool_env_flag('ENABLE_ENHANCED_SEGMENTATION', explicit_setting)
+
+
+def is_enhanced_preprocessing_enabled(explicit_setting: Optional[bool] = None) -> bool:
+    """Resolves the opt-in feature flag for gated Otsu-white + LANCZOS preprocessing (default: False)."""
+    return _resolve_bool_env_flag('ENABLE_ENHANCED_PREPROCESSING', explicit_setting)
 
 def validate_tamil_unicode_sequence(text: str) -> List[Dict[str, Any]]:
     """
@@ -141,7 +146,8 @@ class TamilFullPageOCR:
                  device: str = "auto",
                  target_height: int = 64,
                  max_width: int = 512,
-                 enhanced_segmentation: Optional[bool] = None):
+                 enhanced_segmentation: Optional[bool] = None,
+                 enhanced_preprocessing: Optional[bool] = None):
         """
         Initializes the Full-Page OCR pipeline.
         """
@@ -153,6 +159,7 @@ class TamilFullPageOCR:
         self.target_height = target_height
         self.max_width = max_width
         self.enhanced_segmentation = is_enhanced_segmentation_enabled(enhanced_segmentation)
+        self.enhanced_preprocessing = is_enhanced_preprocessing_enabled(enhanced_preprocessing)
         self.segmenter = PageSegmenter(enhanced_segmentation=self.enhanced_segmentation)
         
         # Load Vocabulary
@@ -181,47 +188,79 @@ class TamilFullPageOCR:
     def preprocess_word_crop(self, pil_crop: Image.Image) -> torch.Tensor:
         """
         Converts a PIL word crop into normalized (1, 1, 64, W) tensor where W is a multiple of 4.
-        Aligns input with the IIIT-INDIC-HW dataset training distribution:
-        - Grayscale conversion
-        - Adaptive background normalization (maps paper background to ~255 and ink to ~0)
-        - Aspect-ratio preserving bilinear resize to fixed height H=64
-        - Width clamped to [16, max_width] and padded to multiple of 4
-        - Inverted and normalized to [0.0, 1.0] (ink stroke = 1.0, background = 0.0)
+        When `self.enhanced_preprocessing` is True (C4 Gated Otsu-White + LANCZOS), preserves clean
+        white-paper crops (p75 >= 242 and p95 >= 250) on the BILINEAR dataset path while normalizing
+        camera/notebook paper shadows and textures onto crisp LANCZOS H=64 strokes.
         """
         gray = pil_crop.convert('L')
         orig_w, orig_h = gray.size
-        
         arr = np.array(gray, dtype=np.float32)
-        # Candidate D: ink-density-gated adaptive percentile stretching.
-        ink_density = float(np.mean(arr < 128.0))
-        p_lo_pct, p_hi_pct = (2, 98) if ink_density < 0.05 else (5, 95)
-        p_low, p_high = np.percentile(arr, (p_lo_pct, p_hi_pct))
-        if (p_high - p_low) > 15:
-            arr = np.clip((arr - p_low) / (p_high - p_low) * 255.0, 0, 255)
-        gray = Image.fromarray(arr.astype(np.uint8))
-        
+
+        if self.enhanced_preprocessing:
+            is_clean_white = float(np.percentile(arr, 75)) >= 242.0 and float(np.percentile(arr, 95)) >= 250.0
+            if is_clean_white:
+                resample = Image.Resampling.BILINEAR
+            else:
+                ink_density = float(np.mean(arr < 128.0))
+                p_lo_pct, p_hi_pct = (2, 98) if ink_density < 0.05 else (5, 95)
+                p_low, p_high = np.percentile(arr, (p_lo_pct, p_hi_pct))
+                if (p_high - p_low) > 15:
+                    arr = np.clip((arr - p_low) / (p_high - p_low) * 255.0, 0, 255)
+                t_otsu = otsu_threshold(arr.astype(np.uint8))
+                bg_cut = min(235.0, max(float(t_otsu) + 25.0, 175.0))
+                arr = np.where(arr >= bg_cut, 255.0, np.clip(arr / bg_cut * 235.0, 0, 255))
+                gray = Image.fromarray(arr.astype(np.uint8))
+                resample = Image.Resampling.LANCZOS
+        else:
+            # Candidate D baseline: ink-density-gated adaptive percentile stretching + BILINEAR
+            ink_density = float(np.mean(arr < 128.0))
+            p_lo_pct, p_hi_pct = (2, 98) if ink_density < 0.05 else (5, 95)
+            p_low, p_high = np.percentile(arr, (p_lo_pct, p_hi_pct))
+            if (p_high - p_low) > 15:
+                arr = np.clip((arr - p_low) / (p_high - p_low) * 255.0, 0, 255)
+            gray = Image.fromarray(arr.astype(np.uint8))
+            resample = Image.Resampling.BILINEAR
+
         new_w = max(16, min(self.max_width, int(round(orig_w * self.target_height / max(1, orig_h)))))
         # Pad width to nearest multiple of 4 (CNN downsamples W by 4)
         if new_w % 4 != 0:
             new_w = ((new_w // 4) + 1) * 4
-            
-        resized = gray.resize((new_w, self.target_height), Image.Resampling.BILINEAR)
+
+        resized = gray.resize((new_w, self.target_height), resample)
         img_np = (255.0 - np.array(resized, dtype=np.float32)) / 255.0
-        tensor = torch.from_numpy(img_np).unsqueeze(0).unsqueeze(0) # (1, 1, 64, W)
+        tensor = torch.from_numpy(img_np).unsqueeze(0).unsqueeze(0)  # (1, 1, 64, W)
         return tensor
+
+    def recognize_word_crop_detailed(self, pil_crop: Image.Image) -> Dict[str, Any]:
+        """
+        Performs CRNN forward pass and CTC decoding for a single word crop, returning
+        raw CTC output, geminate-repaired text, NFC canonical output, uncalibrated CTC
+        softmax confidence diagnostics, and non-destructive Tamil Unicode anomaly flags.
+        """
+        tensor = self.preprocess_word_crop(pil_crop).to(self.device)
+        with torch.no_grad():
+            logits = self.model(tensor)  # (T, 1, num_classes)
+            decoded = ctc_greedy_decode(logits, self.vocab, blank_idx=0)
+            conf = compute_ctc_word_confidence(logits, blank_idx=0)
+        raw_word = (decoded[0] if decoded else "").strip()
+        repaired_word = repair_geminate_virama(raw_word)
+        final_word = unicodedata.normalize('NFC', repaired_word)
+        return {
+            'raw_ctc_text': raw_word,
+            'repaired_text': repaired_word,
+            'text': final_word,
+            'repair_applied': bool(repaired_word != raw_word),
+            'confidence': conf,
+            'uncertain': bool(conf['uncertain']),
+            'anomalies': validate_tamil_unicode_sequence(final_word),
+        }
 
     def recognize_word_crop(self, pil_crop: Image.Image) -> str:
         """
         Performs CRNN forward pass and CTC decoding for a single word crop.
         Returns canonical Unicode NFC string.
         """
-        tensor = self.preprocess_word_crop(pil_crop).to(self.device)
-        with torch.no_grad():
-            logits = self.model(tensor) # (T, 1, num_classes)
-            decoded = ctc_greedy_decode(logits, self.vocab, blank_idx=0)
-        raw_word = decoded[0] if decoded else ""
-        repaired_word = repair_geminate_virama(raw_word.strip())
-        return unicodedata.normalize('NFC', repaired_word)
+        return self.recognize_word_crop_detailed(pil_crop)['text']
 
     def assess_image_quality(self, input_source: Union[str, Image.Image]) -> Dict[str, Any]:
         """
@@ -229,9 +268,10 @@ class TamilFullPageOCR:
         Estimates detected text line heights without running expensive neural inference.
         """
         if isinstance(input_source, str):
-            page_img = Image.open(input_source).convert('RGB')
+            with Image.open(input_source) as raw_im:
+                page_img = ImageOps.exif_transpose(raw_im).convert('RGB')
         else:
-            page_img = input_source.convert('RGB')
+            page_img = ImageOps.exif_transpose(input_source).convert('RGB')
         return self.segmenter.assess_image_quality(page_img)
 
     @staticmethod
@@ -397,9 +437,10 @@ class TamilFullPageOCR:
             - 'image_size': [width, height]
         """
         if isinstance(input_source, str):
-            page_img = Image.open(input_source).convert('RGB')
+            with Image.open(input_source) as raw_im:
+                page_img = ImageOps.exif_transpose(raw_im).convert('RGB')
         else:
-            page_img = input_source.convert('RGB')
+            page_img = ImageOps.exif_transpose(input_source).convert('RGB')
             
         # 1. Page Layout and Line/Word Segmentation
         segmented_lines = self.segmenter.process_page(page_img)
@@ -407,6 +448,8 @@ class TamilFullPageOCR:
         full_text_lines = []
         structured_lines = []
         total_words_count = 0
+        all_min_confs = []
+        uncertain_words_count = 0
         
         # 2. Sequential Word Recognition
         for line in segmented_lines:
@@ -415,15 +458,26 @@ class TamilFullPageOCR:
             
             for word_item in line['words']:
                 crop = word_item['crop']
-                recognized_word = self.recognize_word_crop(crop)
+                detailed = self.recognize_word_crop_detailed(crop)
+                recognized_word = detailed['text']
+                conf_meta = detailed['confidence']
                 
                 word_info = {
                     'word_idx': word_item['word_idx'],
                     'bbox': word_item['bbox'],
-                    'text': recognized_word
+                    'text': recognized_word,
+                    'raw_ctc_text': detailed['raw_ctc_text'],
+                    'repaired_text': detailed['repaired_text'],
+                    'repair_applied': detailed['repair_applied'],
+                    'confidence': conf_meta['min_char_prob'],
+                    'mean_char_confidence': conf_meta['mean_char_prob'],
+                    'min_margin': conf_meta['min_margin'],
+                    'uncertain': detailed['uncertain'],
+                    'anomalies': detailed['anomalies'],
                 }
                 if debug:
                     word_info['crop_size'] = list(crop.size)
+                    word_info['char_confidences'] = conf_meta['char_confidences']
                     
                 line_words.append(word_info)
                 if recognized_word:
@@ -441,6 +495,13 @@ class TamilFullPageOCR:
                 )
                 line_raw_tokens = [w['text'] for w in line_words if w.get('text')]
 
+            for w in line_words:
+                if w.get('text'):
+                    if 'confidence' in w:
+                        all_min_confs.append(float(w['confidence']))
+                    if w.get('uncertain'):
+                        uncertain_words_count += 1
+
             # Assemble line with combining-mark safety and NFC normalization
             line_str = self.assemble_line_words(line_raw_tokens)
             if line_str:
@@ -452,7 +513,8 @@ class TamilFullPageOCR:
                 'bbox': line['bbox'],
                 'line_text': line_str,
                 'words': line_words,
-                'anomalies': line_anomalies
+                'anomalies': line_anomalies,
+                'uncertain_words': sum(1 for w in line_words if w.get('uncertain')),
             }
             if line_fusion_events:
                 line_data['fusion_events'] = line_fusion_events
@@ -512,6 +574,7 @@ class TamilFullPageOCR:
                     **anom
                 })
         
+        mean_word_conf = round(float(np.mean(all_min_confs)), 4) if all_min_confs else None
         result = {
             'full_text': assembled_full_text,
             'total_lines': len(structured_lines),
@@ -519,7 +582,15 @@ class TamilFullPageOCR:
             'lines': structured_lines,
             'image_size': [page_img.width, page_img.height],
             'preflight': preflight_assessment,
-            'anomalies': doc_anomalies
+            'anomalies': doc_anomalies,
+            'uncertain_words_count': int(uncertain_words_count),
+            'mean_word_confidence': mean_word_conf,
+            'enhanced_segmentation': self.enhanced_segmentation,
+            'enhanced_preprocessing': self.enhanced_preprocessing,
+            'confidence_disclaimer': (
+                "Word confidence reflects uncalibrated CTC softmax margins; "
+                "high confidence does not guarantee ground-truth spelling accuracy."
+            ),
         }
         
         return result

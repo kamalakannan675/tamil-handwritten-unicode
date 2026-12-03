@@ -10,10 +10,90 @@ Implements:
 5. compute_exact_accuracy: Exact sequence match accuracy.
 """
 
-from typing import List, Tuple
+from typing import Any, Dict, List, Tuple
 import unicodedata
+import numpy as np
 import torch
+import torch.nn.functional as F
 from src.data.vocab import TamilCTCCharacterVocabulary
+
+
+def compute_ctc_word_confidence(logits: torch.Tensor, blank_idx: int = 0) -> Dict[str, Any]:
+    """
+    Computes uncalibrated CTC emission confidence metrics for a single word prediction.
+
+    Groups contiguous identical non-blank argmax frames into decoded character runs and
+    reports the mean and minimum peak softmax probabilities alongside the tightest top-1
+    vs. top-2 probability margin. Flags `uncertain=True` when the bottleneck character run
+    falls below empirically chosen operational thresholds (`min_char_prob < 0.85` or
+    `mean_char_prob < 0.92`). Note: raw softmax scores are not calibrated probabilities
+    of spelling correctness and should be interpreted as heuristic uncertainty indicators.
+    """
+    if logits.dim() == 3:
+        # Handle (T, 1, C) or (1, T, C) cleanly for a single word sequence
+        seq_logits = logits[:, 0, :] if logits.size(1) == 1 else logits[0, :, :]
+    elif logits.dim() == 2:
+        seq_logits = logits
+    else:
+        raise ValueError(f"Expected 2D or 3D logits tensor, got shape {tuple(logits.shape)}")
+
+    if seq_logits.numel() == 0:
+        return {
+            'mean_char_prob': 0.0,
+            'min_char_prob': 0.0,
+            'min_margin': 0.0,
+            'char_confidences': [],
+            'uncertain': True,
+        }
+
+    probs = F.softmax(seq_logits.float(), dim=-1)
+    k = min(2, probs.size(-1))
+    top_p, top_i = torch.topk(probs, k=k, dim=-1)
+
+    char_probs: List[float] = []
+    char_margins: List[float] = []
+    prev_tok = None
+    run_probs: List[float] = []
+    run_margins: List[float] = []
+
+    for t in range(seq_logits.size(0)):
+        tok = int(top_i[t, 0].item())
+        p1 = float(top_p[t, 0].item())
+        p2 = float(top_p[t, 1].item()) if k > 1 else 0.0
+        margin = p1 - p2
+        if tok != prev_tok:
+            if run_probs:
+                char_probs.append(max(run_probs))
+                char_margins.append(max(run_margins))
+                run_probs, run_margins = [], []
+            prev_tok = tok
+        if tok != blank_idx:
+            run_probs.append(p1)
+            run_margins.append(margin)
+
+    if run_probs:
+        char_probs.append(max(run_probs))
+        char_margins.append(max(run_margins))
+
+    if not char_probs:
+        return {
+            'mean_char_prob': 0.0,
+            'min_char_prob': 0.0,
+            'min_margin': 0.0,
+            'char_confidences': [],
+            'uncertain': True,
+        }
+
+    mean_p = float(np.mean(char_probs))
+    min_p = float(np.min(char_probs))
+    min_m = float(np.min(char_margins))
+    return {
+        'mean_char_prob': round(mean_p, 4),
+        'min_char_prob': round(min_p, 4),
+        'min_margin': round(min_m, 4),
+        'char_confidences': [round(x, 4) for x in char_probs],
+        'uncertain': bool(min_p < 0.85 or mean_p < 0.92),
+    }
 
 def ctc_greedy_decode(logits: torch.Tensor,
                       vocab: TamilCTCCharacterVocabulary,

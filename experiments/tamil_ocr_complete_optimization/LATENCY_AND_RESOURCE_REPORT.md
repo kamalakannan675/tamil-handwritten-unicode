@@ -1,45 +1,43 @@
 # Latency, Checkpoint Size & Resource Benchmark Report
 
 - **Source Artifacts:**
-  - `experiments/tamil_ocr_complete_optimization/metrics/fair_cpu_and_word500_benchmark.json`
-  - `experiments/tamil_ocr_complete_optimization/metrics/four_config_and_isolated_rss.json`
+  - `experiments/tamil_ocr_complete_optimization/metrics/ultimate_complete_benchmarks.json`
   - `experiments/tamil_ocr_complete_optimization/metrics/checkpoint_parity_verification.json`
   - `experiments/tamil_ocr_complete_optimization/kaggle_outputs/validation_metrics.json`
 
 ---
 
-## 1. Fair Local CPU Inference Latency (`U17_SMP_003`, `22` Identical Word Crops, `5` Repetitions after Warm-Up)
+## 1. Fair Local CPU Inference Latency (`U17_SMP_003`, `22` Identical Word Crops, `5` Reps After Warm-Up)
 
-*Executed under identical thread limits (`torch.set_num_threads(1)` and `2`), identical segmented word crops, and explicit warmup passes (`fair_cpu_and_word500_benchmark.json`).*
+*Executed cleanly on CPU after explicit warm-up, separating segmentation, crop preprocessing, CRNN forward pass, and greedy CTC + confidence + NFC decoding (`metrics/ultimate_complete_benchmarks.json`).*
 
-| Thread Count | Model | Word Count | Seg Median / p95 (`ms`) | Preproc Median / p95 (`ms`) | Model Infer Median / p95 (`ms`) | CTC Decode+NFC Median / p95 (`ms`) | Total Page Median / p95 (`ms`) | Per-Word Infer Median (`ms/word`) |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| **`1` Thread** *(Render Default)* | **Original M1 (`best_model.pt`)** | `22` | `22.65 / 23.77` | `16.77 / 30.45` | `1,870.50 / 2,044.83` | `1.95 / 2.30` | `1,905.98 / 2,086.30` | `85.02` |
-| **`1` Thread** *(Render Default)* | **Fine-Tuned Inf-Only** | `22` | `18.51 / 33.84` | `13.47 / 24.63` | `1,732.33 / 1,762.33` | `1.96 / 2.08` | `1,766.50 / 1,815.43` | `78.74` |
-| **`2` Threads** | **Original M1 (`best_model.pt`)** | `22` | `28.80 / 33.86` | `15.04 / 17.82` | `1,483.56 / 1,757.45` | `2.24 / 2.44` | `1,531.30 / 1,806.51` | `67.43` |
-| **`2` Threads** | **Fine-Tuned Inf-Only** | `22` | `26.33 / 30.94` | `15.01 / 22.58` | `1,376.71 / 1,675.31` | `2.14 / 2.37` | `1,429.83 / 1,720.20` | `62.58` |
+| Thread Count | Configuration | Seg Median / p95 (`ms`) | Preproc Median / p95 (`ms`) | CRNN Infer Median / p95 (`ms`) | Decode+Conf+NFC Median / p95 (`ms`) | Total Page Median / p95 (`ms`) | Per-Word Infer Median (`ms/word`) |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| **`1` Thread** *(Render Default)* | **Orig M1 (`best_model.pt`) + Enh Seg** | `18.94 / 49.38` | `12.25 / 48.35` | `1,718.75 / 1,871.14` | `17.33 / 17.46` | `1,773.58 / 1,986.32` | `78.13` |
+| **`1` Thread** *(Render Default)* | **Fine-Inf (`base_prep`) + Enh Seg** | `18.56 / 24.71` | `12.22 / 12.27` | `1,718.43 / 1,723.12` | `17.09 / 17.16` | `1,766.18 / 1,771.29` | `78.11` |
+| **`1` Thread** *(Render Default)* | **Fine-Inf (`C4_prep`) + Enh Seg** | `18.83 / 20.55` | `29.56 / 123.16` | `1,728.52 / 1,750.43` | `18.08 / 18.56` | `1,815.11 / 1,887.83` | `78.57` |
+| **`2` Threads** | **Orig M1 (`best_model.pt`) + Enh Seg** | `18.99 / 41.81` | `12.45 / 12.69` | `1,234.19 / 1,390.73` | `17.64 / 17.80` | `1,293.32 / 1,439.73` | `56.10` |
+| **`2` Threads** | **Fine-Inf (`base_prep`) + Enh Seg** | `18.52 / 18.83` | `12.46 / 12.85` | `1,244.78 / 1,269.93` | `17.60 / 18.46` | `1,294.62 / 1,319.00` | `56.58` |
+| **`2` Threads** | **Fine-Inf (`C4_prep`) + Enh Seg** | `18.51 / 18.77` | `30.34 / 30.93` | `1,227.85 / 1,256.61` | `17.70 / 18.22` | `1,295.02 / 1,323.83` | `55.81` |
 
-- **Neural Inference Parity Conclusion:** `TamilCRNN` architecture (`73` classes, `hidden_size=256`, `4,350,153` trainable parameters, `48` tensors) is **100% identical** between Original M1 and Fine-Tuned M1; the slight `~7%` local difference reflects OS/CPU scheduling variance, not architectural speedup. Segmentation + preprocessing + decode take under `~50 ms`, whereas CPU BiLSTM/CNN inference accounts for `>96%` of page latency.
-
----
-
-## 2. Explanation of Reported GPU Test-Set Latency Discrepancy (`14.593 ms` vs. `2.348 ms`)
-
-- In `kaggle_outputs/validation_metrics.json` (lines `14–45`), Kaggle recorded:
-  - `val_full` (`11,598`): Original M1 = **`2.332 ms/word`** vs. Fine-Tuned M1 = **`2.338 ms/word`** (near-identical GPU compute speed).
-  - `test_full` (`16,184`): Original M1 = **`14.593 ms/word`** (`236.17 s`) vs. Fine-Tuned M1 = **`2.348 ms/word`** (`38.0 s`).
-- **Verified Root Cause:** Both models have the identical graph and tensor count. `Original M1 test_full` ran first against Kaggle's uncached `/kaggle/input` GCS FUSE filesystem across `16,184` image reads (`~198 s` cold filesystem read latency), leaving the OS page cache hot for `Fine-Tuned M1 test_full` immediately afterward (`38.0 s`). The `14.593 -> 2.348 ms` difference is an **I/O caching artifact, NOT a model speedup**.
+- **`C4` Overhead & Confidence Overhead:** `C4` Otsu-White + `LANCZOS` adds `~17 ms` over the entire `22`-word page (`< 0.8 ms/word`), and computing word confidence + margin adds `< 1 ms/word`; total 2-thread median latency is virtually identical (`1,295.02 ms` vs. `1,293.32 ms` original M1).
 
 ---
 
-## 3. Isolated Single-Model Memory Footprint & Checkpoint Size Reduction
+## 2. Explanation of Kaggle GPU `test_full` Latency Difference (`14.593 ms` vs. `2.348 ms`)
 
-- **Checkpoint Stripping (`export_and_verify_inference_checkpoint.py`):**
-  - Full Kaggle candidate (`best_model_finetuned.pt`): **`52,255,836` bytes** (`49.84 MB` — contains `optimizer_state_dict`, `scheduler_state_dict`, `scaler_state_dict`).
-  - Exported Inference-Only (`best_model_finetuned_inference_only.pt`): **`17,425,083` bytes** (`16.62 MB`, saved **`34,830,753` bytes / `-66.65%`**), matching `checkpoints/crnn/best_model.pt` (`17,421,557` bytes, `+3.5 KB` for SHA provenance metadata).
-  - **Bitwise Parity:** `max_logit_abs_diff = 0.0`, `val` `500/500`, `test` `500/500`, `Pop B` `6/6` docs.
-- **Isolated Fresh-Subprocess Render-Style RSS (`four_config_and_isolated_rss.json`, `U17_SMP_003`):**
-  - `original_m1` (`TORCH_NUM_THREADS=1`): Working Set = `260.59 MB`, **Peak RSS = `266.23 MB`**.
-  - `finetuned_inf_only` (`TORCH_NUM_THREADS=1`): Working Set = `260.59 MB`, **Peak RSS = `266.86 MB`** *(load `1,967.83 ms` cold vs `47.81 ms` warm `t=2`)*.
-  - `finetuned_inf_only` (`TORCH_NUM_THREADS=2`): Working Set = `264.88 MB`, **Peak RSS = `269.82 MB`**.
-  - *(Note: Multi-model + ZIP extraction benchmark scripts that loaded both models plus `TamilWordDataset` caches simultaneously in one process peaked at `415.86 MB` (`verify_kaggle_candidate_locally.py`) to `1,329.82 MB` (`run_fair_cpu_and_wordbenchmark.py`). Single-model production Flask deployment remains cleanly within Render's **`512 MB`** limit at `~267–270 MB` Peak RSS.)*
+- `validation_metrics.json` recorded identical GPU compute times on warm `val_full` (`2.332 ms/word` original vs. `2.338 ms/word` fine-tuned) but `14.593 ms/word` (`236.17 s`) vs. `2.348 ms/word` (`38.0 s`) on `test_full`. Both models have the exact same `4,350,153`-parameter `TamilCRNN` graph; `Original M1 test_full` paid initial cold-cache remote `/kaggle/input` GCS FUSE read overhead across `16,184` files, warming the host page cache for `Fine-Tuned M1`.
+
+---
+
+## 3. Checkpoint Size & Isolated Single-Model Memory (`<= 512 MB` Render Target)
+
+- **Checkpoint Inventory:**
+  - Production `checkpoints/crnn/best_model.pt`: `17,421,557` bytes (`CB7147...`)
+  - Kaggle full candidate `best_model_finetuned.pt`: `52,255,836` bytes (`68C07D...`, includes AdamW/scheduler/GradScaler states)
+  - Exported inference-only candidate `best_model_finetuned_inference_only.pt`: `17,425,083` bytes (`04A582...`, `-34,830,753` bytes / `-66.65%`, bitwise logit parity `0.0`)
+- **Isolated Subprocess Peak RSS (`U17_SMP_003`):**
+  - `orig_m1_t1`: Working Set `263.04 MB`, **Peak RSS `268.12 MB`** (`process_ms = 4,086.2 ms` baseline seg)
+  - `fine_inf_enh_t1` (`Enh Seg + C4`): Working Set `266.38 MB`, **Peak RSS `271.71 MB`** (`process_ms = 2,109.85 ms`, `-48.4%` faster)
+  - `fine_inf_enh_t2` (`Enh Seg + C4`): Working Set `269.31 MB`, **Peak RSS `273.17 MB`** (`process_ms = 1,680.74 ms`)
+  - Comfortably satisfies Render's `512 MB` memory ceiling (`~272 MB` vs. `512 MB`).

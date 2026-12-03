@@ -22,8 +22,12 @@ sys.path.insert(0, str(REPO_ROOT))
 import app.main as main_mod
 from app.main import app
 from src.data.vocab import TamilCTCCharacterVocabulary, repair_geminate_virama
-from src.inference.ctc_decoder import ctc_greedy_decode
-from src.ocr.full_page_ocr import TamilFullPageOCR, validate_tamil_unicode_sequence
+from src.inference.ctc_decoder import ctc_greedy_decode, compute_ctc_word_confidence
+from src.ocr.full_page_ocr import (
+    TamilFullPageOCR,
+    is_enhanced_preprocessing_enabled,
+    validate_tamil_unicode_sequence,
+)
 from src.ocr.page_segmentation import PageSegmenter, reattach_adjacent_ascender_bands
 
 
@@ -293,6 +297,100 @@ class TestPhase7VerificationAndParity(unittest.TestCase):
         finally:
             main_mod._full_page_ocr_engine = prev_engine
             main_mod._ocr_load_error = prev_err
+
+    def test_enhanced_preprocessing_flag_and_shadowed_doc_recovery(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(is_enhanced_preprocessing_enabled())
+            self.assertTrue(is_enhanced_preprocessing_enabled(True))
+        with patch.dict(os.environ, {"ENABLE_ENHANCED_PREPROCESSING": "true"}):
+            self.assertTrue(is_enhanced_preprocessing_enabled())
+        with patch.dict(os.environ, {"ENABLE_ENHANCED_PREPROCESSING": "0"}):
+            self.assertFalse(is_enhanced_preprocessing_enabled())
+
+        ckpt_dir = Path(__file__).resolve().parents[1] / "checkpoints" / "finetuned_candidate"
+        inf_ckpt = ckpt_dir / "best_model_finetuned_inference_only.pt"
+        if not inf_ckpt.exists():
+            self.skipTest("Fine-tuned inference-only checkpoint not present locally.")
+        vocab_path = REPO_ROOT / "reports" / "tamil_ctc_char_vocab.json"
+
+        # Clean-white fast path preserves native white-paper dataset scaling (raw gray -> BILINEAR)
+        eng_base = TamilFullPageOCR(str(inf_ckpt), str(vocab_path), device="cpu", enhanced_segmentation=True, enhanced_preprocessing=False)
+        eng_enh = TamilFullPageOCR(str(inf_ckpt), str(vocab_path), device="cpu", enhanced_segmentation=True, enhanced_preprocessing=True)
+        self.assertFalse(eng_base.enhanced_preprocessing)
+        self.assertTrue(eng_enh.enhanced_preprocessing)
+        white_crop = Image.new("L", (96, 48), color=255)
+        for y in range(12, 36):
+            for x in range(20, 76):
+                if (x + y) % 7 == 0:
+                    white_crop.putpixel((x, y), 30)
+        expected_w = max(16, int(round(96 * 64 / 48)))
+        raw_resized = white_crop.resize((expected_w, 64), Image.Resampling.BILINEAR)
+        expected_raw = torch.from_numpy((255.0 - np.array(raw_resized, dtype=np.float32)) / 255.0).unsqueeze(0).unsqueeze(0)
+        self.assertEqual(float(torch.max(torch.abs(eng_enh.preprocess_word_crop(white_crop) - expected_raw)).item()), 0.0)
+
+        # Out-of-domain shadowed photo U17_SMP_006 & thumbnail U17_SMP_009 recovery check
+        smp6 = REPO_ROOT / "outputs" / "verification" / "sample_testing_after_pdf_change" / "sample_6" / "sample_6.jpg"
+        res6 = eng_enh.process_document(Image.open(smp6).convert("RGB"), enable_word_refusion=False)
+        self.assertLessEqual(len(res6["anomalies"]), 1)
+
+        smp9 = REPO_ROOT / "outputs" / "verification" / "hand-written.png"
+        res9 = eng_enh.process_document(Image.open(smp9).convert("RGB"), enable_word_refusion=False)
+        self.assertEqual(res9["anomalies"], [])
+        self.assertIn("திருக்குறள்", res9["full_text"])
+
+    def test_exif_orientation_confidence_ui_and_no_traceback_leak(self):
+        # 1. Word confidence heuristic separation
+        vocab = TamilCTCCharacterVocabulary(str(REPO_ROOT / "reports" / "tamil_ctc_char_vocab.json"))
+        sharp = torch.full((6, 1, len(vocab)), -12.0)
+        sharp[1, 0, vocab.char2idx["க"]] = 10.0
+        sharp[0, 0, 0] = 10.0
+        sharp[2:, 0, 0] = 10.0
+        conf_sharp = compute_ctc_word_confidence(sharp, blank_idx=0)
+        self.assertGreater(conf_sharp["min_char_prob"], 0.99)
+        self.assertFalse(conf_sharp["uncertain"])
+
+        ambig = torch.zeros((4, 1, len(vocab)), dtype=torch.float32)
+        ambig[1, 0, vocab.char2idx["க"]] = 0.6
+        ambig[1, 0, vocab.char2idx["ச"]] = 0.4
+        conf_ambig = compute_ctc_word_confidence(ambig, blank_idx=0)
+        self.assertLess(conf_ambig["min_char_prob"], 0.85)
+        self.assertTrue(conf_ambig["uncertain"])
+
+        # 2. EXIF Orientation=6 rotation normalization in process_document & /api/ocr/document
+        landscape = np.full((80, 220, 3), 255, dtype=np.uint8)
+        landscape[30:50, 20:190] = 0
+        rotated_90_ccw = Image.fromarray(landscape).rotate(90, expand=True)
+        exif = rotated_90_ccw.getexif()
+        exif[274] = 6  # EXIF Orientation 6 -> 90 deg CW needed to restore landscape
+        jpg_buf = io.BytesIO()
+        rotated_90_ccw.save(jpg_buf, format="JPEG", exif=exif.tobytes())
+        jpg_buf.seek(0)
+
+        client = app.test_client()
+        doc_res = client.post("/api/ocr/document", data={"image": (jpg_buf, "exif_rot.jpg")})
+        self.assertEqual(doc_res.status_code, 200)
+        doc_json = doc_res.get_json()
+        self.assertTrue(doc_json.get("success"))
+        self.assertEqual(doc_json.get("image_size"), [220, 80])
+        self.assertIn("uncertain_words_count", doc_json)
+        self.assertIn("mean_word_confidence", doc_json)
+        self.assertIn("enhanced_preprocessing", doc_json)
+
+        # 3. Verify error JSON omits stack traceback and frontend wires advisory UI
+        with patch.object(main_mod._full_page_ocr_engine, "process_document", side_effect=RuntimeError("boom_test")):
+            tiny = io.BytesIO()
+            Image.new("RGB", (40, 40), color=(255, 255, 255)).save(tiny, format="PNG")
+            tiny.seek(0)
+            err_res = client.post("/api/ocr/document", data={"image": (tiny, "err.png")})
+            self.assertEqual(err_res.status_code, 200)
+            err_json = err_res.get_json()
+            self.assertFalse(err_json.get("success"))
+            self.assertNotIn("traceback", err_json)
+
+        html = client.get("/").data.decode("utf-8")
+        self.assertIn('id="ocr-quality-advisory"', html)
+        js_text = (REPO_ROOT / "app" / "static" / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("ocr-quality-advisory", js_text)
 
 
 if __name__ == "__main__":
