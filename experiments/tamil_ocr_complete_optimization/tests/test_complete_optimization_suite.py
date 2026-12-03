@@ -2,6 +2,7 @@
 
 import base64
 import concurrent.futures
+import hashlib
 import io
 import os
 import sys
@@ -12,12 +13,17 @@ from unittest.mock import patch
 import docx
 import numpy as np
 import pdfplumber
+import torch
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 
+import app.main as main_mod
 from app.main import app
+from src.data.vocab import TamilCTCCharacterVocabulary, repair_geminate_virama
+from src.inference.ctc_decoder import ctc_greedy_decode
+from src.ocr.full_page_ocr import TamilFullPageOCR, validate_tamil_unicode_sequence
 from src.ocr.page_segmentation import PageSegmenter, reattach_adjacent_ascender_bands
 
 
@@ -158,6 +164,135 @@ class TestCompleteWebsiteAndAPIEndpoints(unittest.TestCase):
         ov_pred = self.client.post("/api/predict", data={"image": (io.BytesIO(b"\x00" * (10 * 1024 * 1024 + 64)), "huge.jpg")})
         self.assertEqual(ov_pred.status_code, 500)
         self.assertIn("413", ov_pred.get_json().get("error", ""))
+
+
+class TestPhase7VerificationAndParity(unittest.TestCase):
+    def test_inference_only_checkpoint_loads_and_matches_full_checkpoint(self):
+        ckpt_dir = Path(__file__).resolve().parents[1] / "checkpoints" / "finetuned_candidate"
+        inf_ckpt = ckpt_dir / "best_model_finetuned_inference_only.pt"
+        full_ckpt = ckpt_dir / "best_model_finetuned.pt"
+        if not inf_ckpt.exists() or not full_ckpt.exists():
+            self.skipTest("Fine-tuned candidate checkpoints not present locally.")
+
+        vocab_path = REPO_ROOT / "reports" / "tamil_ctc_char_vocab.json"
+        payload = torch.load(inf_ckpt, map_location="cpu")
+        self.assertIsInstance(payload, dict)
+        self.assertIn("model_state_dict", payload)
+        for forbidden in ("optimizer_state_dict", "scheduler_state_dict", "scaler_state_dict", "grad_scaler"):
+            self.assertNotIn(forbidden, payload)
+        self.assertEqual(payload.get("num_classes"), 73)
+        expected_vocab_sha = hashlib.sha256(vocab_path.read_bytes()).hexdigest().upper()
+        self.assertEqual(str(payload.get("vocab_sha256", "")).upper(), expected_vocab_sha)
+
+        ocr_full = TamilFullPageOCR(
+            checkpoint_path=str(full_ckpt),
+            vocab_path=str(vocab_path),
+            device="cpu",
+            enhanced_segmentation=True,
+        )
+        ocr_inf = TamilFullPageOCR(
+            checkpoint_path=str(inf_ckpt),
+            vocab_path=str(vocab_path),
+            device="cpu",
+            enhanced_segmentation=True,
+        )
+
+        probe = torch.zeros((1, 1, 64, 128), dtype=torch.float32)
+        probe[:, :, 20:44, 16:112] = 0.75
+        with torch.no_grad():
+            diff = float(torch.max(torch.abs(ocr_full.model(probe) - ocr_inf.model(probe))).item())
+        self.assertEqual(diff, 0.0)
+
+        smp2 = REPO_ROOT / "outputs" / "verification" / "sample_testing_after_pdf_change" / "sample_2" / "sample_2.jpg"
+        im = Image.open(smp2).convert("RGB")
+        self.assertEqual(
+            ocr_full.process_document(im, enable_word_refusion=False).get("full_text"),
+            ocr_inf.process_document(im, enable_word_refusion=False).get("full_text"),
+        )
+
+    def test_unicode_validator_invalid_legitimate_and_mixed_sequences(self):
+        invalid_cases = [
+            "\u0bbf\u0b95",      # LEADING_COMBINING_MARK (vowel sign I at word start)
+            "\u0bcd\u0b95",      # LEADING_COMBINING_MARK (virama at word start)
+            "\u0b85\u0bbf\u0bb2\u0bcd",  # INVALID_VOWEL_COMBINATION (அி)
+            "\u0b8e\u0bc6\u0bb2\u0bcd",  # INVALID_VOWEL_COMBINATION (எெ)
+            "\u0b95\u0bcd\u0bcd",        # CONSECUTIVE_VIRAMA
+            "\u0baa\u0bca\u0bbf\u0bb3",  # MULTIPLE_VOWEL_SIGNS (பொி)
+            "\u0b89\u0bb2\u0bbe\u0bc1",  # MULTIPLE_VOWEL_SIGNS (உலாு)
+        ]
+        for bad in invalid_cases:
+            snapshot = str(bad)
+            anoms = validate_tamil_unicode_sequence(bad)
+            self.assertGreater(len(anoms), 0, f"Expected anomaly for {bad!r}")
+            self.assertEqual(bad, snapshot)
+
+        valid_cases = [
+            "",
+            "திருக்குறள்",
+            "எழுத்தெல்லாம்",
+            "பொருளிலார்க்கு",
+            "ஸ்ரீ",
+            "க்ஷ",
+            "இரவிக்னேஷ்வரன்",
+            "௮ ௭",
+            "தமிழ் OCR-2026, Test!",
+        ]
+        for ok in valid_cases:
+            self.assertEqual(validate_tamil_unicode_sequence(ok), [], f"False positive anomaly on {ok!r}")
+
+    def test_repair_geminate_virama_and_ctc_blank_collapse(self):
+        self.assertEqual(repair_geminate_virama("திரு்குறள்"), "திருக்குறள்")
+        self.assertEqual(repair_geminate_virama("அகர"), "அகர")
+        # Never strip or alter unrepairable vowel anomalies
+        self.assertEqual(repair_geminate_virama("\u0b85\u0bbf\u0bb2\u0bcd"), "\u0b85\u0bbf\u0bb2\u0bcd")
+
+        vocab = TamilCTCCharacterVocabulary(str(REPO_ROOT / "reports" / "tamil_ctc_char_vocab.json"))
+        idx_k = vocab.char2idx["க"]
+        idx_m = vocab.char2idx["ம"]
+
+        blank_logits = torch.full((6, 1, len(vocab)), -10.0)
+        blank_logits[:, 0, 0] = 10.0
+        self.assertEqual(ctc_greedy_decode(blank_logits, vocab, blank_idx=0), [""])
+
+        seq_logits = torch.full((7, 1, len(vocab)), -10.0)
+        for t, tok in enumerate([idx_k, idx_k, 0, idx_k, idx_m, idx_m, 0]):
+            seq_logits[t, 0, tok] = 10.0
+        self.assertEqual(ctc_greedy_decode(seq_logits, vocab, blank_idx=0), ["ககம"])
+
+    def test_segmentation_edge_cases_and_missing_checkpoint_fallback(self):
+        self.assertFalse(PageSegmenter().enhanced_segmentation)
+        seg = PageSegmenter(enhanced_segmentation=True)
+
+        blank = Image.new("RGB", (240, 80), color=(255, 255, 255))
+        self.assertEqual(seg.process_page(blank), [])
+
+        # Short single-word stroke + multi-word synthetic row with 1px isolated noise
+        canvas = np.full((120, 600), 255, dtype=np.uint8)
+        canvas[40:72, 30:110] = 0
+        canvas[40:72, 260:360] = 0
+        canvas[40:72, 480:560] = 0
+        canvas[10, 200] = 0
+        lines = seg.process_page(Image.fromarray(canvas, mode="L").convert("RGB"))
+        self.assertEqual(len(lines), 1)
+        self.assertGreaterEqual(len(lines[0]["words"]), 2)
+
+        client = app.test_client()
+        prev_engine = main_mod._full_page_ocr_engine
+        prev_err = main_mod._ocr_load_error
+        try:
+            main_mod._full_page_ocr_engine = None
+            with patch("app.main.os.path.exists", return_value=False):
+                buf = io.BytesIO()
+                blank.save(buf, format="PNG")
+                buf.seek(0)
+                res = client.post("/api/ocr/document", data={"image": (buf, "blank.png")})
+                self.assertEqual(res.status_code, 200)
+                body = res.get_json()
+                self.assertFalse(body.get("success"))
+                self.assertIn("could not be initialized", body.get("error", ""))
+        finally:
+            main_mod._full_page_ocr_engine = prev_engine
+            main_mod._ocr_load_error = prev_err
 
 
 if __name__ == "__main__":
