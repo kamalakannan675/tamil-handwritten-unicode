@@ -15,3 +15,11 @@ services:
         value: "1"
       - key: PYTHONUNBUFFERED
         value: "1"
+      - key: TORCH_NUM_THREADS
+        value: "1"
+      - key: M1_CHECKPOINT_PATH
+        value: "checkpoints/crnn/best_model_finetuned_inference_only.pt"
+      - key: ENABLE_ENHANCED_SEGMENTATION
+        value: "true"
+      - key: ENABLE_ENHANCED_PREPROCESSING
+        value: "true"

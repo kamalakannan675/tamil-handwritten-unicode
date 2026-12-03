@@ -76,11 +76,20 @@ def index():
 def health_check():
     return jsonify({"status": "ok"}), 200
 
+def get_m1_checkpoint_path() -> str:
+    """Resolve active Full-Page M1 checkpoint path (override via M1_CHECKPOINT_PATH)."""
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    override = os.environ.get('M1_CHECKPOINT_PATH', '').strip()
+    if override:
+        return override if os.path.isabs(override) else os.path.abspath(os.path.join(base_dir, override))
+    return os.path.join(base_dir, 'checkpoints', 'crnn', 'best_model_finetuned_inference_only.pt')
+
+
 @app.route('/api/health', methods=['GET'])
 def health():
     try:
         ocr_engine = get_full_page_ocr_engine()
-        ckpt_path = os.path.join(os.path.dirname(__file__), '..', 'checkpoints', 'crnn', 'best_model.pt')
+        ckpt_path = get_m1_checkpoint_path()
         vocab_path = os.path.join(os.path.dirname(__file__), '..', 'reports', 'tamil_ctc_char_vocab.json')
         
         ckpt_exists = os.path.exists(ckpt_path)
@@ -90,6 +99,7 @@ def health():
         return jsonify({
             'status': 'healthy' if ocr_engine is not None else 'unhealthy',
             'ocr_engine_loaded': ocr_engine is not None,
+            'checkpoint_name': os.path.basename(ckpt_path),
             'checkpoint_exists': ckpt_exists,
             'checkpoint_size_bytes': ckpt_size,
             'vocab_exists': vocab_exists,
@@ -192,8 +202,12 @@ def get_full_page_ocr_engine():
     global _full_page_ocr_engine, _ocr_load_error
     if _full_page_ocr_engine is None:
         try:
-            from src.ocr.full_page_ocr import TamilFullPageOCR
-            ckpt_path = os.path.join(os.path.dirname(__file__), '..', 'checkpoints', 'crnn', 'best_model.pt')
+            from src.ocr.full_page_ocr import (
+                TamilFullPageOCR,
+                is_enhanced_preprocessing_enabled,
+                is_enhanced_segmentation_enabled,
+            )
+            ckpt_path = get_m1_checkpoint_path()
             vocab_path = os.path.join(os.path.dirname(__file__), '..', 'reports', 'tamil_ctc_char_vocab.json')
             
             if not os.path.exists(ckpt_path):
@@ -202,11 +216,16 @@ def get_full_page_ocr_engine():
                 raise ValueError(f"Checkpoint at {ckpt_path} is an un-downloaded Git LFS pointer ({os.path.getsize(ckpt_path)} bytes).")
             if not os.path.exists(vocab_path):
                 raise FileNotFoundError(f"Vocabulary not found at {os.path.abspath(vocab_path)}")
+
+            enh_seg = is_enhanced_segmentation_enabled() if 'ENABLE_ENHANCED_SEGMENTATION' in os.environ else True
+            enh_prep = is_enhanced_preprocessing_enabled() if 'ENABLE_ENHANCED_PREPROCESSING' in os.environ else True
                 
             _full_page_ocr_engine = TamilFullPageOCR(
                 checkpoint_path=os.path.abspath(ckpt_path),
                 vocab_path=os.path.abspath(vocab_path),
-                device='cpu'
+                device='cpu',
+                enhanced_segmentation=enh_seg,
+                enhanced_preprocessing=enh_prep,
             )
             _ocr_load_error = None
         except Exception as e:
