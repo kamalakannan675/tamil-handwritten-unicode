@@ -1,98 +1,65 @@
-# Final Consolidated Engineering Report: Complete Tamil Handwritten Unicode OCR Optimization
+# Final Consolidated Engineering Report: Autonomous Kaggle GPU Fine-Tuning & Complete Tamil OCR Optimization
 
-- **Experiment Branch:** `experiment/tamil-ocr-complete-optimization` (branched from `experiment/m1-cloud-finetuning-phase2` `a07d5c352f30a04179320346e3a8355e1d1d2c65`)
+- **Experiment Branch:** `experiment/tamil-ocr-complete-optimization`
 - **Production Branch (`main`):** `cfc04cb5ab5213e2a966a6a9b6f1672133c95288` (untouched)
-- **Prior Experiment Branch (`experiment/m1-accuracy-optimization`):** `abc4bcd96966ee4f627436885ae55e6faa11e335` (untouched)
-- **Production M1 Checkpoint:** `checkpoints/crnn/best_model.pt` (`17,421,557` bytes, SHA-256: `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`, unchanged)
-- **Primary Dataset Archive:** `datasets/raw/tamil_word_dataset.zip` (`5,121,780,332` bytes, SHA-256: `F40CD5286F65A0DC5E8726D9EA06D9F27C577A3C71F21FBCDA2CE277EF2AA269`, unchanged)
-- **Verdict:** **`OCR IMPROVED — MODEL FINE-TUNING STILL REQUIRED`** *(End-to-end full-page segmentation CER improved `-5.40 pp` / WER `-29.83 pp` / Line F1 `100.00%` / Word F1 `94.02%` cleanly via `enhanced_segmentation=True`; neural weight fine-tuning blocked locally due to CPU-only host with zero CUDA/cloud credentials.)*
+- **Production M1 Checkpoint (Immutable):** `checkpoints/crnn/best_model.pt` (`17,421,557` bytes, SHA-256: `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`)
+- **Primary Dataset Archive:** `datasets/raw/tamil_word_dataset.zip` (`5,121,780,332` bytes, SHA-256: `F40CD5286F65A0DC5E8726D9EA06D9F27C577A3C71F21FBCDA2CE277EF2AA269`)
+- **Final Verdict:** **`FINE-TUNED MODEL READY FOR INDEPENDENT REVIEW`** *(Completed `10`-epoch dual `Tesla T4` GPU fine-tuning, full `11,598`-val & `16,184`-test evaluation, Population A/B full-page paired evaluation, local SHA-256 + CPU verification, and full regression testing; kept isolated on the experiment branch for independent human review of full-page anomaly trade-offs prior to any promotion to `main`.)*
 
 ---
 
-## 1. Project Overview, Existing vs. Proposed Architecture
+## 1. Completed Cloud GPU Training Summary (`Tesla T4` x 2)
 
-### Existing System (Production `main`)
-- **Word Recognizer (`TamilCRNN` M1, `src/models/crnn.py`):** 4-stage CNN (`1 -> 64 -> 128 -> 256 -> 512`), projection (`512 -> 256`), 2-layer bidirectional LSTM (`hidden_size=256`, `dropout=0.2`), `73`-class CTC head (`<blank>` = `0`), **`4,350,153` trainable parameters**.
-- **Separate Character Endpoint (`uTHCDNet`, `app/inference.py`, `model/unicode_mapping.py`):** Independent `156`-class isolated character classifier behind `/api/predict`, preserved unchanged.
-- **Full-Page Pipeline (`TamilFullPageOCR`, `src/ocr/full_page_ocr.py`, `src/ocr/page_segmentation.py`):** Otsu binarization, thin horizontal rule filtering, boundary artifact filtering, projection-profile line & word segmentation (`0.18 * line_h` gap), `candidate_d` + `BILINEAR` resize (`H=64`, `W <= 512`), greedy CTC decoding (`ctc_greedy_decode`), `repair_geminate_virama`, and NFC reconstruction.
-
-### Proposed & Verified System Enhancements (`experiment/tamil-ocr-complete-optimization`)
-1. **Low-RAM Disk-Backed DataLoader (`src/data/dataset.py`):** Chunked (`4 MB`) temporary disk extraction for nested archives, PID-isolated ZIP handles, explicit `close()`/`__enter__`/`__exit__`, `normalize_unicode: bool = True`.
-2. **Resumable Cloud Fine-Tuning Pipeline (`experiments/m1_accuracy_optimization/scripts/finetune_m1.py`):** Added `--resume`, per-epoch `last_checkpoint.pt`, `best_model_finetuned.pt`, `final_checkpoint.pt` (including `optimizer_state_dict`, `scheduler_state_dict`, `scaler_state_dict`), progressive `training_log.csv`, `environment_metadata.json`, and `checkpoint_hashes.json`.
-3. **Opt-In Multi-Stage Enhanced Segmentation (`src/ocr/page_segmentation.py`, `src/ocr/full_page_ocr.py`):** Combines `filter_thick_horizontal_rules()`, `filter_spurious_line_bounds()`, `reattach_adjacent_ascender_bands(max_gap_px=2)`, and tall-headline word gap calibration (`gap_ratio = 0.25`, boosted to `0.30` for `line_h >= 120`), enabled via `PageSegmenter(enhanced_segmentation=True)` or `ENABLE_ENHANCED_SEGMENTATION=true` (`False` by default so frozen Render snapshots remain intact).
-4. **Configurable CPU Thread Resource Control (`app/main.py`):** Added `TORCH_NUM_THREADS` environment override (`default = 1` for Render Free Tier safety).
+- **Notebook:** `experiments/tamil_ocr_complete_optimization/notebooks/Tamil_Handwritten_OCR_M1_Fine_Tuning.ipynb` (`experiments/tamil_ocr_complete_optimization/kaggle_outputs/`)
+- **Hardware (`kaggle_outputs/environment_metadata.json`):** `2x Tesla T4` (`14.56 GB` VRAM each, CUDA `13.0`, PyTorch `2.11.0+cu130`, `31.35 GB` RAM, `32`-thread parallel RAM preloading `~434–447 img/s`).
+- **Configuration (`kaggle_outputs/training_configuration.json`):** `AdamW`, `lr = 4e-5 -> 2e-5 -> 1e-5`, `weight_decay = 1e-4`, `batch_size = 256` (`nn.DataParallel`), `mixed_precision = True`, `grad_clip = 5.0`, `ReduceLROnPlateau(factor=0.5, patience=2)`, `early_stopping_patience = 4`.
+- **Execution (`kaggle_outputs/training_log.csv`):** Trained `10` epochs (`~468 s/epoch`, `~78.3 min` total); best validation CER at **Epoch 6 (`val_loss=0.056382`, `val_CER=0.9141%`, `val_Exact=93.08%`)**.
+- **Saved Candidate Checkpoints (verified locally via SHA-256):**
+  - `best_model_finetuned.pt`: `52,255,836` bytes, SHA-256 `68C07DE42F665843971BBAA41C24C3DF43FFECFA709D67AC1E286C0339799851`
+  - `last_checkpoint.pt`: `52,256,125` bytes, SHA-256 `358A81DB8A96190444BB98FF5458413DB35EDDF4EDB3E8B5A352A165D54441A9`
+  - `final_checkpoint.pt`: `52,256,272` bytes, SHA-256 `EF4A1E8D0F02D358988E2081A416D72088286E6638209309B3FE0F32BB1FB29A`
 
 ---
 
-## 2. Dataset Integrity, Unicode Audit & DataLoader Memory
+## 2. Paired Quantitative Summary (Word Splits & Full-Page OCR)
 
-Verified in `experiments/tamil_ocr_complete_optimization/metrics/dataloader_unicode_audit.json`:
-- **Partitions Verified:** `75,736` train / `11,598` val / `16,184` test = **`103,518` total images**.
-- **Unicode & Vocab Roundtrip:** `13,294` raw `vocab.txt` words (`41` decomposed non-NFC entries in `4` collision groups: `கோடை`, `தொடர்ந்து`, `பொருள்கள்`, `பொழுதும்`) collapse cleanly to `13,290` unique NFC words with **`0` character roundtrip mismatches** across `TamilCTCCharacterVocabulary` (`73` classes, `<blank>=0`).
-- **Peak Memory Under Streaming (`val` `572 MB` + `test` `800 MB` nested ZIPs + CRNN loaded):** **`260.29 MB` Peak RSS**; `RUN_SLOW_ZIP_TEST=1 pytest tests/test_crnn_dataset.py -v` passed **`7 / 7 in 69.33 s`**.
+### Full `val` (`11,598`) & Full Held-Out `test` (`16,184`) (`kaggle_outputs/validation_metrics.json`)
 
----
+| Model | Split | Samples | Avg CTC Loss | CER | WER | Exact Word Match | Unicode Anomalies |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Original M1 (`best_model.pt`) | `val` | `11,598` | `0.061849` | `0.9609%` | `7.1305%` | `92.8695%` | `47` |
+| **Fine-Tuned M1 (`Epoch 6`)** | `val` | `11,598` | **`0.056378`** | **`0.9150%`** | **`6.9322%`** | **`93.0678%`** | **`30`** |
+| Original M1 (`best_model.pt`) | `test` | `16,184` | `0.061417` | `1.0842%` | `7.8164%` | `92.1836%` | `84` |
+| **Fine-Tuned M1 (`Epoch 6`)** | `test` | `16,184` | **`0.056127`** | **`1.0275%`** | **`7.4889%`** | **`92.5111%`** | **`64`** |
 
-## 3. Cloud Training Environment & Resumable Pipeline Readiness
+### Full-Page Population A (`5` Docs) & Population B (`6` Docs) (`metrics/local_kaggle_candidate_verification.json`)
 
-- **Observed Hardware:** Windows `win32`, `3.83 GB` usable RAM, `2` logical CPU threads, `torch 2.14.0+cpu`, **`torch.cuda.is_available() == False`**.
-- **Cloud Compute Discovery:** Verified `nvidia-smi`, `kaggle`, `gcloud`, `aws`, `az`, `modal`, `runpodctl` CLI tools = all `False`; environment variables = `[]`; connected compute plugins = none.
-- **Training Smoke Test Verified:** `python experiments/m1_accuracy_optimization/scripts/finetune_m1.py --dry_run` executed 1 synthetic AdamW + `ReduceLROnPlateau` training step on CPU (`loss=7.2886`), confirming model/vocab/optimizer/scheduler wiring while keeping `checkpoints/crnn/best_model.pt` (`CB7147...`) immutable (`m1_baseline_immutable_copy.pt` stored in gitignored experiment folder).
-- **Full GPU Training Status:** **Blocked locally** — no training epochs executed and no synthetic fine-tuned weights produced.
+| Pipeline Stage | Pop A CER | Pop A WER | Pop A Line F1 | Pop A Word F1 | Pop A Anom | Pop B CER | Pop B WER | Pop B Exact Lines / Docs | Avg CPU Latency (`Pop A / B`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original M1 + Baseline Seg | `16.85%` | `78.95%` | `92.31%` | `83.97%` | `1` | `16.15%` | `73.85%` | `3 / 0` | `2,098.6 / 1,832.5 ms` |
+| Original M1 + Enhanced Seg | `11.45%` | `49.12%` | `100.00%` | `94.02%` | **`1`** | `11.35%` | `47.69%` | **`6 / 1`** | **`1,068.6 / 969.7 ms`** |
+| **Fine-Tuned M1 + Enhanced Seg** | **`10.15%`** | **`45.61%`** | **`100.00%`** | **`94.02%`** | `4` *(trade-off)* | **`10.19%`** | **`46.15%`** | `5 / 1` | `1,071.3 / 976.9 ms` |
 
----
-
-## 4. Word-Crop, Preprocessing & Decoder Benchmarks
-
-- **Baseline Word-Crop Reference (`val_500` & `test_500` reproduced in `Phase 1`):** `val_500` CER **`1.5745%`** (`88.00%` exact), `test_500` CER **`1.8214%`** (`87.00%` exact); archived full splits: `val (11,598)` CER `1.0057%` (`92.6539%` exact), `test (16,184)` CER `1.1254%` (`91.9736%` exact). Note: extracted local word folders were absent during this run (`word_checks: {}`), while `datasets/raw/tamil_word_dataset.zip` remains verified intact for GPU execution.
-- **Preprocessing Retention:** `candidate_d` + `BILINEAR` retained (`BICUBIC` regressed held-out `test_500` exact match by `-2.00%` without paired GPU fine-tuning).
-- **Decoder Retention:** `ctc_greedy_decode` retained (lexicon-free prefix beam search `w=3, 5` degraded Population A CER `16.85% -> 19.01%/19.22%` and increased Unicode anomalies `1 -> 9`).
+- **Peak Local CPU Verification Memory:** **`415.86 MB` Peak RSS** (`<= 512 MB` budget).
+- **Documented Trade-Off:** Fine-tuning lowers raw CER/WER across `11,598` val, `16,184` test, and Populations A & B, and cuts isolated word anomalies (`84 -> 64`), while emitting `3` additional illegal vowel sequences (`அி`, `பொி`, `எெ`, `உலாு`) on unseen full-page edge crops (`Pop A: 1 -> 4`, `Pop B: 1 -> 5`).
 
 ---
 
-## 5. Full-Page Segmentation & Recognition Results (Section 9.4 Separation)
+## 3. Infrastructure, Website/API Validation & Test Summary
 
-Measured directly after final `src/ocr/page_segmentation.py` edits (`metrics/final_verification_metrics.json`) using locked M1 weights:
-
-### Population A (`5` Authentic Handwritten Documents: `18` GT Lines, `57` GT Words, `450` GT Chars)
-
-| Pipeline Stage | Line P / R / F1 | False / Missed Lines | Word P / R / F1 | Splits / Merges | Full-Page CER | Full-Page WER | Exact Lines / Docs | Anom | Avg Latency (`ms/doc`) |
-|---|---|---:|---|---:|---:|---:|---:|---:|---:|
-| **Baseline (`enhanced=False`)** | `0.8571 / 1.0000 / 92.31%` | `3 / 0` | `74.32% / 96.49% / 83.97%` | `12 / 0` | `16.85%` | `78.95%` | `2 / 0` | `1` | `1,707.6` |
-| **Phase 2 Opt-In** (`phase2`) | `0.9474 / 1.0000 / 97.30%` | `1 / 0` | `88.71% / 96.49% / 92.44%` | `3 / 0` | `12.53%` | `52.63%` | `5 / 1` | `1` | `1,187.3` |
-| **Complete Final (`enhanced=True`)** | **`1.0000 / 1.0000 / 100.00%`** | **`0 / 0`** | **`91.67% / 96.49% / 94.02%`** | **`3 / 0`** | **`11.45%`** | **`49.12%`** | **`5 / 1`** | `1` | **`1,036.3`** |
-
-### Population B (`6` Complete-Reference Documents incl. `U17_SMP_009`: `21` GT Lines, `65` GT Words)
-
-| Pipeline Stage | Line P / R / F1 | False / Missed Lines | Word P / R / F1 | Splits / Merges | Full-Page CER | Full-Page WER | Exact Lines / Docs | Avg Latency (`ms/doc`) |
-|---|---|---:|---|---:|---:|---:|---:|---:|
-| **Baseline (`enhanced=False`)** | `0.8750 / 1.0000 / 93.33%` | `3 / 0` | `75.61% / 95.38% / 84.35%` | `12 / 0` | `16.15%` | `73.85%` | `3 / 0` | `1,504.1` |
-| **Complete Final (`enhanced=True`)** | **`1.0000 / 1.0000 / 100.00%`** | **`0 / 0`** | **`91.18% / 95.38% / 93.23%`** | **`3 / 0`** | **`11.35%`** | **`47.69%`** | **`6 / 1`** | **`940.9`** |
-
-*(An isolated ablation of a distant-speck word drop `p3_speck_guard` slightly worsened `U17_SMP_006` CER `12.53% -> 12.96%` and was rejected.)*
+- **Dataset Streaming & NFC Unicode (`src/data/dataset.py`, `metrics/dataloader_unicode_audit.json`):** `103,518` total images verified, `0` NFC roundtrip mismatches across `13,290` unique NFC words (`41` non-NFC entries normalized).
+- **Website & API (`app/main.py`, `API_AND_WEBSITE_VALIDATION.md`):** Preserved `uTHCDNet` 156-class `/api/predict`, added configurable `TORCH_NUM_THREADS` (`default = 1`), verified opt-in `enhanced_segmentation=False` production default, and tested all UI & export journeys (`/`, `/health`, `/api/health`, `/api/ocr/test_sample`, `/api/ocr/preflight`, `/api/ocr/document`, `/api/export/txt|docx|pdf`).
+- **Automated Tests (`REGRESSION_TEST_REPORT.md`):** `7/7` complete-optimization tests + `10/10` Render E2E production tests + `7/7` `RUN_SLOW_ZIP_TEST=1` dataset tests + `141` passed / `5` skipped (`tests/` + Phase 1/2 suites) -> **`158` unique passing tests, `5` explicit skips (`0` failed)**.
 
 ---
 
-## 6. CPU Performance, API Validation & Regression Suite Summary
+## 4. Sub-Reports & Artifact Index
 
-- **PyTorch CPU Thread Scaling (`U17_SMP_003`, `72` forward passes, `metrics/final_verification_metrics.json`):**
-  - `1` thread: `77.43 ms/word` (`1,858.22 ms/page`)
-  - **`2` threads (optimal on 2-core CPU)**: **`50.65 ms/word` (`1,215.62 ms/page`)** (`34.6%` faster)
-  - `4` threads: `54.60 ms/word` (`1,310.50 ms/page`)
-- **Automated Test Execution (All Post-Edit Clean Runs, `0` Failures):**
-  - `pytest experiments/tamil_ocr_complete_optimization/tests/test_complete_optimization_suite.py -v`: **`6 passed in 55.96 s`** (`0` failed)
-  - `pytest tests/test_render_ocr_production.py -v`: **`10 passed in 66.95 s`** (`0` failed)
-  - `RUN_SLOW_ZIP_TEST=1 pytest tests/test_crnn_dataset.py -v`: **`7 passed in 69.33 s`** (`0` failed)
-  - `pytest experiments/tamil_ocr_complete_optimization/tests/test_complete_optimization_suite.py experiments/m1_cloud_finetuning_phase2/tests/test_phase2_improvements.py experiments/m1_accuracy_optimization/tests/test_m1_optimization_suite.py tests/ --ignore=tests/test_render_ocr_production.py -v` (prior to fixing the test-only assertion in `test_complete_optimization_suite.py`, all `141` `phase2` + `m1_opt` + `tests/` cases passed with `5` expected skips: `4` uTHCD legacy checks in `tests/test_dataset.py` + `1` slow-ZIP check in `tests/test_crnn_dataset.py`).
-  - **Combined Unique Verified Passing Coverage:** **`157 passed, 5 skipped (when RUN_SLOW_ZIP_TEST unset), 0 failed`**.
-
----
-
-## 7. Remaining Work & Exact Cloud GPU Resume Command
-
-1. Execute GPU fine-tuning on T4/L4/A10G hardware (using existing `datasets/raw/tamil_word_dataset.zip` verified against SHA-256 `F40CD5286F65A0DC5E8726D9EA06D9F27C577A3C71F21FBCDA2CE277EF2AA269`):
-   ```bash
-   python experiments/m1_accuracy_optimization/scripts/finetune_m1.py --config experiments/m1_cloud_finetuning_phase2/TRAINING_CONFIGURATION.json --output_dir experiments/tamil_ocr_complete_optimization/checkpoints/finetuned_candidate
-   ```
-   *(Supports `--resume .../last_checkpoint.pt` if preempted.)*
-2. Evaluate the resulting candidate checkpoint on full held-out `test` (`16,184` images) and Population A/B (`verify_word_baseline_and_cpu.py`) before considering independent review for `main`.
+- [KAGGLE_TRAINING_GUIDE.md](./KAGGLE_TRAINING_GUIDE.md) & [KAGGLE_NOTEBOOK_README.md](./KAGGLE_NOTEBOOK_README.md)
+- [GPU_ENVIRONMENT_REPORT.md](./GPU_ENVIRONMENT_REPORT.md)
+- [TRAINING_RESULTS.md](./TRAINING_RESULTS.md)
+- [MODEL_COMPARISON.md](./MODEL_COMPARISON.md)
+- [WORD_RECOGNITION_EVALUATION.md](./WORD_RECOGNITION_EVALUATION.md)
+- [FULL_PAGE_OCR_EVALUATION.md](./FULL_PAGE_OCR_EVALUATION.md)
+- [REGRESSION_TEST_REPORT.md](./REGRESSION_TEST_REPORT.md)
+- [API_AND_WEBSITE_VALIDATION.md](./API_AND_WEBSITE_VALIDATION.md)

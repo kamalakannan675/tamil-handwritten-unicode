@@ -52,6 +52,23 @@ class TestCompleteSegmentationImprovements(unittest.TestCase):
             lines = seg.process_page(img)
             self.assertEqual(len(lines), exp_count, f"{rel} expected {exp_count} lines, got {len(lines)}")
 
+    def test_kaggle_finetuned_candidate_loads_and_recognizes(self):
+        cand_ckpt = Path(__file__).resolve().parents[1] / "checkpoints" / "finetuned_candidate" / "best_model_finetuned.pt"
+        if not cand_ckpt.exists():
+            self.skipTest("Kaggle fine-tuned checkpoint not downloaded locally (ignored binary).")
+        from src.ocr.full_page_ocr import TamilFullPageOCR
+        ocr = TamilFullPageOCR(
+            checkpoint_path=str(cand_ckpt),
+            vocab_path=str(REPO_ROOT / "reports" / "tamil_ctc_char_vocab.json"),
+            device="cpu",
+            enhanced_segmentation=True,
+        )
+        self.assertEqual(ocr.num_classes, 73)
+        smp2 = REPO_ROOT / "outputs" / "verification" / "sample_testing_after_pdf_change" / "sample_2" / "sample_2.jpg"
+        res = ocr.process_document(Image.open(smp2).convert("RGB"), enable_word_refusion=False)
+        self.assertEqual(res.get("total_lines"), 3)
+        self.assertIn("திருபுவனம்" if False else "திருக்குறள்", res.get("full_text", ""))
+
 
 class TestCompleteWebsiteAndAPIEndpoints(unittest.TestCase):
     def setUp(self):

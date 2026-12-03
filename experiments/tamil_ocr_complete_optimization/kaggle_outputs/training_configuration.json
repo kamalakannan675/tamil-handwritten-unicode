@@ -1,0 +1,36 @@
+{
+  "experiment_name": "m1_finetune_adamw_conservative",
+  "base_checkpoint": "checkpoints/crnn/best_model.pt",
+  "base_checkpoint_sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+  "vocab_path": "reports/tamil_ctc_char_vocab.json",
+  "dataset_zip_path": "datasets/raw/tamil_word_dataset.zip",
+  "optimizer": "AdamW",
+  "learning_rate": 4e-05,
+  "weight_decay": 0.0001,
+  "batch_size": 256,
+  "max_epochs": 15,
+  "early_stopping_patience": 4,
+  "grad_clip_norm": 5.0,
+  "mixed_precision": true,
+  "scheduler": {
+    "type": "ReduceLROnPlateau",
+    "mode": "min",
+    "factor": 0.5,
+    "patience": 2
+  },
+  "augmentation": {
+    "rotation_deg": 3.0,
+    "translate_frac": 0.02,
+    "scale_range": [
+      0.96,
+      1.04
+    ],
+    "brightness_contrast_jitter": 0.1,
+    "gaussian_noise_std": 0.015,
+    "horizontal_flip": false,
+    "vertical_flip": false
+  },
+  "replay_policy": "Retain 100% of original IIIT-INDIC-HW train split; evaluate on original val split each epoch to prevent catastrophic forgetting; never train on test split.",
+  "num_workers": 4,
+  "gpu_count": 2
+}
