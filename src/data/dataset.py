@@ -13,6 +13,9 @@ Supports:
 
 import os
 import io
+import shutil
+import tempfile
+import unicodedata
 import zipfile
 from typing import List, Tuple, Dict, Optional, Union, Any
 import numpy as np
@@ -31,7 +34,9 @@ class TamilWordDataset(Dataset):
                  vocab_txt_path: Optional[str] = None,
                  target_height: int = 64,
                  max_width: int = 512,
-                 max_samples: Optional[int] = None):
+                 max_samples: Optional[int] = None,
+                 normalize_unicode: bool = True,
+                 cache_dir: Optional[str] = None):
         """
         Args:
             split: 'train', 'val', or 'test'
@@ -42,6 +47,8 @@ class TamilWordDataset(Dataset):
             target_height: Fixed image height (default: 64)
             max_width: Maximum image width after aspect-ratio scaling (default: 512)
             max_samples: Optional limit on samples for debugging/smoke testing
+            normalize_unicode: Enforce consistent Unicode NFC normalization across splits (default: True)
+            cache_dir: Optional disk cache directory for streaming nested split ZIPs without RAM buffering
         """
         self.split = split.lower()
         assert self.split in ['train', 'val', 'test'], f"Invalid split: {split}"
@@ -50,6 +57,8 @@ class TamilWordDataset(Dataset):
         self.extracted_dir = extracted_dir
         self.target_height = target_height
         self.max_width = max_width
+        self.normalize_unicode = normalize_unicode
+        self.cache_dir = cache_dir or os.path.join(tempfile.gettempdir(), "tamil_ocr_zip_cache")
         
         # Load Vocabulary
         if vocab is not None:
@@ -115,34 +124,80 @@ class TamilWordDataset(Dataset):
                 continue
                 
             if 0 <= vocab_id < len(self.word_lexicon):
-                word_text = self.word_lexicon[vocab_id]
+                raw_word = self.word_lexicon[vocab_id]
+                word_text = unicodedata.normalize('NFC', raw_word) if self.normalize_unicode else raw_word
                 self.records.append((img_rel_path, vocab_id, word_text))
                 
         if max_samples and max_samples > 0:
             self.records = self.records[:max_samples]
             
-        # Zipfile handles for lazy loading (instantiated per process/thread)
+        # Worker-isolated zipfile handles for low-RAM disk-backed loading
         self._main_zip = None
         self._nested_zip = None
+        self._handle_pid = None
+        self._cached_nested_zip_path = None
+
+    def _ensure_disk_cached_nested_zip(self) -> str:
+        """Streams nested split ZIP to disk cache (4 MB buffer) so RAM never buffers 3.75 GB archives."""
+        if self._cached_nested_zip_path and os.path.exists(self._cached_nested_zip_path):
+            return self._cached_nested_zip_path
+
+        os.makedirs(self.cache_dir, exist_ok=True)
+        st = os.stat(self.zip_path)
+        zip_stem = os.path.basename(self.zip_path).replace(".", "_")
+        cached_path = os.path.join(self.cache_dir, f"{zip_stem}_{st.st_size}_{self.split}.zip")
+        if not os.path.exists(cached_path) or os.path.getsize(cached_path) == 0:
+            tmp_path = f"{cached_path}.{os.getpid()}.tmp"
+            with zipfile.ZipFile(self.zip_path, 'r') as mz:
+                with mz.open(f"{self.split}.zip") as src, open(tmp_path, 'wb') as dst:
+                    shutil.copyfileobj(src, dst, length=4 * 1024 * 1024)
+            os.replace(tmp_path, cached_path)
+        self._cached_nested_zip_path = cached_path
+        return cached_path
 
     def _get_zip_handles(self):
-        """Lazy thread-safe initialization of zip reader."""
-        if self._main_zip is None and self.zip_path:
-            self._main_zip = zipfile.ZipFile(self.zip_path, 'r')
-            nested_name = f"{self.split}.zip"
-            nested_bytes = io.BytesIO(self._main_zip.read(nested_name))
-            self._nested_zip = zipfile.ZipFile(nested_bytes, 'r')
+        """Lazy process-safe disk-backed initialization of nested zip reader (<20 MB RAM)."""
+        cur_pid = os.getpid()
+        if self._handle_pid != cur_pid:
+            self.close()
+            self._handle_pid = cur_pid
+        if self._nested_zip is None and self.zip_path:
+            cached_split_zip = self._ensure_disk_cached_nested_zip()
+            self._nested_zip = zipfile.ZipFile(cached_split_zip, 'r')
         return self._nested_zip
+
+    def close(self):
+        """Cleanly close any open ZIP archive handles."""
+        if self._nested_zip is not None:
+            try:
+                self._nested_zip.close()
+            except Exception:
+                pass
+            self._nested_zip = None
+        if self._main_zip is not None:
+            try:
+                self._main_zip.close()
+            except Exception:
+                pass
+            self._main_zip = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+
+    def __del__(self):
+        self.close()
 
     def __len__(self) -> int:
         return len(self.records)
 
     def _load_pil_image(self, img_rel_path: str) -> Image.Image:
-        """Loads image from disk or from nested zip archive."""
+        """Loads image cleanly from disk or disk-cached nested zip archive."""
         # 1. Check extracted directory on disk
         if self.extracted_dir:
             basename = os.path.basename(img_rel_path)
-            # Try direct paths:
             candidates = [
                 os.path.join(self.extracted_dir, self.split, self.split, basename), # e.g. train/train/21.jpg
                 os.path.join(self.extracted_dir, img_rel_path),                     # e.g. train/21.jpg
@@ -151,30 +206,35 @@ class TamilWordDataset(Dataset):
             ]
             for cand in candidates:
                 if os.path.exists(cand):
-                    return Image.open(cand).convert('L')
+                    with Image.open(cand) as im:
+                        return im.convert('L')
                     
             # Check if there is an unextracted nested zip in extracted_dir (e.g. train.zip)
             split_zip_candidate = os.path.join(self.extracted_dir, f"{self.split}.zip")
             if os.path.exists(split_zip_candidate):
+                cur_pid = os.getpid()
+                if self._handle_pid != cur_pid:
+                    self.close()
+                    self._handle_pid = cur_pid
                 if self._nested_zip is None:
                     self._nested_zip = zipfile.ZipFile(split_zip_candidate, 'r')
                 try:
-                    with self._nested_zip.open(img_rel_path) as f:
-                        return Image.open(f).convert('L')
+                    with self._nested_zip.open(img_rel_path) as f, Image.open(f) as im:
+                        return im.convert('L')
                 except KeyError:
-                    with self._nested_zip.open(basename) as f:
-                        return Image.open(f).convert('L')
+                    with self._nested_zip.open(basename) as f, Image.open(f) as im:
+                        return im.convert('L')
 
-        # 2. Fallback to reading directly from nested zip via main zip_path
+        # 2. Fallback to disk-backed nested zip from main zip_path
         if self.zip_path:
             nested_z = self._get_zip_handles()
             basename = os.path.basename(img_rel_path)
             try:
-                with nested_z.open(img_rel_path) as f:
-                    return Image.open(f).convert('L')
+                with nested_z.open(img_rel_path) as f, Image.open(f) as im:
+                    return im.convert('L')
             except KeyError:
-                with nested_z.open(basename) as f:
-                    return Image.open(f).convert('L')
+                with nested_z.open(basename) as f, Image.open(f) as im:
+                    return im.convert('L')
                 
         raise FileNotFoundError(
             f"Image '{img_rel_path}' not found in {self.extracted_dir} or zip archives. "

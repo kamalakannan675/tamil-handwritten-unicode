@@ -1,0 +1,38 @@
+{
+  "phase": "phase2_cloud_finetuning",
+  "status": "BLOCKED_NO_CUDA_OR_CLOUD_GPU",
+  "base_checkpoint": "checkpoints/crnn/best_model.pt",
+  "base_checkpoint_sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+  "immutable_backup_path": "experiments/m1_cloud_finetuning_phase2/checkpoints/m1_baseline_immutable_copy.pt",
+  "vocab_path": "reports/tamil_ctc_char_vocab.json",
+  "vocab_classes": 73,
+  "dataset_zip_path": "datasets/raw/tamil_word_dataset.zip",
+  "dataset_zip_sha256": "F40CD5286F65A0DC5E8726D9EA06D9F27C577A3C71F21FBCDA2CE277EF2AA269",
+  "normalize_unicode_nfc": true,
+  "dataloader_disk_streaming": true,
+  "optimizer": "AdamW",
+  "learning_rate": 2e-05,
+  "weight_decay": 0.0001,
+  "batch_size": 64,
+  "max_epochs": 20,
+  "early_stopping_patience": 5,
+  "grad_clip_norm": 5.0,
+  "mixed_precision": true,
+  "scheduler": {
+    "type": "ReduceLROnPlateau",
+    "mode": "min",
+    "factor": 0.5,
+    "patience": 2
+  },
+  "augmentation": {
+    "rotation_deg": 3.0,
+    "translate_frac": 0.02,
+    "scale_range": [0.96, 1.04],
+    "brightness_contrast_jitter": 0.1,
+    "gaussian_noise_std": 0.015,
+    "horizontal_flip": false,
+    "vertical_flip": false
+  },
+  "torch_environment": "2.14.0+cpu",
+  "cuda_available": false
+}

@@ -38,11 +38,15 @@ except Exception:
 _ocr_processing_lock = threading.Lock()
 from flask import Flask, render_template, request, jsonify, send_file
 from werkzeug.utils import secure_filename
-from PIL import Image
+from PIL import Image, ImageOps
 
 import torch
-# Bound thread allocations for resource-constrained Render free-tier container
-torch.set_num_threads(1)
+# Bound thread allocations for resource-constrained Render free-tier container (override via TORCH_NUM_THREADS)
+try:
+    _torch_threads = max(1, int(os.environ.get('TORCH_NUM_THREADS', '1')))
+except ValueError:
+    _torch_threads = 1
+torch.set_num_threads(_torch_threads)
 try:
     torch.set_num_interop_threads(1)
 except Exception:
@@ -89,6 +93,8 @@ def health():
             'checkpoint_exists': ckpt_exists,
             'checkpoint_size_bytes': ckpt_size,
             'vocab_exists': vocab_exists,
+            'enhanced_segmentation': bool(getattr(ocr_engine, 'enhanced_segmentation', False)),
+            'enhanced_preprocessing': bool(getattr(ocr_engine, 'enhanced_preprocessing', False)),
             'load_error': _ocr_load_error,
             'num_classes': NUM_CLASSES,
             'timestamp': datetime.now().isoformat()
@@ -225,12 +231,10 @@ def test_sample():
         res['success'] = True
         return jsonify(res), 200
     except BaseException as e:
-        import traceback
         app.logger.error(f"test_sample error: {e}", exc_info=True)
         return jsonify({
             'success': False,
             'error': str(e),
-            'traceback': traceback.format_exc()
         }), 200
 
 @app.route('/api/ocr/preflight', methods=['POST'])
@@ -280,6 +284,7 @@ def ocr_preflight():
         pil_img = Image.open(io.BytesIO(image_bytes))
         pil_img.load()
         img_format = pil_img.format or 'UNKNOWN'
+        pil_img = ImageOps.exif_transpose(pil_img)
         img_size = pil_img.size
         app.logger.info(f"[{req_id}] Image decoded: format={img_format}, size={img_size}, bytes={len(image_bytes)}")
 
@@ -349,6 +354,7 @@ def ocr_document():
         pil_img = Image.open(io.BytesIO(image_bytes))
         pil_img.load()
         img_format = pil_img.format or 'UNKNOWN'
+        pil_img = ImageOps.exif_transpose(pil_img)
         img_size = pil_img.size
         app.logger.info(f"[{req_id}] Image decoded: format={img_format}, size={img_size}, bytes={len(image_bytes)}")
 
@@ -364,14 +370,11 @@ def ocr_document():
         return jsonify(result), 200
 
     except BaseException as e:
-        import traceback
-        tb = traceback.format_exc()
         dt_total = time.time() - t0
-        app.logger.error(f"[{req_id}] Document OCR error at stage '{stage}' in {dt_total:.2f}s: {type(e).__name__}: {e}\n{tb}")
+        app.logger.error(f"[{req_id}] Document OCR error at stage '{stage}' in {dt_total:.2f}s: {type(e).__name__}: {e}", exc_info=True)
         return jsonify({
             'success': False,
             'error': f'Document OCR processing error: {str(e)}',
-            'traceback': tb
         }), 200
     finally:
         release_system_memory()

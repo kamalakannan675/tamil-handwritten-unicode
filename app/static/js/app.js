@@ -25,6 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const statLines = document.getElementById('stat-lines');
     const statWords = document.getElementById('stat-words');
     const tamilEditor = document.getElementById('tamil-editor');
+    const ocrQualityAdvisory = document.getElementById('ocr-quality-advisory');
+    const ocrAdvisoryTitle = document.getElementById('ocr-advisory-title');
+    const ocrAdvisoryMessage = document.getElementById('ocr-advisory-message');
 
     // Action Buttons
     const copyBtn = document.getElementById('copy-btn');
@@ -220,6 +223,38 @@ document.addEventListener('DOMContentLoaded', () => {
         statLines.textContent = data.total_lines || 0;
         statWords.textContent = data.total_words || 0;
         tamilEditor.value = data.full_text || '';
+
+        if (ocrQualityAdvisory && ocrAdvisoryTitle && ocrAdvisoryMessage) {
+            const anomalies = Array.isArray(data.anomalies) ? data.anomalies : [];
+            const uncertainCount = Number(data.uncertain_words_count || 0);
+            const uncertainWords = [];
+            if (Array.isArray(data.lines)) {
+                data.lines.forEach((ln) => {
+                    if (Array.isArray(ln.words)) {
+                        ln.words.forEach((w) => {
+                            if (w && w.uncertain && w.text) uncertainWords.push(w.text);
+                        });
+                    }
+                });
+            }
+
+            if (anomalies.length > 0 || uncertainCount > 0) {
+                const parts = [];
+                if (anomalies.length > 0) {
+                    const seqs = anomalies.map((a) => a.sequence).filter(Boolean).slice(0, 5).join(', ');
+                    parts.push(`Detected ${anomalies.length} Tamil Unicode structural warning(s)${seqs ? ` (${seqs})` : ''}.`);
+                }
+                if (uncertainCount > 0) {
+                    const preview = uncertainWords.slice(0, 6).join(', ');
+                    parts.push(`${uncertainCount} low-confidence word(s) flagged for review${preview ? `: ${preview}` : ''}.`);
+                }
+                ocrAdvisoryTitle.textContent = 'Review advised before exporting';
+                ocrAdvisoryMessage.textContent = parts.join(' ');
+                ocrQualityAdvisory.classList.remove('hidden');
+            } else {
+                ocrQualityAdvisory.classList.add('hidden');
+            }
+        }
     }
 
     function setLoading(isLoading) {

@@ -1,0 +1,127 @@
+{
+  "vocab_sha256": "FFCB81E578E9AEC59C53FD42D5418B8E29D2D36246C130CFCFA3E39EA5DA4005",
+  "vocab_classes": 73,
+  "trainable_params": 4350153,
+  "checkpoints": {
+    "production_original": {
+      "path": "checkpoints\\crnn\\best_model.pt",
+      "size_bytes": 17421557,
+      "sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+      "top_level_keys": [
+        "epoch",
+        "model_state_dict",
+        "val_metrics",
+        "num_classes",
+        "hidden_size",
+        "vocab_size"
+      ],
+      "state_dict_tensors": 48,
+      "state_dict_elements": 4352077,
+      "meta": {
+        "epoch": 21,
+        "num_classes": 73,
+        "hidden_size": 256,
+        "vocab_size": 73,
+        "val_metrics": {
+          "val_loss": 0.06332936922374827,
+          "val_cer": 0.010056723448926842,
+          "val_wer": 0.0734609415416451,
+          "val_acc": 0.9265390584583549,
+          "num_samples": 11598
+        }
+      }
+    },
+    "kaggle_full_candidate": {
+      "path": "experiments\\tamil_ocr_complete_optimization\\checkpoints\\finetuned_candidate\\best_model_finetuned.pt",
+      "size_bytes": 52255836,
+      "sha256": "68C07DE42F665843971BBAA41C24C3DF43FFECFA709D67AC1E286C0339799851",
+      "top_level_keys": [
+        "epoch",
+        "model_state_dict",
+        "optimizer_state_dict",
+        "scheduler_state_dict",
+        "scaler_state_dict",
+        "val_metrics",
+        "num_classes",
+        "hidden_size",
+        "vocab_size",
+        "base_checkpoint_sha256"
+      ],
+      "state_dict_tensors": 48,
+      "state_dict_elements": 4352077,
+      "meta": {
+        "epoch": 6,
+        "num_classes": 73,
+        "hidden_size": 256,
+        "vocab_size": 73,
+        "base_checkpoint_sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+        "val_metrics": {
+          "epoch": 6,
+          "train_loss": 0.010329,
+          "val_loss": 0.056382,
+          "val_cer": 0.009141,
+          "val_wer": 0.069236,
+          "val_acc": 0.930764,
+          "lr": 2e-05,
+          "duration_sec": 468.59
+        }
+      }
+    },
+    "exported_inference_only": {
+      "path": "experiments\\tamil_ocr_complete_optimization\\checkpoints\\finetuned_candidate\\best_model_finetuned_inference_only.pt",
+      "size_bytes": 17425083,
+      "sha256": "04A582030B804BE8A2E1FCA3E9611195689A72B70C7325AEA29E4F08F5CFA392",
+      "top_level_keys": [
+        "model_state_dict",
+        "num_classes",
+        "hidden_size",
+        "vocab_size",
+        "epoch",
+        "val_metrics",
+        "base_checkpoint_sha256",
+        "source_full_candidate_sha256",
+        "vocab_sha256"
+      ],
+      "state_dict_tensors": 48,
+      "state_dict_elements": 4352077,
+      "meta": {
+        "epoch": 6,
+        "num_classes": 73,
+        "hidden_size": 256,
+        "vocab_size": 73,
+        "base_checkpoint_sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+        "val_metrics": {
+          "epoch": 6,
+          "train_loss": 0.010329,
+          "val_loss": 0.056382,
+          "val_cer": 0.009141,
+          "val_wer": 0.069236,
+          "val_acc": 0.930764,
+          "lr": 2e-05,
+          "duration_sec": 468.59
+        }
+      }
+    }
+  },
+  "size_reduction_bytes": 34830753,
+  "max_logit_abs_diff": 0.0,
+  "word_parity_500": {
+    "val": {
+      "samples": 500,
+      "exact_string_matches": 500,
+      "elapsed_sec": 301.31,
+      "ms_per_word_batch64": 602.63
+    },
+    "test": {
+      "samples": 500,
+      "exact_string_matches": 500,
+      "elapsed_sec": 207.63,
+      "ms_per_word_batch64": 415.27
+    }
+  },
+  "full_page_parity_docs": {
+    "matched": 6,
+    "total": 6
+  },
+  "total_parity_time_sec": 592.16
+}

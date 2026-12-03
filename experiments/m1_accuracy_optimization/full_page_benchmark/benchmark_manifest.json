@@ -1,0 +1,91 @@
+{
+  "benchmark_name": "Tamil Handwritten Full-Page Verified Benchmark (Population A & B)",
+  "source_annotation_provenance": "Owner-verified complete-reference ground truth from U17/U19 audit records over repo test fixtures",
+  "populations": {
+    "population_a_complete": {
+      "description": "5 authentic natural handwritten captures with 100% complete ground-truth transcription (excludes thumbnail U17_SMP_009 and partial captures SMP_004/007/008).",
+      "sample_ids": ["U17_SMP_001", "U17_SMP_002", "U17_SMP_003", "U17_SMP_005", "U17_SMP_006"]
+    },
+    "population_b_complete_all": {
+      "description": "All 6 complete-reference documents including web-UI thumbnail snippet U17_SMP_009.",
+      "sample_ids": ["U17_SMP_001", "U17_SMP_002", "U17_SMP_003", "U17_SMP_005", "U17_SMP_006", "U17_SMP_009"]
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "U17_SMP_001",
+      "image_path": "outputs/verification/sample_testing_after_pdf_change/sample_1/sample_1.jpg",
+      "sha256": "0EE1A29F591660ACF19EFE4330866EE58FE092DC64FA9712F369295BC70A4772",
+      "category": "Modern Notebook Handwriting",
+      "coverage": "COMPLETE",
+      "ground_truth_lines": [
+        "இரவிக்னேஷ்வரன்",
+        "திருபுவனம்",
+        "௮ ௭"
+      ]
+    },
+    {
+      "sample_id": "U17_SMP_002",
+      "image_path": "outputs/verification/sample_testing_after_pdf_change/sample_2/sample_2.jpg",
+      "sha256": "118C573F64B94F0B27DF4DC0443700D4CEAD815DB108E7EADAF0301E2CFBC88C",
+      "category": "Thirukkural Handwritten Pages",
+      "coverage": "COMPLETE",
+      "ground_truth_lines": [
+        "அகர முதல எழுத்தெல்லாம் ஆதி",
+        "பகவன் முதற்றே உலகு",
+        "திருக்குறள்"
+      ]
+    },
+    {
+      "sample_id": "U17_SMP_003",
+      "image_path": "outputs/verification/sample_testing_after_pdf_change/sample_3/sample_3.jpg",
+      "sha256": "5146C9125288C230999ABEC5952E5142C4583CBE150855AE50394C8B80936B90",
+      "category": "Multiple-Line Handwritten Tamil Passages",
+      "coverage": "COMPLETE",
+      "ground_truth_lines": [
+        "உலகம் என்பது ஓடும் நீரோடை போலதான்",
+        "எப்போதும் ஓடிக்கொண்டேதான் இருக்கும்",
+        "உன் ஒருவனுக்காக அது காத்திருக்காது",
+        "நீ தான் உனக்கான வழியைத் தேடி",
+        "அதில் பயணம் செய்ய வேண்டும்"
+      ]
+    },
+    {
+      "sample_id": "U17_SMP_005",
+      "image_path": "outputs/verification/sample_testing_after_pdf_change/sample_5/sample_5.jpg",
+      "sha256": "5D04C3ABD49A872EC70E202B8E24CE1760DF378525B4406DC0AA1B0480BEA105",
+      "category": "Modern Notebook Handwriting",
+      "coverage": "COMPLETE",
+      "ground_truth_lines": [
+        "ஆயிரம் கவலைகளுக்கு மத்தியில்",
+        "அவளுடன் இருக்கும் சில நொடிகளில்",
+        "வாழ்க்கை அழகாக மாறிவிடுகிறது"
+      ]
+    },
+    {
+      "sample_id": "U17_SMP_006",
+      "image_path": "outputs/verification/sample_testing_after_pdf_change/sample_6/sample_6.jpg",
+      "sha256": "08637299F56DD9E8E9EE36B3E51C91DB8D594B7CD48018461932508E7D2890C8",
+      "category": "Modern Notebook Handwriting",
+      "coverage": "COMPLETE",
+      "ground_truth_lines": [
+        "அருளில்லார்க்கு அவ்வுலகம் இல்லை பொருளில்லார்க்கு",
+        "இவ்வுலகம் இல்லாகி யாங்கு",
+        "செய்வானை நாடி வினைநாடிக் காலத்தோடு",
+        "எய்த உணர்ந்து செயல்"
+      ]
+    },
+    {
+      "sample_id": "U17_SMP_009",
+      "image_path": "outputs/verification/hand-written.png",
+      "sha256": "EFDE8F8FC671B1B1034EB90C9D56CE3FC91C8AFE8F0B5C1140580FF59CC4250C",
+      "category": "Thirukkural Handwritten Pages (Web Snippet)",
+      "coverage": "COMPLETE",
+      "ground_truth_lines": [
+        "அகர முதல எழுத்தெல்லாம் ஆதி",
+        "பகவன் முதற்றே உலகு",
+        "திருக்குறள்"
+      ]
+    }
+  ]
+}

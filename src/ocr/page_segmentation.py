@@ -83,6 +83,122 @@ def filter_horizontal_rules(binary: np.ndarray, min_run_ratio: float = 0.35) -> 
 
     return filtered
 
+
+def filter_thick_horizontal_rules(
+    binary: np.ndarray,
+    min_run_ratio: float = 0.45,
+    max_thickness: int = 5,
+) -> np.ndarray:
+    """
+    Suppresses multi-row horizontal notebook ruling bars (1 to max_thickness px thick)
+    spanning at least `min_run_ratio` of page width when isolated vertically.
+    """
+    h, w = binary.shape
+    filtered = binary.copy()
+    row_sums = np.sum(binary, axis=1)
+    min_run = int(w * min_run_ratio)
+
+    y = 0
+    while y < h:
+        if row_sums[y] >= min_run:
+            y_end = y
+            while y_end + 1 < h and row_sums[y_end + 1] >= min_run * 0.7:
+                y_end += 1
+            if (y_end - y + 1) <= max_thickness:
+                y_above = max(0, y - 2)
+                y_below = min(h - 1, y_end + 2)
+                band_has_fg = np.any(filtered[y:y_end + 1, :] > 0, axis=0)
+                isolated_cols = band_has_fg & (filtered[y_above, :] == 0) & (filtered[y_below, :] == 0)
+                filtered[y:y_end + 1, isolated_cols] = 0
+            y = y_end + 1
+        else:
+            y += 1
+    return filtered
+
+
+def filter_spurious_line_bounds(
+    binary: np.ndarray,
+    line_bounds: List[Tuple[int, int]],
+) -> List[Tuple[int, int]]:
+    """
+    Filters thin non-text ruling bars and extreme image-border hairline noise strips
+    while preserving genuine short text/numeral lines.
+    """
+    if len(line_bounds) <= 1:
+        return line_bounds
+
+    img_h, img_w = binary.shape
+    heights = [y2 - y1 for (y1, y2) in line_bounds]
+    major_heights = [lh for lh in heights if lh >= max(16, int(0.3 * max(heights)))]
+    ref_h = float(np.median(major_heights)) if major_heights else float(np.median(heights))
+
+    kept = []
+    for (y1, y2) in line_bounds:
+        lh = y2 - y1
+        strip = binary[y1:y2, :]
+        row_sums = np.sum(strip, axis=1)
+        max_row_ratio = float(np.max(row_sums) / max(1, img_w)) if lh > 0 else 0.0
+        col_sums = np.sum(strip, axis=0)
+        active_cols = np.where(col_sums > 0)[0]
+        span_w = int(active_cols[-1] - active_cols[0] + 1) if len(active_cols) > 0 else 0
+        span_ratio = span_w / max(1, img_w)
+        fg_density = int(np.sum(strip)) / max(1, lh * max(1, span_w))
+
+        is_thin_vs_page = (lh < 0.22 * ref_h) and (ref_h >= 40.0)
+        is_wide_rule = is_thin_vs_page and span_ratio >= 0.45 and (max_row_ratio >= 0.42 or fg_density < 0.025)
+        near_edge = (y1 <= max(8, int(0.02 * img_h))) or (y2 >= img_h - max(18, int(0.03 * img_h)))
+        is_edge_hairline = is_thin_vs_page and near_edge and span_ratio >= 0.35 and fg_density < 0.035
+
+        if not (is_wide_rule or is_edge_hairline):
+            kept.append((y1, y2))
+
+    return kept if kept else line_bounds
+
+
+def reattach_adjacent_ascender_bands(
+    binary: np.ndarray,
+    line_bounds: List[Tuple[int, int]],
+    max_gap_px: int = 2,
+) -> List[Tuple[int, int]]:
+    """
+    Re-attaches tiny detached ascender/diacritic horizontal strips sitting within
+    `max_gap_px` vertically of a full text line without absorbing distinct short lines
+    separated by larger inter-line gaps.
+    """
+    if len(line_bounds) <= 1:
+        return line_bounds
+
+    heights = [y2 - y1 for (y1, y2) in line_bounds]
+    major_heights = [lh for lh in heights if lh >= max(16, int(0.3 * max(heights)))]
+    ref_h = float(np.median(major_heights)) if major_heights else float(np.median(heights))
+    fgs = [int(np.sum(binary[y1:y2, :])) for (y1, y2) in line_bounds]
+    major_fgs = [fg for lh, fg in zip(heights, fgs) if lh >= 0.5 * ref_h]
+    ref_fg = float(np.median(major_fgs)) if major_fgs else 1.0
+
+    merged: List[Tuple[int, int]] = []
+    skip_next = False
+    for i, (y1, y2) in enumerate(line_bounds):
+        if skip_next:
+            skip_next = False
+            continue
+        lh = y2 - y1
+        fg = fgs[i]
+        is_tiny_sliver = (lh < 0.16 * ref_h) and (fg < 0.03 * ref_fg)
+        if is_tiny_sliver and i + 1 < len(line_bounds):
+            ny1, ny2 = line_bounds[i + 1]
+            if (ny1 - y2) <= max_gap_px and (ny2 - ny1) >= 0.5 * ref_h:
+                merged.append((y1, ny2))
+                skip_next = True
+                continue
+        if is_tiny_sliver and merged:
+            py1, py2 = merged[-1]
+            if (y1 - py2) <= max_gap_px and (py2 - py1) >= 0.5 * ref_h:
+                merged[-1] = (py1, y2)
+                continue
+        merged.append((y1, y2))
+
+    return merged
+
 def detect_interline_rule_rows(binary: np.ndarray,
                                line_bounds: List[Tuple[int, int]],
                                min_run_ratio: float = 0.30) -> set:
@@ -391,7 +507,9 @@ def compute_bounded_line_crop_y(line_bounds: List[Tuple[int, int]],
 def segment_words_in_line(line_binary: np.ndarray,
                           line_h: int = None,
                           min_word_width: int = None,
-                          space_gap: int = None) -> List[Tuple[int, int]]:
+                          space_gap: int = None,
+                          gap_ratio: float = 0.18,
+                          adaptive_tall_boost: bool = False) -> List[Tuple[int, int]]:
     """
     Segments a single text line strip into word boxes using vertical projection
     with calibrated gap thresholding based on line height and intelligent fragment merging.
@@ -413,7 +531,9 @@ def segment_words_in_line(line_binary: np.ndarray,
     # Calibrated word spacing thresholds:
     # Intra-word gaps between Tamil glyphs and combining marks are typically 1-6px.
     # True inter-word spaces are typically >= 0.16 - 0.25 of line height (min 7px).
-    effective_space_gap = space_gap if space_gap is not None else max(7, int(round(line_h * 0.18)))
+    effective_space_gap = space_gap if space_gap is not None else max(7, int(round(line_h * gap_ratio)))
+    if adaptive_tall_boost and space_gap is None and line_h >= 120:
+        effective_space_gap = max(effective_space_gap, int(round(line_h * 0.30)))
 
     # Minimum width for a standalone word vs a tiny sub-character fragment (e.g. pulli dot, detached kombu)
     # A standalone base consonant or consonant-vowel (e.g. நீ, தீ, வா) is >= 0.20 * line_h (min 12px)
@@ -476,11 +596,17 @@ class PageSegmenter:
     """
     High-level segmenter converting a full-page document into structured lines and words.
     """
-    def __init__(self, min_line_height: int = 12, min_word_width: int = 16, space_gap: int = 16, filter_boundaries: bool = True):
+    def __init__(self,
+                 min_line_height: int = 12,
+                 min_word_width: int = 16,
+                 space_gap: int = 16,
+                 filter_boundaries: bool = True,
+                 enhanced_segmentation: bool = False):
         self.filter_boundaries = filter_boundaries
         self.min_line_height = min_line_height
         self.min_word_width = min_word_width
         self.space_gap = space_gap
+        self.enhanced_segmentation = enhanced_segmentation
 
     def process_page(self, pil_image: Image.Image) -> List[Dict[str, Any]]:
         """
@@ -494,6 +620,8 @@ class PageSegmenter:
         """
         raw_binary = binarize_image(pil_image)
         binary = filter_horizontal_rules(raw_binary)
+        if self.enhanced_segmentation:
+            binary = filter_thick_horizontal_rules(binary)
 
         if self.filter_boundaries:
             gray_np = np.array(pil_image.convert('L'), dtype=np.uint8)
@@ -501,6 +629,9 @@ class PageSegmenter:
             del gray_np
 
         line_bounds = segment_lines(binary, min_line_height=self.min_line_height)
+        if self.enhanced_segmentation:
+            line_bounds = filter_spurious_line_bounds(binary, line_bounds)
+            line_bounds = reattach_adjacent_ascender_bands(binary, line_bounds, max_gap_px=2)
         rule_rows = detect_interline_rule_rows(raw_binary, line_bounds)
         del raw_binary
 
@@ -510,7 +641,10 @@ class PageSegmenter:
             line_h = y2 - y1
 
             # Dynamic adaptive space gap and minimum word width based on line height
-            adaptive_gap = max(7, int(round(line_h * 0.18)))
+            gap_ratio = 0.25 if self.enhanced_segmentation else 0.18
+            adaptive_gap = max(7, int(round(line_h * gap_ratio)))
+            if self.enhanced_segmentation and line_h >= 120:
+                adaptive_gap = max(adaptive_gap, int(round(line_h * 0.30)))
             adaptive_word_w = max(12, int(round(line_h * 0.22)))
 
             word_bounds = segment_words_in_line(

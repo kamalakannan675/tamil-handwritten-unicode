@@ -1,0 +1,144 @@
+{
+  "audit_date": "2026-12-02",
+  "dataset_zip_path": "datasets\\raw\\tamil_word_dataset.zip",
+  "dataset_zip_size_bytes": 5121780332,
+  "ctc_vocab_tokens": 73,
+  "splits": {
+    "train": {
+      "record_count": 75736,
+      "unique_words": 11561,
+      "missing_label_rows": 0,
+      "invalid_vocab_ids": 0,
+      "empty_label_refs": 0,
+      "disk_verification_source": "isolated_files\\datasets\\extracted\\train",
+      "missing_images_on_disk": 0,
+      "zero_byte_images": 0,
+      "pil_checked_count": 2047,
+      "corrupted_images": 0,
+      "duplicate_images_within_split_sha256": "not_hashed_full_train",
+      "dimensions": {
+        "min_width": 436,
+        "median_width": 1556,
+        "max_width": 4087,
+        "min_height": 194,
+        "median_height": 293,
+        "max_height": 330
+      }
+    },
+    "val": {
+      "record_count": 11598,
+      "unique_words": 6051,
+      "missing_label_rows": 0,
+      "invalid_vocab_ids": 0,
+      "empty_label_refs": 0,
+      "disk_verification_source": "isolated_files\\datasets\\extracted\\val",
+      "missing_images_on_disk": 0,
+      "zero_byte_images": 0,
+      "pil_checked_count": 11598,
+      "corrupted_images": 0,
+      "duplicate_images_within_split_sha256": 1,
+      "dimensions": {
+        "min_width": 399,
+        "median_width": 1547,
+        "max_width": 4081,
+        "min_height": 241,
+        "median_height": 293,
+        "max_height": 341
+      }
+    },
+    "test": {
+      "record_count": 16184,
+      "unique_words": 8139,
+      "missing_label_rows": 0,
+      "invalid_vocab_ids": 0,
+      "empty_label_refs": 0,
+      "disk_verification_source": "isolated_files\\datasets\\scratch_m1_held_out_evaluation\\test",
+      "missing_images_on_disk": 0,
+      "zero_byte_images": 0,
+      "pil_checked_count": 16184,
+      "corrupted_images": 0,
+      "duplicate_images_within_split_sha256": 0,
+      "dimensions": {
+        "min_width": 380,
+        "median_width": 1555,
+        "max_width": 4185,
+        "min_height": 236,
+        "median_height": 293,
+        "max_height": 346
+      }
+    }
+  },
+  "vocab_stats": {
+    "total_lines": 13294,
+    "unique_raw_words": 13294,
+    "unique_nfc_words": 13290,
+    "duplicate_nfc_labels": 4,
+    "non_nfc_entries": 41,
+    "empty_entries": 0,
+    "unsupported_chars_vs_73_vocab": {}
+  },
+  "overlap_analysis": {
+    "train_val_word_overlap": 5519,
+    "val_oov_words_unseen_in_train": 532,
+    "train_test_word_overlap": 6941,
+    "test_oov_words_unseen_in_train": 1198,
+    "val_test_image_sha256_overlap": 0,
+    "writer_leakage_status": "No writer ID metadata column present in train.txt/val.txt/test.txt or vocab.txt; writer leakage cannot be verified from archive manifests."
+  },
+  "integrity_checks": {},
+  "zip_entries": [
+    {
+      "filename": "test.txt",
+      "compress_type": 8,
+      "compress_size": 79417,
+      "file_size": 331578,
+      "crc": "0x17290bbc"
+    },
+    {
+      "filename": "test.zip",
+      "compress_type": 8,
+      "compress_size": 801363212,
+      "file_size": 802329793,
+      "crc": "0xe468a311"
+    },
+    {
+      "filename": "train.txt",
+      "compress_type": 8,
+      "compress_size": 384315,
+      "file_size": 1667489,
+      "crc": "0xeea9f295"
+    },
+    {
+      "filename": "train.zip",
+      "compress_type": 8,
+      "compress_size": 3747954930,
+      "file_size": 3752623584,
+      "crc": "0x2979896d"
+    },
+    {
+      "filename": "val.txt",
+      "compress_type": 8,
+      "compress_size": 55862,
+      "file_size": 222874,
+      "crc": "0x52fafdab"
+    },
+    {
+      "filename": "val.zip",
+      "compress_type": 8,
+      "compress_size": 571874606,
+      "file_size": 572554213,
+      "crc": "0xfa74c5f4"
+    },
+    {
+      "filename": "vocab.txt",
+      "compress_type": 8,
+      "compress_size": 66650,
+      "file_size": 403618,
+      "crc": "0x974d1aec"
+    }
+  ],
+  "memory_loading_finding": {
+    "src_data_dataset_issue": "src/data/dataset.py::_get_zip_handles() calls self._main_zip.read(nested_name) into io.BytesIO; train.zip is 3,752,623,584 bytes uncompressed (compress_type=8), which exceeds 3.83 GB local host RAM unless extracted_dir is used.",
+    "elapsed_seconds": 935.15
+  }
+}

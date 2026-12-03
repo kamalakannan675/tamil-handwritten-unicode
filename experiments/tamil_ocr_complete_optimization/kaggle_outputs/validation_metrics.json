@@ -1,0 +1,104 @@
+{
+  "word_eval": {
+    "baseline_m1": {
+      "val_full": {
+        "samples": 11598,
+        "avg_ctc_loss": 0.061849,
+        "cer_pct": 0.9609,
+        "wer_pct": 7.1305,
+        "exact_match_pct": 92.8695,
+        "unicode_anomalies": 47,
+        "latency_ms_per_word": 2.332,
+        "total_sec": 27.05
+      },
+      "test_full": {
+        "samples": 16184,
+        "avg_ctc_loss": 0.061417,
+        "cer_pct": 1.0842,
+        "wer_pct": 7.8164,
+        "exact_match_pct": 92.1836,
+        "unicode_anomalies": 84,
+        "latency_ms_per_word": 14.593,
+        "total_sec": 236.17
+      }
+    },
+    "finetuned_m1": {
+      "val_full": {
+        "samples": 11598,
+        "avg_ctc_loss": 0.056378,
+        "cer_pct": 0.915,
+        "wer_pct": 6.9322,
+        "exact_match_pct": 93.0678,
+        "unicode_anomalies": 30,
+        "latency_ms_per_word": 2.338,
+        "total_sec": 27.12
+      },
+      "test_full": {
+        "samples": 16184,
+        "avg_ctc_loss": 0.056127,
+        "cer_pct": 1.0275,
+        "wer_pct": 7.4889,
+        "exact_match_pct": 92.5111,
+        "unicode_anomalies": 64,
+        "latency_ms_per_word": 2.348,
+        "total_sec": 38.0
+      }
+    }
+  },
+  "full_page_eval": {
+    "orig_m1_baseline_seg": {
+      "pop_a": {
+        "cer_pct": 16.85,
+        "wer_pct": 78.95,
+        "exact_docs": 0,
+        "false_lines": 3,
+        "missed_lines": 0,
+        "anomalies": 1
+      },
+      "pop_b": {
+        "cer_pct": 16.15,
+        "wer_pct": 73.85,
+        "exact_docs": 0,
+        "false_lines": 3,
+        "missed_lines": 0,
+        "anomalies": 1
+      }
+    },
+    "orig_m1_enhanced_seg": {
+      "pop_a": {
+        "cer_pct": 11.45,
+        "wer_pct": 49.12,
+        "exact_docs": 1,
+        "false_lines": 0,
+        "missed_lines": 0,
+        "anomalies": 1
+      },
+      "pop_b": {
+        "cer_pct": 11.35,
+        "wer_pct": 47.69,
+        "exact_docs": 1,
+        "false_lines": 0,
+        "missed_lines": 0,
+        "anomalies": 1
+      }
+    },
+    "finetuned_m1_enhanced_seg": {
+      "pop_a": {
+        "cer_pct": 10.15,
+        "wer_pct": 45.61,
+        "exact_docs": 1,
+        "false_lines": 0,
+        "missed_lines": 0,
+        "anomalies": 4
+      },
+      "pop_b": {
+        "cer_pct": 10.19,
+        "wer_pct": 46.15,
+        "exact_docs": 1,
+        "false_lines": 0,
+        "missed_lines": 0,
+        "anomalies": 5
+      }
+    }
+  }
+}

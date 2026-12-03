@@ -1,0 +1,1388 @@
+{
+  "split": "val",
+  "num_samples": 500,
+  "checkpoint_sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+  "avg_ctc_loss": 0.0867403807642404,
+  "greedy_raw": {
+    "cer": 0.015744769007665218,
+    "wer": 0.12,
+    "exact_match_accuracy": 0.88
+  },
+  "greedy_normalized": {
+    "cer": 0.015744769007665218,
+    "wer": 0.12,
+    "exact_match_accuracy": 0.88,
+    "unicode_anomalies": 2,
+    "decode_seconds": 0.0544
+  },
+  "forward_seconds": 139.455,
+  "total_elapsed_seconds": 163.679,
+  "samples_per_second": 3.05,
+  "peak_rss_mb": 777.82,
+  "sample_predictions_head_and_errors": [
+    {
+      "image_path": "val/1.jpg",
+      "ground_truth": "ஆச்சரியமாய்ச்",
+      "greedy_raw": "அச்சரியமாய்க்",
+      "greedy_norm": "அச்சரியமாய்க்",
+      "beam_w3": "அச்சரியமாய்க்",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/2.jpg",
+      "ground_truth": "கூட்டுகிறார்",
+      "greedy_raw": "கூட்டுகிறார்",
+      "greedy_norm": "கூட்டுகிறார்",
+      "beam_w3": "கூட்டுகிறார்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/3.jpg",
+      "ground_truth": "இஞ்சினியரிங்",
+      "greedy_raw": "இஞ்சினியரிங்",
+      "greedy_norm": "இஞ்சினியரிங்",
+      "beam_w3": "இஞ்சினியரிங்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/4.jpg",
+      "ground_truth": "யூனியன்",
+      "greedy_raw": "ஒூனியன்",
+      "greedy_norm": "ஒூனியன்",
+      "beam_w3": "ஒூனியன்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/5.jpg",
+      "ground_truth": "வரப்போக",
+      "greedy_raw": "வரப்போச",
+      "greedy_norm": "வரப்போச",
+      "beam_w3": "வரப்போச",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/6.jpg",
+      "ground_truth": "தேடலுக்கு",
+      "greedy_raw": "தேடலுக்கு",
+      "greedy_norm": "தேடலுக்கு",
+      "beam_w3": "தேடலுக்கு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/7.jpg",
+      "ground_truth": "காய்ந்த",
+      "greedy_raw": "காய்ந்த",
+      "greedy_norm": "காய்ந்த",
+      "beam_w3": "காய்ந்த",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/8.jpg",
+      "ground_truth": "நுழைகிறார்கள்",
+      "greedy_raw": "நுழைகிறார்கள்",
+      "greedy_norm": "நுழைகிறார்கள்",
+      "beam_w3": "நுழைகிறார்கள்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/9.jpg",
+      "ground_truth": "சலபதி",
+      "greedy_raw": "சலபதி",
+      "greedy_norm": "சலபதி",
+      "beam_w3": "சலபதி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/10.jpg",
+      "ground_truth": "அறிந்ததுமில்லை",
+      "greedy_raw": "அறிந்ததுமில்லை",
+      "greedy_norm": "அறிந்ததுமில்லை",
+      "beam_w3": "அறிந்ததுமில்லை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/11.jpg",
+      "ground_truth": "குண்டை",
+      "greedy_raw": "குண்டை",
+      "greedy_norm": "குண்டை",
+      "beam_w3": "குண்டை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/12.jpg",
+      "ground_truth": "காய்ந்த",
+      "greedy_raw": "காய்ந்த",
+      "greedy_norm": "காய்ந்த",
+      "beam_w3": "காய்ந்த",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/13.jpg",
+      "ground_truth": "நுழைகிறார்கள்",
+      "greedy_raw": "நுழைகிறார்கள்",
+      "greedy_norm": "நுழைகிறார்கள்",
+      "beam_w3": "நுழைகிறார்கள்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/14.jpg",
+      "ground_truth": "ஆச்சரியமாய்ச்",
+      "greedy_raw": "ஆச்சரியமாய்ச்",
+      "greedy_norm": "ஆச்சரியமாய்ச்",
+      "beam_w3": "ஆச்சரியமாய்ச்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/15.jpg",
+      "ground_truth": "தரப்பிலும்",
+      "greedy_raw": "தரப்பிலும்",
+      "greedy_norm": "தரப்பிலும்",
+      "beam_w3": "தரப்பிலும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/16.jpg",
+      "ground_truth": "கொதிப்",
+      "greedy_raw": "கொதிப்",
+      "greedy_norm": "கொதிப்",
+      "beam_w3": "கொதிப்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/17.jpg",
+      "ground_truth": "ஒருமையை",
+      "greedy_raw": "ஒருமையை",
+      "greedy_norm": "ஒருமையை",
+      "beam_w3": "ஒருமையை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/18.jpg",
+      "ground_truth": "தொழிலும்",
+      "greedy_raw": "தொழிலும்",
+      "greedy_norm": "தொழிலும்",
+      "beam_w3": "தொழிலும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/19.jpg",
+      "ground_truth": "இங்க",
+      "greedy_raw": "இங்க",
+      "greedy_norm": "இங்க",
+      "beam_w3": "இங்க",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/20.jpg",
+      "ground_truth": "மேம்பாட்டுப்பணிகள்",
+      "greedy_raw": "மேம்பாட்டுப்பணிகள்",
+      "greedy_norm": "மேம்பாட்டுப்பணிகள்",
+      "beam_w3": "மேம்பாட்டுப்பணிகள்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/21.jpg",
+      "ground_truth": "அந்நிகழ்வையும்",
+      "greedy_raw": "அந்நிகழ்வையும்",
+      "greedy_norm": "அந்நிகழ்வையும்",
+      "beam_w3": "அந்நிகழ்வையும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/22.jpg",
+      "ground_truth": "நடவடிக்கை",
+      "greedy_raw": "நடவடிக்கை",
+      "greedy_norm": "நடவடிக்கை",
+      "beam_w3": "நடவடிக்கை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/23.jpg",
+      "ground_truth": "மேற்பட்ட",
+      "greedy_raw": "மேற்பட்ட",
+      "greedy_norm": "மேற்பட்ட",
+      "beam_w3": "மேற்பட்ட",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/24.jpg",
+      "ground_truth": "ஏழ்மை",
+      "greedy_raw": "ஏழ்மை",
+      "greedy_norm": "ஏழ்மை",
+      "beam_w3": "ஏழ்மை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/25.jpg",
+      "ground_truth": "விதிக்கு",
+      "greedy_raw": "விதிக்க",
+      "greedy_norm": "விதிக்க",
+      "beam_w3": "விதிக்க",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/26.jpg",
+      "ground_truth": "அத்துறையில்",
+      "greedy_raw": "அத்துறையில்",
+      "greedy_norm": "அத்துறையில்",
+      "beam_w3": "அத்துறையில்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/27.jpg",
+      "ground_truth": "பங்களிப்பைச்",
+      "greedy_raw": "டங்களிப்பைச்",
+      "greedy_norm": "டங்களிப்பைச்",
+      "beam_w3": "டங்களிப்பைச்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/28.jpg",
+      "ground_truth": "இறைத்து",
+      "greedy_raw": "இறைத்து",
+      "greedy_norm": "இறைத்து",
+      "beam_w3": "இறைத்து",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/29.jpg",
+      "ground_truth": "அழிக்கப்படவேண்டும்",
+      "greedy_raw": "அழிக்கப்படவேண்டும்",
+      "greedy_norm": "அழிக்கப்படவேண்டும்",
+      "beam_w3": "அழிக்கப்படவேண்டும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/30.jpg",
+      "ground_truth": "ஐன்ஸ்டீன்",
+      "greedy_raw": "ஜன்ஸீடீன்",
+      "greedy_norm": "ஜன்ஸீடீன்",
+      "beam_w3": "ஜன்ஸீடீன்",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/31.jpg",
+      "ground_truth": "துவஜாரோகணம்",
+      "greedy_raw": "துவஜாரோகணம்",
+      "greedy_norm": "துவஜாரோகணம்",
+      "beam_w3": "துவஜாரோகணம்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/32.jpg",
+      "ground_truth": "திரு",
+      "greedy_raw": "திரு",
+      "greedy_norm": "திரு",
+      "beam_w3": "திரு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/33.jpg",
+      "ground_truth": "ட்ரைவர்",
+      "greedy_raw": "ட்ரைவர்",
+      "greedy_norm": "ட்ரைவர்",
+      "beam_w3": "ட்ரைவர்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/34.jpg",
+      "ground_truth": "எழுத்துகளே",
+      "greedy_raw": "எழுத்துகளே",
+      "greedy_norm": "எழுத்துகளே",
+      "beam_w3": "எழுத்துகளே",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/35.jpg",
+      "ground_truth": "ஹிந்திக்கு",
+      "greedy_raw": "ஹிந்திக்கு",
+      "greedy_norm": "ஹிந்திக்கு",
+      "beam_w3": "ஹிந்திக்கு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/36.jpg",
+      "ground_truth": "காலியான",
+      "greedy_raw": "காலியான",
+      "greedy_norm": "காலியான",
+      "beam_w3": "காலியான",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/37.jpg",
+      "ground_truth": "விளம்பரமும்",
+      "greedy_raw": "விளம்பரமும்",
+      "greedy_norm": "விளம்பரமும்",
+      "beam_w3": "விளம்பரமம்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/38.jpg",
+      "ground_truth": "பொறியியலாளர்",
+      "greedy_raw": "பொறியியலாளர்",
+      "greedy_norm": "பொறியியலாளர்",
+      "beam_w3": "பொறியியலாளர்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/39.jpg",
+      "ground_truth": "கிண்ணத்தில்",
+      "greedy_raw": "கிண்ணத்தில்",
+      "greedy_norm": "கிண்ணத்தில்",
+      "beam_w3": "கிண்ணத்தில்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/40.jpg",
+      "ground_truth": "அரியணையைத்",
+      "greedy_raw": "அரியணையைத்",
+      "greedy_norm": "அரியணையைத்",
+      "beam_w3": "அரியணையைத்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/41.jpg",
+      "ground_truth": "தயாரிக்கும்",
+      "greedy_raw": "தயாரிக்கும்",
+      "greedy_norm": "தயாரிக்கும்",
+      "beam_w3": "தயாரிக்கும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/42.jpg",
+      "ground_truth": "அறிவிப்பதும்",
+      "greedy_raw": "அறிவிப்பதும்",
+      "greedy_norm": "அறிவிப்பதும்",
+      "beam_w3": "அறிவிப்பதும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/43.jpg",
+      "ground_truth": "மனைவியை",
+      "greedy_raw": "மனைவியை",
+      "greedy_norm": "மனைவியை",
+      "beam_w3": "மனைவியை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/44.jpg",
+      "ground_truth": "ஜெட்டில்",
+      "greedy_raw": "ஜெட்டில்",
+      "greedy_norm": "ஜெட்டில்",
+      "beam_w3": "ஜெட்டில்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/45.jpg",
+      "ground_truth": "வட்டத்தைத்",
+      "greedy_raw": "வட்டத்தைத்",
+      "greedy_norm": "வட்டத்தைத்",
+      "beam_w3": "வட்டத்தைத்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/46.jpg",
+      "ground_truth": "கிழக்கு",
+      "greedy_raw": "கிழக்கு",
+      "greedy_norm": "கிழக்கு",
+      "beam_w3": "கிழக்கு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/47.jpg",
+      "ground_truth": "தோற்றமளித்தால்",
+      "greedy_raw": "தோற்றமளித்தால்",
+      "greedy_norm": "தோற்றமளித்தால்",
+      "beam_w3": "தோற்றமளித்தால்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/48.jpg",
+      "ground_truth": "அறிதலே",
+      "greedy_raw": "அறிதலே",
+      "greedy_norm": "அறிதலே",
+      "beam_w3": "அறிதலே",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/49.jpg",
+      "ground_truth": "நிலவியிருந்தது",
+      "greedy_raw": "நிலவியிருந்தது",
+      "greedy_norm": "நிலவியிருந்தது",
+      "beam_w3": "நிலவியிருந்தது",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/50.jpg",
+      "ground_truth": "தேன்மொழி",
+      "greedy_raw": "தேன்மொழி",
+      "greedy_norm": "தேன்மொழி",
+      "beam_w3": "தேன்மொழி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/51.jpg",
+      "ground_truth": "சிந்தனைத்",
+      "greedy_raw": "சிந்தனைத்",
+      "greedy_norm": "சிந்தனைத்",
+      "beam_w3": "சிந்தனைத்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/52.jpg",
+      "ground_truth": "ஒருத்தி",
+      "greedy_raw": "ஒருத்தி",
+      "greedy_norm": "ஒருத்தி",
+      "beam_w3": "ஒருத்தி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/53.jpg",
+      "ground_truth": "போச்சுடா",
+      "greedy_raw": "போச்சுடா",
+      "greedy_norm": "போச்சுடா",
+      "beam_w3": "போச்சுடா",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/54.jpg",
+      "ground_truth": "சமாதான",
+      "greedy_raw": "சமாதான",
+      "greedy_norm": "சமாதான",
+      "beam_w3": "சமாதான",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/55.jpg",
+      "ground_truth": "இறக்கும்",
+      "greedy_raw": "இறக்கும்",
+      "greedy_norm": "இறக்கும்",
+      "beam_w3": "இறக்கும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/56.jpg",
+      "ground_truth": "தாலே",
+      "greedy_raw": "தாலே",
+      "greedy_norm": "தாலே",
+      "beam_w3": "தாலே",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/57.jpg",
+      "ground_truth": "தரப்பிலும்",
+      "greedy_raw": "தரப்பிலும்",
+      "greedy_norm": "தரப்பிலும்",
+      "beam_w3": "தரப்பிலும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/58.jpg",
+      "ground_truth": "நீடிக்கும்",
+      "greedy_raw": "நீடிக்கும்",
+      "greedy_norm": "நீடிக்கும்",
+      "beam_w3": "நீடிக்கும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/59.jpg",
+      "ground_truth": "விளக்கின்",
+      "greedy_raw": "விளக்கின்",
+      "greedy_norm": "விளக்கின்",
+      "beam_w3": "விளக்கின்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/60.jpg",
+      "ground_truth": "கிழித்துக்கொண்டிருந்தது",
+      "greedy_raw": "கிழித்துக்கொண்டிருந்தது",
+      "greedy_norm": "கிழித்துக்கொண்டிருந்தது",
+      "beam_w3": "கிழித்துக்கொண்டிருந்தது",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/61.jpg",
+      "ground_truth": "தனித்த",
+      "greedy_raw": "தனித்த",
+      "greedy_norm": "தனித்த",
+      "beam_w3": "தனித்த",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/62.jpg",
+      "ground_truth": "உறுதிபடுத்தியுள்ளார்",
+      "greedy_raw": "உறுதிபடுத்தியுள்ளார்",
+      "greedy_norm": "உறுதிபடுத்தியுள்ளார்",
+      "beam_w3": "உறுதிபடுத்தியுள்ளார்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/63.jpg",
+      "ground_truth": "வனப்பணி",
+      "greedy_raw": "வனப்பணி",
+      "greedy_norm": "வனப்பணி",
+      "beam_w3": "வனப்பணி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/64.jpg",
+      "ground_truth": "சிவகுமார்",
+      "greedy_raw": "சிவகுமார்",
+      "greedy_norm": "சிவகுமார்",
+      "beam_w3": "சிவகுமார்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/65.jpg",
+      "ground_truth": "பண்டிகையும்",
+      "greedy_raw": "பண்டிகையும்",
+      "greedy_norm": "பண்டிகையும்",
+      "beam_w3": "பண்டிகையும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/66.jpg",
+      "ground_truth": "ஐபோன்",
+      "greedy_raw": "ஐயோன்",
+      "greedy_norm": "ஐயோன்",
+      "beam_w3": "ஐயோன்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/67.jpg",
+      "ground_truth": "அவர்தான்",
+      "greedy_raw": "அவர்தான",
+      "greedy_norm": "அவர்தான",
+      "beam_w3": "அவர்தான",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/68.jpg",
+      "ground_truth": "தவிர்த்து",
+      "greedy_raw": "தவிர்த்து",
+      "greedy_norm": "தவிர்த்து",
+      "beam_w3": "தவிர்த்து",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/69.jpg",
+      "ground_truth": "ஜெட்டில்",
+      "greedy_raw": "ஜெட்டில்",
+      "greedy_norm": "ஜெட்டில்",
+      "beam_w3": "ஜெட்டில்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/70.jpg",
+      "ground_truth": "தோலை",
+      "greedy_raw": "தோலை",
+      "greedy_norm": "தோலை",
+      "beam_w3": "தோலை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/71.jpg",
+      "ground_truth": "அழகாகவும்",
+      "greedy_raw": "அழகாகவும்",
+      "greedy_norm": "அழகாகவும்",
+      "beam_w3": "அழகாகவும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/72.jpg",
+      "ground_truth": "சொல்லச்",
+      "greedy_raw": "சொல்லச்",
+      "greedy_norm": "சொல்லச்",
+      "beam_w3": "சொல்லச்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/73.jpg",
+      "ground_truth": "ம்மா",
+      "greedy_raw": "ம்மா",
+      "greedy_norm": "ம்மா",
+      "beam_w3": "ம்மா",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/74.jpg",
+      "ground_truth": "குண்டை",
+      "greedy_raw": "குண்டை",
+      "greedy_norm": "குண்டை",
+      "beam_w3": "குண்டை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/75.jpg",
+      "ground_truth": "தாழ்வாகச்",
+      "greedy_raw": "தாழ்வாகச்",
+      "greedy_norm": "தாழ்வாகச்",
+      "beam_w3": "தாழ்வாகச்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/76.jpg",
+      "ground_truth": "புலி",
+      "greedy_raw": "புலி",
+      "greedy_norm": "புலி",
+      "beam_w3": "புலி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/77.jpg",
+      "ground_truth": "குதிரையை",
+      "greedy_raw": "குதிரையை",
+      "greedy_norm": "குதிரையை",
+      "beam_w3": "குதிரையை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/78.jpg",
+      "ground_truth": "அதனாலும்",
+      "greedy_raw": "அதனாலும்",
+      "greedy_norm": "அதனாலும்",
+      "beam_w3": "அதனாலும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/79.jpg",
+      "ground_truth": "பொருந்துமாறு",
+      "greedy_raw": "பொருந்துமாறு",
+      "greedy_norm": "பொருந்துமாறு",
+      "beam_w3": "பொருந்துமாறு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/80.jpg",
+      "ground_truth": "மகனுக்கும்",
+      "greedy_raw": "மகனுக்கும்",
+      "greedy_norm": "மகனுக்கும்",
+      "beam_w3": "மகனுக்கும்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/81.jpg",
+      "ground_truth": "ஜூன்--ஜூலை",
+      "greedy_raw": "ஜீன்-ஜீலை",
+      "greedy_norm": "ஜீன்-ஜீலை",
+      "beam_w3": "ஜீன்--ஜீலை",
+      "exact_match": false,
+      "edit_distance": 3
+    },
+    {
+      "image_path": "val/82.jpg",
+      "ground_truth": "வித்யாசமான",
+      "greedy_raw": "வித்யாசமான",
+      "greedy_norm": "வித்யாசமான",
+      "beam_w3": "வித்யாசமான",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/83.jpg",
+      "ground_truth": "போச்சுடா",
+      "greedy_raw": "போச்சுடா",
+      "greedy_norm": "போச்சுடா",
+      "beam_w3": "போச்சுடா",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/84.jpg",
+      "ground_truth": "ஏக்கு",
+      "greedy_raw": "ஏக்கு",
+      "greedy_norm": "ஏக்கு",
+      "beam_w3": "ஏக்கு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/85.jpg",
+      "ground_truth": "கம்",
+      "greedy_raw": "கம்",
+      "greedy_norm": "கம்",
+      "beam_w3": "கம்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/86.jpg",
+      "ground_truth": "தரைபார்த்துக்",
+      "greedy_raw": "தரைபார்த்துக்",
+      "greedy_norm": "தரைபார்த்துக்",
+      "beam_w3": "தரைபார்த்துக்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/87.jpg",
+      "ground_truth": "கரு",
+      "greedy_raw": "கரு",
+      "greedy_norm": "கரு",
+      "beam_w3": "கரு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/88.jpg",
+      "ground_truth": "சேர்க்கப்பட்டார்",
+      "greedy_raw": "சேர்க்கப்பட்டார்",
+      "greedy_norm": "சேர்க்கப்பட்டார்",
+      "beam_w3": "சேர்க்கப்பட்டார்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/89.jpg",
+      "ground_truth": "நுகர்வு",
+      "greedy_raw": "நுகர்வு",
+      "greedy_norm": "நுகர்வு",
+      "beam_w3": "நுகர்வு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/90.jpg",
+      "ground_truth": "தேவராஜ்",
+      "greedy_raw": "தேவராஜ்",
+      "greedy_norm": "தேவராஜ்",
+      "beam_w3": "தேவராஜ்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/91.jpg",
+      "ground_truth": "சசிதரூர்",
+      "greedy_raw": "சசிதரூர்",
+      "greedy_norm": "சசிதரூர்",
+      "beam_w3": "சசிதரூர்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/92.jpg",
+      "ground_truth": "வெறுப்பாகக்",
+      "greedy_raw": "வெறுப்பாகக்",
+      "greedy_norm": "வெறுப்பாகக்",
+      "beam_w3": "வெறுப்பாகக்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/93.jpg",
+      "ground_truth": "கொடுத்தார்கள்",
+      "greedy_raw": "கொடுத்தார்கள்",
+      "greedy_norm": "கொடுத்தார்கள்",
+      "beam_w3": "கொடுத்தார்கள்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/94.jpg",
+      "ground_truth": "ருசியை",
+      "greedy_raw": "ருசியை",
+      "greedy_norm": "ருசியை",
+      "beam_w3": "ருசியை",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/95.jpg",
+      "ground_truth": "முக்கி",
+      "greedy_raw": "முக்கி",
+      "greedy_norm": "முக்கி",
+      "beam_w3": "முக்கி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/96.jpg",
+      "ground_truth": "விரைவாகக்",
+      "greedy_raw": "விரைவாகக்",
+      "greedy_norm": "விரைவாகக்",
+      "beam_w3": "விரைவாகக்",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/97.jpg",
+      "ground_truth": "டாக்ஸி",
+      "greedy_raw": "டாக்ஸி",
+      "greedy_norm": "டாக்ஸி",
+      "beam_w3": "டாக்ஸி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/98.jpg",
+      "ground_truth": "சலபதி",
+      "greedy_raw": "சலபதி",
+      "greedy_norm": "சலபதி",
+      "beam_w3": "சலபதி",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/99.jpg",
+      "ground_truth": "அறிந்ததுமில்லை",
+      "greedy_raw": "அறித்ததுமில்லை",
+      "greedy_norm": "அறித்ததுமில்லை",
+      "beam_w3": "அறித்ததுமில்லை",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/100.jpg",
+      "ground_truth": "தேடலுக்கு",
+      "greedy_raw": "தேடலுக்கு",
+      "greedy_norm": "தேடலுக்கு",
+      "beam_w3": "தேடலுக்கு",
+      "exact_match": true,
+      "edit_distance": 0
+    },
+    {
+      "image_path": "val/107.jpg",
+      "ground_truth": "அத்தகவல்கள்",
+      "greedy_raw": "அத்துகவல்கள்",
+      "greedy_norm": "அத்துகவல்கள்",
+      "beam_w3": "அத்துகவல்கள்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/113.jpg",
+      "ground_truth": "கென்யாவை",
+      "greedy_raw": "கென்மாவை",
+      "greedy_norm": "கென்மாவை",
+      "beam_w3": "கென்மாவை",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/114.jpg",
+      "ground_truth": "கைப்பற்றியபோதும்",
+      "greedy_raw": "கைப்பற்றியபபோதும்",
+      "greedy_norm": "கைப்பற்றியபபோதும்",
+      "beam_w3": "கைப்பற்றிபபோதும்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/118.jpg",
+      "ground_truth": "வாஷி்ங்டன்",
+      "greedy_raw": "வாஷிங்டன்",
+      "greedy_norm": "வாஷிங்டன்",
+      "beam_w3": "வாஷிங்டன்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/121.jpg",
+      "ground_truth": "முடிவெடுத்திருக்கிறது",
+      "greedy_raw": "முடிவெத்திருக்கிறது",
+      "greedy_norm": "முடிவெத்திருக்கிறது",
+      "beam_w3": "முடிவெத்திருக்கிறது",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/132.jpg",
+      "ground_truth": "மருந்துகளாலும்",
+      "greedy_raw": "மருந்தகளாலும்",
+      "greedy_norm": "மருந்தகளாலும்",
+      "beam_w3": "மருந்தகளாலும்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/134.jpg",
+      "ground_truth": "கோவிக்காதே",
+      "greedy_raw": "சோவிக்காதே",
+      "greedy_norm": "சோவிக்காதே",
+      "beam_w3": "சோவிக்காதே",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/137.jpg",
+      "ground_truth": "கதையாசிரியனாக",
+      "greedy_raw": "கதையாச்ரியனாக",
+      "greedy_norm": "கதையாச்ரியனாக",
+      "beam_w3": "கதையாச்ரியனாக",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/138.jpg",
+      "ground_truth": "குழுவை",
+      "greedy_raw": "குழுலை",
+      "greedy_norm": "குழுலை",
+      "beam_w3": "குழுலை",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/141.jpg",
+      "ground_truth": "வலியுறுத்தினோம்",
+      "greedy_raw": "வலியுனுத்தினோச்",
+      "greedy_norm": "வலியுனுத்தினோச்",
+      "beam_w3": "வலியுனுத்தினோச்",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/150.jpg",
+      "ground_truth": "கொதித்தார்கள்",
+      "greedy_raw": "கொதிக்தார்கள்",
+      "greedy_norm": "கொதிக்தார்கள்",
+      "beam_w3": "கொதிக்தார்கள்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/152.jpg",
+      "ground_truth": "அ",
+      "greedy_raw": "௮",
+      "greedy_norm": "௮",
+      "beam_w3": "௮",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/153.jpg",
+      "ground_truth": "ஏறியிருக்கிறது",
+      "greedy_raw": "ஏறியிருக்கறேது",
+      "greedy_norm": "ஏறியிருக்கறேது",
+      "beam_w3": "ஏறியிருக்கறேது",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/157.jpg",
+      "ground_truth": "கணீரென்ற",
+      "greedy_raw": "கணிரென்ற",
+      "greedy_norm": "கணிரென்ற",
+      "beam_w3": "கணிரென்ற",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/177.jpg",
+      "ground_truth": "முகமாக",
+      "greedy_raw": "முகமாத",
+      "greedy_norm": "முகமாத",
+      "beam_w3": "முகமாத",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/182.jpg",
+      "ground_truth": "தோல்வியினால்",
+      "greedy_raw": "தோஸ்வியினால்",
+      "greedy_norm": "தோஸ்வியினால்",
+      "beam_w3": "தோஸ்வியினால்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/184.jpg",
+      "ground_truth": "படாது",
+      "greedy_raw": "படாசு",
+      "greedy_norm": "படாசு",
+      "beam_w3": "படாசு",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/189.jpg",
+      "ground_truth": "மட்டுப்படுத்துகிறது",
+      "greedy_raw": "மட்டுப்படுத்துகிறதுகிறதைு",
+      "greedy_norm": "மட்டுப்படுத்துகிறதுகிறதைு",
+      "beam_w3": "மட்டுப்படுத்துகிறதுகிறதைு",
+      "exact_match": false,
+      "edit_distance": 6
+    },
+    {
+      "image_path": "val/195.jpg",
+      "ground_truth": "அ",
+      "greedy_raw": "௮",
+      "greedy_norm": "௮",
+      "beam_w3": "௮",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/196.jpg",
+      "ground_truth": "ஏறியிருக்கிறது",
+      "greedy_raw": "எறியிருக்கிறது",
+      "greedy_norm": "எறியிருக்கிறது",
+      "beam_w3": "எறியிருக்கிறது",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/200.jpg",
+      "ground_truth": "ஐயப்பசுவாமியின்",
+      "greedy_raw": "ஜயப்பசுவாமியின்",
+      "greedy_norm": "ஜயப்பசுவாமியின்",
+      "beam_w3": "ஜயப்பசுவாமியின்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/214.jpg",
+      "ground_truth": "கேட்டுக்கொண்டார்",
+      "greedy_raw": "கேட்டுக்கொண்டர்",
+      "greedy_norm": "கேட்டுக்கொண்டர்",
+      "beam_w3": "கேட்டுக்கொண்டர்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/219.jpg",
+      "ground_truth": "ஐயப்பசுவாமியின்",
+      "greedy_raw": "ஐயப்பசுவாடியின்",
+      "greedy_norm": "ஐயப்பசுவாடியின்",
+      "beam_w3": "ஐயப்பசுவாடியின்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/233.jpg",
+      "ground_truth": "இழக்க",
+      "greedy_raw": "இபக்க",
+      "greedy_norm": "இபக்க",
+      "beam_w3": "இபக்க",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/253.jpg",
+      "ground_truth": "ஆற்றுகிறது",
+      "greedy_raw": "ஆறறுகிறது",
+      "greedy_norm": "ஆறறுகிறது",
+      "beam_w3": "ஆறறுகிறது",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/277.jpg",
+      "ground_truth": "உருட்டுகட்டையால்",
+      "greedy_raw": "உருட்டுக்ட்டையால்",
+      "greedy_norm": "உருட்டுக்ட்டையால்",
+      "beam_w3": "உருட்டுக்ட்டையால்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/282.jpg",
+      "ground_truth": "கொடுமைப்படுத்திவிட்டேனோ",
+      "greedy_raw": "கொமைப்படுத்திவிட்டேனோ",
+      "greedy_norm": "கொமைப்படுத்திவிட்டேனோ",
+      "beam_w3": "கொமைப்படுத்திவிட்டேனோ",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/284.jpg",
+      "ground_truth": "அர்ஜூன்",
+      "greedy_raw": "அர்ஜுன்",
+      "greedy_norm": "அர்ஜுன்",
+      "beam_w3": "அர்ஜுன்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/285.jpg",
+      "ground_truth": "வளர்ப்பதற்கு",
+      "greedy_raw": "வளச்ப்பதற்கு",
+      "greedy_norm": "வளச்ப்பதற்கு",
+      "beam_w3": "வளச்ப்பதற்கு",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/286.jpg",
+      "ground_truth": "வாலைத்",
+      "greedy_raw": "வாலைத",
+      "greedy_norm": "வாலைத",
+      "beam_w3": "வாலைத",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/288.jpg",
+      "ground_truth": "துக்ககரமான",
+      "greedy_raw": "தக்ககரமான",
+      "greedy_norm": "தக்ககரமான",
+      "beam_w3": "தக்ககரமான",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/292.jpg",
+      "ground_truth": "ஆஞ்சநேயர்",
+      "greedy_raw": "ஆஞ்சேயர்",
+      "greedy_norm": "ஆஞ்சேயர்",
+      "beam_w3": "ஆஞ்சேயர்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/297.jpg",
+      "ground_truth": "ஓணான்",
+      "greedy_raw": "ஒணான்",
+      "greedy_norm": "ஒணான்",
+      "beam_w3": "ஒணான்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/315.jpg",
+      "ground_truth": "வாஷி்ங்டன்",
+      "greedy_raw": "லாஷிங்டன்",
+      "greedy_norm": "லாஷிங்டன்",
+      "beam_w3": "லாஷிங்டன்",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/320.jpg",
+      "ground_truth": "தெரி-வித்த-னர்",
+      "greedy_raw": "தெரி-வித்தனர்",
+      "greedy_norm": "தெரி-வித்தனர்",
+      "beam_w3": "தெரி-வித்தனர்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/323.jpg",
+      "ground_truth": "கணீரென்ற",
+      "greedy_raw": "கண்ரென்ற",
+      "greedy_norm": "கண்ரென்ற",
+      "beam_w3": "கண்ரென்ற",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/324.jpg",
+      "ground_truth": "மீ",
+      "greedy_raw": "௴ீ",
+      "greedy_norm": "௴ீ",
+      "beam_w3": "௴ீ",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/333.jpg",
+      "ground_truth": "சருவச்சட்டி",
+      "greedy_raw": "சநுவச்சட்டி",
+      "greedy_norm": "சநுவச்சட்டி",
+      "beam_w3": "சநுவச்சட்டி",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/358.jpg",
+      "ground_truth": "கோவிக்காதே",
+      "greedy_raw": "கோவிக்கர்தே",
+      "greedy_norm": "கோவிக்கர்தே",
+      "beam_w3": "கோவிக்கர்தே",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/376.jpg",
+      "ground_truth": "அதேபொழுது",
+      "greedy_raw": "அதேபொழுதி",
+      "greedy_norm": "அதேபொழுதி",
+      "beam_w3": "அதேபொழுதி",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/382.jpg",
+      "ground_truth": "பைனான்ஸூக்கு",
+      "greedy_raw": "பைனான்ஸருக்கு",
+      "greedy_norm": "பைனான்ஸருக்கு",
+      "beam_w3": "பைனான்ஸருக்கு",
+      "exact_match": false,
+      "edit_distance": 2
+    },
+    {
+      "image_path": "val/393.jpg",
+      "ground_truth": "விடவேண்டும்",
+      "greedy_raw": "வடவேண்டும்",
+      "greedy_norm": "வடவேண்டும்",
+      "beam_w3": "வடவேண்டும்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/395.jpg",
+      "ground_truth": "கடையில",
+      "greedy_raw": "கடையில்",
+      "greedy_norm": "கடையில்",
+      "beam_w3": "கடையில்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/399.jpg",
+      "ground_truth": "அவார்டுகள்",
+      "greedy_raw": "அவார்குகள்",
+      "greedy_norm": "அவார்குகள்",
+      "beam_w3": "அவார்குகள்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/410.jpg",
+      "ground_truth": "சமூகங்கள்",
+      "greedy_raw": "சமகங்கள்",
+      "greedy_norm": "சமகங்கள்",
+      "beam_w3": "சமகங்கள்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/419.jpg",
+      "ground_truth": "தரட்டுமா",
+      "greedy_raw": "தாட்டுமா",
+      "greedy_norm": "தாட்டுமா",
+      "beam_w3": "தாட்டுமா",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/428.jpg",
+      "ground_truth": "ஐம்பெரும்",
+      "greedy_raw": "ஜம்பெரும்",
+      "greedy_norm": "ஜம்பெரும்",
+      "beam_w3": "ஜம்பெரும்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/448.jpg",
+      "ground_truth": "கொண்டுள்ளோம்",
+      "greedy_raw": "கொண்டுள்லோம்",
+      "greedy_norm": "கொண்டுள்லோம்",
+      "beam_w3": "கொண்டுள்லோம்",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/483.jpg",
+      "ground_truth": "மகாபலி",
+      "greedy_raw": "மகாபவி",
+      "greedy_norm": "மகாபவி",
+      "beam_w3": "மகாபவி",
+      "exact_match": false,
+      "edit_distance": 1
+    },
+    {
+      "image_path": "val/489.jpg",
+      "ground_truth": "புலி",
+      "greedy_raw": "புவி",
+      "greedy_norm": "புவி",
+      "beam_w3": "புவி",
+      "exact_match": false,
+      "edit_distance": 1
+    }
+  ],
+  "beam_width_3": {
+    "cer": 0.01595193702092397,
+    "wer": 0.124,
+    "exact_match_accuracy": 0.876,
+    "unicode_anomalies": 2,
+    "decode_seconds": 2.4688
+  },
+  "beam_width_5": {
+    "cer": 0.01595193702092397,
+    "wer": 0.124,
+    "exact_match_accuracy": 0.876,
+    "unicode_anomalies": 2,
+    "decode_seconds": 5.0721
+  }
+}

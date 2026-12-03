@@ -103,6 +103,14 @@
                 <!-- Output Area -->
                 <div class="output-wrapper hidden" id="result-display">
                     <textarea id="tamil-editor" class="tamil-text-editor" rows="12" spellcheck="false" placeholder="Extracted Tamil text will appear here..."></textarea>
+
+                    <!-- Non-blocking Confidence & Tamil Unicode Integrity Advisory -->
+                    <div class="alert alert-warning hidden" id="ocr-quality-advisory" role="status" aria-live="polite">
+                        <div class="alert-content">
+                            <strong class="alert-heading" id="ocr-advisory-title">Review advised</strong>
+                            <p class="alert-text" id="ocr-advisory-message"></p>
+                        </div>
+                    </div>
                     
                     <div class="output-actions">
                         <button type="button" class="btn btn-primary" id="copy-btn">

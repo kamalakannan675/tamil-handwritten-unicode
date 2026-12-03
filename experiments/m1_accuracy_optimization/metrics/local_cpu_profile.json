@@ -1,0 +1,87 @@
+{
+  "benchmark_date": "2026-12-02",
+  "model_load_seconds": 1.191,
+  "rss_before_load_mb": 191.27,
+  "rss_after_load_mb": 226.5,
+  "peak_after_load_mb": 226.5,
+  "thread_benchmarks": {
+    "threads_1": {
+      "num_threads": 1,
+      "docs": [
+        {
+          "sample": "sample_1.jpg",
+          "lines": 3,
+          "words": 12,
+          "ms": 868.01
+        },
+        {
+          "sample": "sample_3.jpg",
+          "lines": 5,
+          "words": 24,
+          "ms": 2011.76
+        },
+        {
+          "sample": "sample_5.jpg",
+          "lines": 4,
+          "words": 12,
+          "ms": 4179.44
+        }
+      ],
+      "total_ms": 7059.21,
+      "rss_mb": 329.17,
+      "peak_rss_mb": 460.63
+    },
+    "threads_2": {
+      "num_threads": 2,
+      "docs": [
+        {
+          "sample": "sample_1.jpg",
+          "lines": 3,
+          "words": 12,
+          "ms": 1510.12
+        },
+        {
+          "sample": "sample_3.jpg",
+          "lines": 5,
+          "words": 24,
+          "ms": 1760.22
+        },
+        {
+          "sample": "sample_5.jpg",
+          "lines": 4,
+          "words": 12,
+          "ms": 2405.41
+        }
+      ],
+      "total_ms": 5675.75,
+      "rss_mb": 260.72,
+      "peak_rss_mb": 460.63
+    },
+    "threads_4": {
+      "num_threads": 4,
+      "docs": [
+        {
+          "sample": "sample_1.jpg",
+          "lines": 3,
+          "words": 12,
+          "ms": 1154.33
+        },
+        {
+          "sample": "sample_3.jpg",
+          "lines": 5,
+          "words": 24,
+          "ms": 1976.97
+        },
+        {
+          "sample": "sample_5.jpg",
+          "lines": 4,
+          "words": 12,
+          "ms": 1783.0
+        }
+      ],
+      "total_ms": 4914.3,
+      "rss_mb": 312.0,
+      "peak_rss_mb": 460.63
+    }
+  }
+}

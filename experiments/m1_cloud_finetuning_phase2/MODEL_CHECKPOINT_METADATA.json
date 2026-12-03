@@ -1,0 +1,26 @@
+{
+  "production_model": {
+    "name": "TamilCRNN M1",
+    "path": "checkpoints/crnn/best_model.pt",
+    "size_bytes": 17421557,
+    "sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB",
+    "modified": false
+  },
+  "phase2_immutable_backup": {
+    "path": "experiments/m1_cloud_finetuning_phase2/checkpoints/m1_baseline_immutable_copy.pt",
+    "size_bytes": 17421557,
+    "sha256": "CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB"
+  },
+  "phase2_candidate_model": {
+    "status": "NOT_TRAINED_CLOUD_GPU_BLOCKED",
+    "path": null,
+    "sha256": null,
+    "reason": "torch 2.14.0+cpu environment with CUDA=False and zero cloud GPU CLI/API credentials"
+  },
+  "segmentation_candidate": {
+    "mode": "opt_in_enhanced_segmentation",
+    "flag": "ENABLE_ENHANCED_SEGMENTATION / PageSegmenter(enhanced_segmentation=True)",
+    "default": false,
+    "production_recommendation": "Retain M1 on main; validate candidate CRNN checkpoint via GPU fine-tuning and update archived E2E snapshots before flipping default enhanced_segmentation=True"
+  }
+}
