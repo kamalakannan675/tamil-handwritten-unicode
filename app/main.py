@@ -53,9 +53,7 @@ except Exception:
 
 # Ensure project root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from app.inference import get_inference_engine
 from app.unicode_converter import export_to_txt, export_to_docx, export_to_pdf
-from model.unicode_mapping import NUM_CLASSES
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # 10 MB limit
@@ -106,7 +104,7 @@ def _decode_and_prepare_image(image_bytes: bytes, max_dim: int = MAX_OCR_IMAGE_D
 
 @app.route('/')
 def index():
-    return render_template('index.html', num_classes=NUM_CLASSES)
+    return render_template('index.html')
 
 @app.route('/health', methods=['GET'])
 def health_check():
@@ -131,10 +129,13 @@ def health():
         ckpt_exists = os.path.exists(ckpt_path)
         ckpt_size = os.path.getsize(ckpt_path) if ckpt_exists else 0
         vocab_exists = os.path.exists(vocab_path)
+        vocab_classes = len(ocr_engine.vocab) if (ocr_engine is not None and hasattr(ocr_engine, 'vocab')) else 0
         
         return jsonify({
             'status': 'healthy' if ocr_engine is not None else 'unhealthy',
             'ocr_engine_loaded': ocr_engine is not None,
+            'model_architecture': 'TamilCRNN',
+            'vocab_classes': vocab_classes,
             'checkpoint_name': os.path.basename(ckpt_path),
             'checkpoint_exists': ckpt_exists,
             'checkpoint_size_bytes': ckpt_size,
@@ -142,7 +143,6 @@ def health():
             'enhanced_segmentation': bool(getattr(ocr_engine, 'enhanced_segmentation', False)),
             'enhanced_preprocessing': bool(getattr(ocr_engine, 'enhanced_preprocessing', False)),
             'load_error': _ocr_load_error,
-            'num_classes': NUM_CLASSES,
             'timestamp': datetime.now().isoformat()
         }), 200
     except Exception as e:
@@ -207,14 +207,15 @@ def predict():
         except Exception as e:
             return jsonify({'success': False, 'error': f'Corrupted or unreadable image file: {_sanitize_public_error(e)}'}), 400
 
-        engine = get_inference_engine()
-        if engine.model is None:
-            err = getattr(engine, 'load_error', 'Model weights could not be loaded.')
-            return jsonify({'success': False, 'error': f'Model unavailable: {err}'}), 503
-
-        # Run inference
-        result = engine.predict(pil_img)
-        return jsonify(result), 200
+        return jsonify({
+            'success': False,
+            'error': (
+                'Model unavailable: Legacy uTHCDNet 156-class character model '
+                '(model/checkpoints/best_model.pt) has been isolated to '
+                'isolated_files/legacy_models/. Use POST /api/ocr/document for '
+                'active M1 full-page OCR.'
+            ),
+        }), 503
 
     except Exception as e:
         app.logger.error(f"Inference error: {str(e)}", exc_info=True)

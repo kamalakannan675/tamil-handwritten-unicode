@@ -1,48 +1,74 @@
 # Isolated Files Archive (`isolated_files/`)
 
-This directory stores historical, superseded, one-off experimental, and unused project files moved out of the active application and test tree after dependency verification.
+This archive holds **legacy `uTHCDNet` (154 MB CNN) files, historical R&D experiments, one-off scripts, unused assets, old reports, and intermediate AI audit artifacts** relocated out of the active M1 Full-Page Tamil OCR tree after dependency tracing.
 
-- **Git Tracking Policy:** Lightweight moved historical source/report files and this manifest are Git-tracked under `isolated_files/`, while multi-gigabyte local datasets, checkpoints, and archives (`isolated_files/datasets/`, `isolated_files/checkpoints/`, `isolated_files/backups/`, `*.pt`, `*.h5`, `*.zip`) remain excluded via `.gitignore`.
-- **Preservation Policy:** No files were permanently deleted. Everything listed below remains intact for historical auditability.
-
----
-
-## Relocation Ledger (2026-12-06)
-
-| Original Path | New Location | Category | Reason for Isolation | Date Moved | Verified Dependencies | Safe to Delete Later |
-|---|---|---|---|---|---|---|
-| `experiments/m1_accuracy_optimization/` | `isolated_files/old_training/m1_accuracy_optimization/` | `old_training` | Historical M1 accuracy tuning configs, logs, and ablation scripts already reflected in promoted M1 weights | 2026-12-06 | None in `app/`, `src/`, `model/`, `tests/`, or `scripts/` | Yes (archival R&D logs) |
-| `experiments/m1_cloud_finetuning_phase2/` | `isolated_files/old_training/m1_cloud_finetuning_phase2/` | `old_training` | Historical Kaggle Phase-2 fine-tuning reports and evaluation scripts | 2026-12-06 | None in `app/`, `src/`, `model/`, `tests/`, or `scripts/` | Yes (archival R&D logs) |
-| `experiments/tamil_ocr_complete_optimization/` | `isolated_files/old_training/tamil_ocr_complete_optimization/` | `old_training` | Historical C4 ablation bundle, notebooks, and diagnostic anomaly crops | 2026-12-06 | None in `app/`, `src/`, `model/`, `tests/`, or `scripts/` | Yes (archival R&D logs) |
-| `scripts/compile_multi_split_comparison.py` | `isolated_files/old_training/compile_multi_split_comparison.py` | `old_training` | Historical v1 uTHCD 80/20–90/10 split comparison generator | 2026-12-06 | Only `outputs/experiments/` (moved alongside) | Yes |
-| `scripts/generate_multi_split_curves.py` | `isolated_files/old_training/generate_multi_split_curves.py` | `old_training` | Historical v1 uTHCD multi-split training curve plotter | 2026-12-06 | Only `outputs/experiments/` (moved alongside) | Yes |
-| `scripts/kaggle_tamil_ocr_multi_split_training.ipynb` | `isolated_files/old_training/kaggle_tamil_ocr_multi_split_training.ipynb` | `old_training` | Historical v1 Kaggle multi-split CNN training notebook | 2026-12-06 | None in runtime or tests | Yes |
-| `outputs/experiments/` (`80_20`, `85_15`, `90_10`) | `isolated_files/old_training/outputs_experiments/` | `old_training` | Legacy v1 uTHCD split training metrics/curves not used by `tests/test_experiments.py` | 2026-12-06 | None in `app/`, `src/`, `model/`, or `tests/` (`test_experiments.py` uses `outputs/reports/experiments/baseline/`) | Yes |
-| `scripts/proof_of_concept_ctc.py` | `isolated_files/experimental_scripts/proof_of_concept_ctc.py` | `experimental_scripts` | Early 16-sample CTC overfitting diagnostic script | 2026-12-06 | None | Yes |
-| `scripts/inspect_dataset.py` | `isolated_files/experimental_scripts/inspect_dataset.py` | `experimental_scripts` | Legacy HDF5 uTHCD inspection script requiring `h5py` and removed `data/hdf5_uTHCD_compressed.h5` | 2026-12-06 | None | Yes |
-| `scripts/visualize_dataset.py` | `isolated_files/experimental_scripts/visualize_dataset.py` | `experimental_scripts` | Legacy HDF5 uTHCD sample visualization script | 2026-12-06 | None | Yes |
-| `scripts/create_sample_predictions.py` | `isolated_files/experimental_scripts/create_sample_predictions.py` | `experimental_scripts` | Legacy v1 uTHCD prediction dump generator | 2026-12-06 | None | Yes |
-| `scripts/verify_real_character.py` | `isolated_files/experimental_scripts/verify_real_character.py` | `experimental_scripts` | Legacy HDF5 single-character `/api/predict` probe requiring `h5py` | 2026-12-06 | None | Yes |
-| `scripts/verify_release.py` | `isolated_files/experimental_scripts/verify_release.py` | `experimental_scripts` | Superseded v1 uTHCD release checker comparing removed HDF5/CNN checkpoints | 2026-12-06 | None | Yes |
-| `scripts/verify_web_app_flow.py` | `isolated_files/experimental_scripts/verify_web_app_flow.py` | `experimental_scripts` | Superseded Phase-13 flow check (replaced by `tests/test_app.py` and `tests/test_mobile_android.py`) | 2026-12-06 | None | Yes |
-| `app/templates/result.html` | `isolated_files/unused_assets/result.html` | `unused_assets` | Unused v1 standalone character-result HTML template; `app/main.py` renders only `index.html` | 2026-12-06 | Zero `render_template` or test references | Yes |
-| `outputs/predictions/sample_predictions.json` | `isolated_files/old_reports/predictions/sample_predictions.json` | `old_reports` | Legacy v1 prediction artifact generated by archived `create_sample_predictions.py` | 2026-12-06 | None | Yes |
-| `outputs/predictions/final_sample_predictions.json` | `isolated_files/old_reports/predictions/final_sample_predictions.json` | `old_reports` | Legacy v1 prediction artifact | 2026-12-06 | None | Yes |
-| `outputs/reports/paper_extracted_text.txt` | `isolated_files/old_reports/paper_extracted_text.txt` | `old_reports` | Raw plain-text dump of the reference IEEE PDF | 2026-12-06 | None | Yes |
-| `outputs/reports/dataset_visualization.png` | `isolated_files/old_reports/dataset_visualization.png` | `old_reports` | Legacy v1 HDF5 grid visualization image | 2026-12-06 | None | Yes |
-| `outputs/reports/multi_split_comparison.*` & `_curves.png` | `isolated_files/old_reports/multi_split_comparison/` | `old_reports` | Legacy v1 multi-split comparison outputs from archived split scripts | 2026-12-06 | None | Yes |
-| `outputs/verification/user_note_crops/` | `isolated_files/old_reports/user_note_crops/` | `old_reports` | Ad-hoc word crop inspection images not referenced by any test | 2026-12-06 | None in `tests/` (`test_mobile_android.py` uses `val_crops/`) | Yes |
+- **Important Note:** These isolated files are preserved in Git (or local archive storage for multi-gigabyte raw datasets) for historical auditability and future reference. They are excluded from the active M1 production runtime, Flask imports, and default Android execution.
+- **Active M1 Production Model (Retained in Root Tree):**
+  - Checkpoint: `checkpoints/crnn/best_model_finetuned_inference_only.pt` (`17,425,083` bytes, SHA256 `04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392`, base M1 `checkpoints/crnn/best_model.pt` also preserved for M1 test suites)
+  - Vocabulary: `reports/tamil_ctc_char_vocab.json` (`73` classes, blank index `0`)
+  - Architecture & Pipeline: `src/models/crnn.py` (`TamilCRNN`) + `src/ocr/full_page_ocr.py` (`TamilFullPageOCR`)
 
 ---
 
-## Intentionally Preserved Files (Dependency Verified)
+## 1. Category Summary & Relocation Ledger
 
-The following files remain in the active repository because active code, runtime routes, tests, or documentation depend on them:
-- `checkpoints/crnn/best_model_finetuned_inference_only.pt`, `checkpoints/crnn/best_model.pt`, `checkpoints/crnn/tamil_ctc_char_vocab.json`, `reports/tamil_ctc_char_vocab.json` (active M1 OCR runtime)
-- `app/main.py`, `app/templates/index.html`, `app/static/js/app.js`, `app/static/css/style.css`, `app/static/fonts/NotoSansTamil-Regular.ttf`
-- `src/` (all active CRNN, segmentation, decoder, and full-page OCR modules)
-- `model/` and `model/checkpoints/` (`app/main.py`, `app/inference.py`, `app/preprocessing.py`, `tests/test_app.py`)
-- `scripts/run_experiments.py`, `outputs/reports/model_comparison.csv`, `outputs/reports/experiments/` (imported/checked by `tests/test_experiments.py`)
-- `outputs/verification/val_crops/`, `outputs/verification/ocr_verification_report.json` (used by `tests/test_mobile_android.py`)
-- `reports/dataset_audit.*`, `reports/phase_u13_render_ocr_production_verification_report.md`, `research/`, `notebooks/kaggle_tamil_crnn_training.ipynb` (referenced in active docs)
-- `android_server.sh`, `docs/ANDROID_MOBILE_SETUP.md`, `tests/test_mobile_android.py` (Android local runtime & regression tests)
+### A. Legacy 154 MB Model (`isolated_files/legacy_models/`)
+
+| Original Path | New Location | Classification | Belonged To | Why Not Required by Active M1 | Legacy API Impact |
+|---|---|---|---|---|---|
+| `model/checkpoints/best_model.pt` *(134 B Git LFS pointer; LFS size `161,649,013` B / ~154.16 MiB, SHA256 `9f22a8c76278dae97e2741c0267af2356d9105c03e04dad8d88189de3dd5cf4e`)* | `isolated_files/legacy_models/uthcd_cnn_checkpoints/best_model.pt` | Legacy model checkpoint | Legacy 156-class `uTHCDNet` character CNN | M1 uses `TamilCRNN` (`checkpoints/crnn/best_model_finetuned_inference_only.pt`, 73 CTC classes). Full-page OCR (`src/ocr/full_page_ocr.py`), exports, and web UI (`app/static/js/app.js`) never load `uTHCDNet`. | Legacy `POST /api/predict` cleanly validates input (`400` on invalid payload) and returns predictable `503` without loading legacy weights. |
+| `model/checkpoints/training_metadata.json`, `.gitkeep` | `isolated_files/legacy_models/uthcd_cnn_checkpoints/` | Legacy checkpoint metadata | Legacy `uTHCDNet` | Training metadata for retired 156-class CNN. | None on M1 |
+| `model/checkpoints/experiments/` (`baseline`, `augmented_light`, `augmented_light_full`, `augmented_strong`) | `isolated_files/legacy_models/uthcd_cnn_checkpoints/experiments/` | Archival training metadata & curves | Legacy `uTHCDNet` ablations | No `.pt` weights; only historical uTHCD CNN experiment metadata. | None on M1 |
+
+### B. Legacy Model & Evaluation Code (`isolated_files/legacy_code/`)
+
+| Original Path | New Location | Classification | Belonged To | Why Not Required by Active M1 |
+|---|---|---|---|---|
+| `model/__init__.py`, `model.py`, `dataset.py`, `augmentation.py`, `evaluate.py`, `train.py`, `preprocessing.py`, `unicode_mapping.py` | `isolated_files/legacy_code/uthcd_model/` | Legacy model & training code | Legacy `uTHCDNet` 156-class CNN | Active M1 uses `src/models/crnn.py`, `src/data/vocab.py`, `src/ocr/`, `app/unicode_converter.py`. (`app/unicode_converter.py` and `app/main.py` were decoupled so zero top-level imports remain.) |
+| `app/inference.py` | `isolated_files/legacy_code/app_inference.py` | Legacy inference wrapper | Legacy `OCRInferenceEngine` for `uTHCDNet` | Only served retired `/api/predict`; M1 uses `TamilFullPageOCR` in `app/main.py`. |
+| `app/preprocessing.py` | `isolated_files/legacy_code/app_preprocessing.py` | Legacy preprocessing wrapper | Legacy `uTHCDNet` | Only re-exported `model.preprocessing`; zero callers in `app/` or `src/`. |
+| `scripts/run_experiments.py` | `isolated_files/legacy_code/run_experiments.py` | Legacy experiment script | Legacy `uTHCDNet` comparison CSV generator | Imported `model.unicode_mapping` and summarized `uTHCDNet` experiments only. |
+| `tests/test_model.py`, `test_dataset.py`, `test_augmentation.py`, `test_preprocessing.py`, `test_unicode.py`, `test_experiments.py` | `isolated_files/legacy_code/tests/` | Legacy model unit tests | Legacy `uTHCDNet` & HDF5 dataset | Tested only legacy `uTHCDNet`, HDF5 uTHCD loaders (`h5py`), 156-class mapping, and uTHCD CNN ablations. Active M1 & Flask tests remain in `tests/`. |
+
+### C. Historical Training & Ablation Archives (`isolated_files/old_training/`)
+
+| Original Path | New Location | Classification | Belonged To | Why Not Required by Active M1 |
+|---|---|---|---|---|
+| `experiments/m1_accuracy_optimization/`, `m1_cloud_finetuning_phase2/`, `tamil_ocr_complete_optimization/` | `isolated_files/old_training/` | Historical R&D & training | Past Kaggle M1 fine-tuning & C4 ablation trials | Superseded by promoted M1 weights; zero runtime/test imports. |
+| `scripts/compile_multi_split_comparison.py`, `generate_multi_split_curves.py`, `kaggle_tamil_ocr_multi_split_training.ipynb` | `isolated_files/old_training/` | Old training scripts & notebook | Legacy `uTHCDNet` 80/20–90/10 split runs | One-off legacy CNN split scripts; zero runtime/test usage. |
+| `outputs/experiments/` (`80_20`, `85_15`, `90_10`) | `isolated_files/old_training/outputs_experiments/` | Old training metrics | Legacy `uTHCDNet` split runs | Only consumed by archived multi-split scripts. |
+
+### D. Experimental Scripts (`isolated_files/experimental_scripts/`)
+
+| Original Path | New Location | Classification | Why Not Required by Active M1 |
+|---|---|---|---|
+| `scripts/proof_of_concept_ctc.py`, `inspect_dataset.py`, `visualize_dataset.py`, `create_sample_predictions.py`, `verify_real_character.py`, `verify_release.py`, `verify_web_app_flow.py` | `isolated_files/experimental_scripts/` | Experimental / one-off / HDF5 scripts | Early PoCs, `h5py`-based legacy HDF5 probes, and superseded v1 checks. |
+
+### E. Unused Assets (`isolated_files/unused_assets/`)
+
+| Original Path | New Location | Classification | Why Not Required by Active M1 |
+|---|---|---|---|
+| `app/templates/result.html` | `isolated_files/unused_assets/result.html` | Unused UI template | Dead v1 character-recognition template; `app/main.py` renders only `app/templates/index.html`. |
+
+### F. Old Reports & Intermediate Artifacts (`isolated_files/old_reports/`)
+
+| Original Path | New Location | Classification | Why Not Required by Active M1 |
+|---|---|---|---|
+| `outputs/reports/` (`model_comparison.csv`, `confusion_matrix.png`, `experiments/`, `metrics.json`, etc.) | `isolated_files/old_reports/uthcd_outputs_reports/` | Legacy `uTHCDNet` metrics & plots | All metrics pertain to 28,080 uTHCD character samples (`uTHCDNet`), not M1 CRNN. |
+| `outputs/predictions/` (`sample_predictions.json`, `final_sample_predictions.json`, `.gitkeep`) | `isolated_files/old_reports/predictions/` | Legacy prediction dumps | Generated for legacy `uTHCDNet` evaluation. |
+| `outputs/reports/paper_extracted_text.txt`, `dataset_visualization.png`, `multi_split_comparison*`, `outputs/verification/user_note_crops/` | `isolated_files/old_reports/` | Archival reports & ad-hoc crops | Unreferenced PDF text dump, dataset plot, and manual word crops (`val_crops/` test fixtures remain in `outputs/verification/`). |
+| `antigravity_files/{backups,logs,plans}`, raw prompts (`u20a_master_prompt.txt`, `final_documentation_push_prompt.md`), verification scratch scripts/JSON (`measure_preflight_latency.py`, `profile_preflight_passes.py`, `*_measurements.json`, `post_cleanup_verification_results.json`) | `isolated_files/old_reports/antigravity_intermediate/` | AI workflow logs, raw backup manifests & scratch scripts | Historical cleanup execution logs and 2.1 MB raw manifest JSON; core governance docs (`antigravity_files/*.md`, audit reports) remain in `antigravity_files/`. |
+
+---
+
+## 2. How to Restore Any Isolated Item via Git
+
+Every tracked file was relocated using `git mv`, so full Git history is preserved. To inspect history or restore any item back to its original path:
+
+```bash
+# Inspect history across renames:
+git log --follow -- isolated_files/legacy_models/uthcd_cnn_checkpoints/best_model.pt
+
+# Restore a file or directory to its original path (example):
+git mv isolated_files/legacy_models/uthcd_cnn_checkpoints/best_model.pt model/checkpoints/best_model.pt
+```

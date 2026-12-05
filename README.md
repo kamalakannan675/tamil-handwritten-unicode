@@ -166,19 +166,17 @@ Previously reported verification results across all **22 active test files** (`t
 ```text
 Tamil_Handwritten_Unicode_Project/
 ├── app/                         # Flask web app, UI templates, JS/CSS, Tamil font, TXT/DOCX/PDF exporters
-├── checkpoints/crnn/            # Locked TamilCRNN M1 weights (best_model.pt, Git LFS) + CTC vocab copy
+├── checkpoints/crnn/            # Locked TamilCRNN M1 weights (best_model_finetuned_inference_only.pt, best_model.pt, Git LFS) + CTC vocab copy
 ├── datasets/raw/                # Sole active M1 dataset (tamil_word_dataset.zip, gitignored)
-├── docs/                        # Complete project documentation package (9 core docs + M1 backup snapshots)
-├── model/                       # Legacy 156-class uTHCDNet CNN module & weights for POST /api/predict
+├── docs/                        # Complete project documentation package (installation, API, architecture, Android setup)
 ├── notebooks/                   # Canonical Kaggle M1 training notebook (kaggle_tamil_crnn_training.ipynb)
-├── outputs/                     # Active baseline experiment metrics & verification fixtures
+├── outputs/                     # Verification fixtures (val_crops/, ocr_verification_report.json) & exports placeholder
 ├── reports/                     # Active runtime vocab (tamil_ctc_char_vocab.json), dataset audit & Render report
 ├── research/                    # Reference IEEE Access uTHCD paper PDF
-├── scripts/                     # Experiment report compiler used by test_experiments.py
-├── src/                         # Production CRNN architecture, page/line/word segmentation & dataset loaders
-├── tests/                       # Active unit, API, export, and Android mobile integration tests
-├── isolated_files/              # Archived historical experiments, scripts, unused assets & reports
-├── antigravity_files/           # Project governance, lock rules, cleanup logs & verification reports
+├── src/                         # Production M1 CRNN architecture, page/line/word segmentation & dataset loaders
+├── tests/                       # Active M1 OCR, segmentation, API, export, and Android mobile integration tests
+├── isolated_files/              # Archived legacy 154 MB uTHCDNet model/code, old training, scripts, unused assets & reports
+├── antigravity_files/           # Project governance, lock rules, and audit/verification reports
 ├── android_server.sh            # Android / Termux Flask lifecycle script (127.0.0.1:8000)
 ├── gunicorn.conf.py             # Single-worker Gunicorn settings
 ├── Procfile                     # WSGI process command

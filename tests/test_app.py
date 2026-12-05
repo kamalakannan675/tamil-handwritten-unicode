@@ -28,7 +28,8 @@ class TestFlaskApp(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.data)
         self.assertEqual(data['status'], 'healthy')
-        self.assertEqual(data['num_classes'], 156)
+        self.assertEqual(data['vocab_classes'], 73)
+        self.assertEqual(data['model_architecture'], 'TamilCRNN')
 
     def test_predict_multipart_valid_image(self):
         """Verify predict endpoint handles valid multipart image."""

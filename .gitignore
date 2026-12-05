@@ -45,12 +45,8 @@ temp/
 Thumbs.db
 
 # Checkpoints & Experiments
-model/checkpoints/augmented_light/
-model/checkpoints/augmented_strong/
-model/checkpoints/experiments/**/best_model.pt
-!model/checkpoints/best_model.pt
-
-outputs/experiments/**/*.pt
+model/
+outputs/experiments/
 outputs/*.zip
 
 # Tamil Word Dataset & CRNN Checkpoints
@@ -68,6 +64,7 @@ isolated_files/datasets/
 isolated_files/backups/
 isolated_files/checkpoints/
 isolated_files/**/*.pt
+!isolated_files/legacy_models/uthcd_cnn_checkpoints/best_model.pt
 isolated_files/**/*.pth
 isolated_files/**/*.h5
 isolated_files/**/*.hdf5
@@ -89,8 +86,7 @@ notebooks/phase7_kaggle_full_validation.ipynb
 tests/test_u21*
 
 # Untracked one-off experiment scripts
-scripts/*
-!scripts/run_experiments.py
+scripts/
 
 # Untracked reports and experimental outputs
 reports/*

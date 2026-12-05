@@ -5,22 +5,25 @@
 
 ---
 
-## 1. Status of `isolated_files/`
+## 1. M1-Only Cleanup & 154 MB Legacy Model Isolation
 
-- **Historical Windows PC Isolation (2026-12-02):** `isolated_files/` originally stored `~25+ GB` of non-production datasets (`data/`, `datasets/extracted/`, `datasets/iiit_indic_hw_uc/`, `datasets/synthetic_tamil_lines/`), obsolete checkpoints, and scratch artifacts excluded from Git clones.
-- **2026-12-06 Repository Cleanup:** After full dependency verification across `app/`, `src/`, `model/`, `tests/`, `scripts/`, and `docs/`, obsolete historical experiments, unused one-off scripts, unused v1 templates, and unreferenced v1 reports/predictions were relocated cleanly via `git mv` into `isolated_files/`. See [`isolated_files/README.md`](../../isolated_files/README.md) for the complete item-by-item relocation ledger.
+After tracing every Python import, API endpoint, frontend request, test file, and checkpoint reference:
 
----
+1. **154 MB Model (`model/checkpoints/best_model.pt`):**
+   - Verified as a `134`-byte Git LFS pointer referencing `oid sha256:9f22a8c76278dae97e2741c0267af2356d9105c03e04dad8d88189de3dd5cf4e`, `size 161649013` bytes (`~154.16 MiB`).
+   - Belongs strictly to **legacy `uTHCDNet`** (156-class isolated handwritten character CNN in `model/model.py`).
+   - Previously imported at startup by `app/main.py` -> `app/inference.py`, even though the active frontend (`app/templates/index.html`, `app/static/js/app.js`) and active M1 Full-Page OCR pipeline (`src/ocr/full_page_ocr.py`, `checkpoints/crnn/best_model_finetuned_inference_only.pt`, `reports/tamil_ctc_char_vocab.json`) have **zero dependency** on it.
+   - Relocated cleanly via `git mv` into `isolated_files/legacy_models/uthcd_cnn_checkpoints/` alongside its `model/` source package (`isolated_files/legacy_code/uthcd_model/`), `app/inference.py`, `app/preprocessing.py`, `scripts/run_experiments.py`, legacy `uTHCDNet` evaluation reports (`outputs/reports/`), and 6 legacy uTHCDNet/HDF5 test files (`isolated_files/legacy_code/tests/`).
+   - Updated `app/main.py` and `app/unicode_converter.py` so the active M1 Flask app has zero startup dependency on `model/`, reports `model_architecture='TamilCRNN'` & `vocab_classes=73` on `/api/health`, validates `/api/predict` inputs (`400`), and returns a deterministic `503` without ever attempting to load the isolated legacy model.
 
-## 2. Dependency Classification Summary
+2. **Intermediate AI Artifacts (`antigravity_files/`):**
+   - Core governance, architecture, dependency, model audit, cleanup, and test reports remain in `antigravity_files/`.
+   - Large raw manifests (`backups/pre_cleanup_manifest.json` 2.1 MB, `pre_migration_manifest.json`), raw move logs, past prompt drafts, and one-off latency scratch scripts were relocated into `isolated_files/old_reports/antigravity_intermediate/`.
 
-| Category / Directory | Action Taken | Rationale |
-|---|---|---|
-| `experiments/` (`m1_accuracy_optimization`, `m1_cloud_finetuning_phase2`, `tamil_ocr_complete_optimization`) | Moved to `isolated_files/old_training/` | Zero imports in `app/`, `src/`, `model/`, or `tests/`; historical R&D artifacts superseded by promoted M1 weights |
-| `scripts/` (10 one-off/HDF5/PoC/multi-split scripts) | Moved to `isolated_files/experimental_scripts/` & `isolated_files/old_training/` | Zero active runtime/test dependencies (`scripts/run_experiments.py` retained for `tests/test_experiments.py`) |
-| `app/templates/result.html` | Moved to `isolated_files/unused_assets/result.html` | Unreferenced v1 template (`app/main.py` renders `index.html` only) |
-| `outputs/experiments/`, `outputs/predictions/*.json`, `outputs/verification/user_note_crops/`, `outputs/reports/paper_extracted_text.txt`, `outputs/reports/dataset_visualization.png`, `outputs/reports/multi_split_comparison*` | Moved to `isolated_files/old_training/` & `isolated_files/old_reports/` | Unreferenced legacy v1 artifacts |
-| `outputs/reports/model_comparison.csv`, `outputs/reports/experiments/` | Retained in place | Required by `tests/test_experiments.py` and `scripts/run_experiments.py` |
-| `outputs/verification/val_crops/`, `outputs/verification/ocr_verification_report.json` | Retained in place | Required by `tests/test_mobile_android.py` |
-| `model/` & `model/checkpoints/best_model.pt` | Retained in place (`134 B` LFS pointer on mobile) | Imported by `app/main.py`, `app/inference.py`, `app/preprocessing.py`, and `tests/test_app.py` |
-| `reports/tamil_ctc_char_vocab.json`, `checkpoints/crnn/*` | Retained in place | Critical active M1 runtime vocabulary and checkpoints |
+3. **Preserved Active M1 Components:**
+   - `checkpoints/crnn/best_model_finetuned_inference_only.pt` (`17,425,083` B, SHA256 `04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392`)
+   - `checkpoints/crnn/best_model.pt` (`17,421,557` B, SHA256 `cb7147047c86cdb256a927b9dac76b8dad91ad12751b2f76a4366dd3877c8eeb`, required by active M1 test suites `test_preflight_image_quality.py`, `test_tamil_unicode_ocr.py`, `test_unicode_validator.py`, `test_mobile_android.py`)
+   - `checkpoints/crnn/tamil_ctc_char_vocab.json` & `reports/tamil_ctc_char_vocab.json` (`73` classes)
+   - `app/main.py`, `app/unicode_converter.py`, `app/templates/index.html`, `app/static/*`, `src/*`, `android_server.sh`, `outputs/verification/val_crops/`, `outputs/verification/ocr_verification_report.json`, `docs/*`, `notebooks/kaggle_tamil_crnn_training.ipynb`, `research/*`, and all 16 remaining M1/API/export/Android test suites in `tests/`.
+
+See [`isolated_files/README.md`](../../isolated_files/README.md) for the complete item-by-item relocation ledger.

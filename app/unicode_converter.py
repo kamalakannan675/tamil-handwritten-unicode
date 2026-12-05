@@ -15,14 +15,6 @@ from typing import Dict, Any, Optional
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.font_manager as fm
-from model.unicode_mapping import (
-    CLASS_TO_UNICODE,
-    UNICODE_TO_CLASS,
-    get_unicode_char,
-    get_unicode_codepoints,
-    get_class_id,
-    NUM_CLASSES
-)
 
 # Concurrency locks and cached font properties for PDF export
 _pdf_export_lock = threading.Lock()
@@ -132,7 +124,13 @@ def _get_tamil_font_properties() -> fm.FontProperties:
         return _tamil_font_prop
 
 def format_prediction_result(class_id: int, confidence: float) -> Dict[str, Any]:
-    """Formats a single prediction into a structured response."""
+    """Formats a legacy single-character prediction into a structured response."""
+    try:
+        from model.unicode_mapping import get_unicode_char, get_unicode_codepoints
+    except ImportError as exc:
+        raise RuntimeError(
+            "Legacy uTHCDNet unicode mapping has been isolated to isolated_files/legacy_code/uthcd_model/."
+        ) from exc
     tamil_char = get_unicode_char(class_id)
     codepoints = get_unicode_codepoints(class_id)
     return {
