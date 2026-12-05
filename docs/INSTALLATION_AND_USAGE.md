@@ -1,16 +1,16 @@
 # Installation and Usage Guide
 
 **Project:** Tamil Handwritten Character Recognition and Unicode Conversion System  
-**Target Runtime:** Python 3.10+ (verified on Python 3.11.7 on Windows & Python 3.10.12 on Render Linux)  
-**Production Model Checkpoint:** `checkpoints/crnn/best_model.pt` (Git LFS)
+**Target Runtime:** Python 3.10+ (verified on Python 3.11.7 on Windows, Python 3.10.12 on Render Linux, and Python 3.14.10 on Android ARM64)  
+**Production Model Checkpoints:** `checkpoints/crnn/best_model_finetuned_inference_only.pt` (active default, `17,425,083 bytes`) & `checkpoints/crnn/best_model.pt` (base M1, `17,421,557 bytes`, Git LFS)
 
 ---
 
 ## 1. Prerequisites
 
-- **Python:** 3.10 or 3.11
-- **Git & Git LFS:** Required to pull binary PyTorch checkpoints (`checkpoints/crnn/best_model.pt` and `model/checkpoints/best_model.pt`) instead of 130-byte pointer stubs.
-- **Hardware:** Works on CPU-only machines (developed and verified on an Intel Pentium CPU, 4 GB RAM, HDD, Windows OS; single-worker Flask/Gunicorn footprint).
+- **Python:** 3.10+ (for Android ARM64 setup, see [ANDROID_MOBILE_SETUP.md](ANDROID_MOBILE_SETUP.md))
+- **Git & Git LFS:** Required to pull binary PyTorch checkpoints (`checkpoints/crnn/*.pt` and optionally `model/checkpoints/best_model.pt`) instead of 130-byte pointer stubs.
+- **Hardware:** Works on CPU-only machines (developed and verified on an Intel Pentium CPU, 4 GB RAM, HDD, Windows OS; single-worker Flask/Gunicorn footprint; also verified on Redmi Note 10 Lite 6 GB RAM Android ARM64).
 
 ---
 
@@ -23,6 +23,7 @@ cd tamil-handwritten-unicode
 git lfs pull
 
 # 2. Verify checkpoints are full binary weights (not small Git LFS pointer files)
+# Expected checkpoints/crnn/best_model_finetuned_inference_only.pt size: 17,425,083 bytes
 # Expected checkpoints/crnn/best_model.pt size: 17,421,557 bytes
 ```
 
@@ -42,10 +43,10 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` uses PyTorch's CPU wheel index (`--extra-index-url https://download.pytorch.org/whl/cpu`) and installs Flask, Gunicorn, NumPy, Pillow, SciPy, Matplotlib, `python-docx`, `fonttools`, `reportlab`, `scikit-learn`, and `h5py`.
+`requirements.txt` uses PyTorch's CPU wheel index (`--extra-index-url https://download.pytorch.org/whl/cpu`) and installs Flask, Gunicorn, NumPy, Pillow, SciPy, Matplotlib, `python-docx`, `fonttools`, `reportlab`, `scikit-learn`, and `h5py`. On Android Termux/Antigravity, use [ANDROID_MOBILE_SETUP.md](ANDROID_MOBILE_SETUP.md) instead of blindly running `pip install -r requirements.txt`.
 
 ### Runtime vs. Training & Optional Research Datasets
-- **Runtime Inference (Required):** Only the Git-tracked source files, `reports/tamil_ctc_char_vocab.json`, and the two Git LFS model checkpoints (`checkpoints/crnn/best_model.pt` for M1 full-page OCR and `model/checkpoints/best_model.pt` for legacy `/api/predict`) are required to run the web application and REST APIs.
+- **Runtime Inference (Required):** Only the Git-tracked source files, `reports/tamil_ctc_char_vocab.json`, and the Git LFS production M1 checkpoints (`checkpoints/crnn/best_model_finetuned_inference_only.pt` and `checkpoints/crnn/best_model.pt`) are required to run full-page OCR and exports. (`model/checkpoints/best_model.pt` is additionally required only for the legacy isolated-character endpoint `POST /api/predict`.)
 - **M1 Training Dataset (Not Required for Inference):** `datasets/raw/tamil_word_dataset.zip` (4.77 GB IIIT-INDIC-HW Tamil Word Dataset) is excluded from GitHub (`datasets/` in `.gitignore`), is **not** included in a fresh clone, and is only needed if retraining `src/training/train_crnn.py`, running `src/inference/evaluate_crnn.py`, or running the opt-in `RUN_SLOW_ZIP_TEST=1` dataset loader test.
 - **Optional Local Research Datasets (Local-Only):** Archived datasets under `isolated_files/datasets/` (such as `data_uthcd/*.h5`, `iiit_indic_hw_uc`, and `synthetic_tamil_lines`) are excluded from GitHub clones and never required by the production web application.
 
@@ -53,9 +54,9 @@ pip install -r requirements.txt
 
 ## 3. Runtime Configuration
 
-- **Port & Entry Point:** `app/main.py` is the local entrypoint (`run.py` and `wsgi.py` do not exist) and defaults to `PORT=10000` on `0.0.0.0` (`http://localhost:10000`), overridable via the `PORT` environment variable.
+- **Port & Entry Point:** `app/main.py` is the local entrypoint (`run.py` and `wsgi.py` do not exist) and defaults to `HOST=127.0.0.1`, `PORT=8000` (`http://127.0.0.1:8000`), overridable via environment variables.
 - **PyTorch CPU Threads:** Bounded inside `app/main.py` via `torch.set_num_threads(1)` and `torch.set_num_interop_threads(1)` for memory stability on constrained containers.
-- **Gunicorn Production WSGI (`Procfile`, `render.yaml`, `gunicorn.conf.py`):** Launches `gunicorn app.main:app --config gunicorn.conf.py` (`workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, `max_requests = 0`).
+- **Gunicorn Production WSGI (`Procfile`, `render.yaml`, `gunicorn.conf.py`):** Launches `gunicorn app.main:app --config gunicorn.conf.py` (`0.0.0.0:$PORT`, `PORT` defaults to `10000`, `workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, `max_requests = 0`).
 - **Optional Feature Flag:** `ENABLE_WORD_REFUSION` defaults to disabled (`False`); leave unset in standard production runs.
 - **Upload Limits:** Maximum request size `10 MB`; allowed image extensions `.png`, `.jpg`, `.jpeg`, `.bmp`.
 
@@ -69,9 +70,9 @@ python app/main.py
 ```
 Then open your browser at:
 ```text
-http://localhost:10000
+http://127.0.0.1:8000
 ```
-*(Or set `PORT=5000` in your environment before running `python app/main.py` to serve on port `5000`.)*
+*(Or set `PORT=5000` in your environment before running `python app/main.py` to serve on port `5000`. On Android, `bash android_server.sh start` manages startup/logs/stop.)*
 
 ### Production WSGI Server (Linux / Render)
 ```bash
@@ -80,14 +81,14 @@ gunicorn app.main:app --config gunicorn.conf.py
 
 ### Health Check Verification
 Once the server is running:
-- `GET http://localhost:10000/health` returns `{"status": "ok"}`.
-- `GET http://localhost:10000/api/health` initializes the `TamilFullPageOCR` engine and confirms `ocr_engine_loaded: true`, `checkpoint_exists: true`, `checkpoint_size_bytes: 17421557`, and `vocab_exists: true`.
+- `GET http://127.0.0.1:8000/health` returns `{"status": "ok"}`.
+- `GET http://127.0.0.1:8000/api/health` initializes the `TamilFullPageOCR` engine and confirms `ocr_engine_loaded: true`, `checkpoint_exists: true`, `checkpoint_size_bytes: 17425083`, and `vocab_exists: true`.
 
 ---
 
 ## 5. Using the Web Application (Full-Page Tamil OCR)
 
-1. **Access the Web UI:** Open `http://localhost:10000` in a modern browser.
+1. **Access the Web UI:** Open `http://127.0.0.1:8000` in a modern browser.
 2. **Upload a Document Image:** Drag and drop a `.png`, `.jpg`, `.jpeg`, or `.bmp` image (up to `10 MB`) onto the dropzone, or click **Browse Files**.
    - **Pre-Flight Check:** Selecting an image automatically invokes `POST /api/ocr/preflight` in the background. If text strokes are very small (`< 20 px` or `20–29 px` median line height) or no lines are detected, an advisory warning banner appears without blocking OCR.
 3. **Run OCR:** Click **Recognize Text**. The browser sends the image to `POST /api/ocr/document`, segments lines and words, runs **TamilCRNN M1**, and populates:

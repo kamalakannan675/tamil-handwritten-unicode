@@ -238,10 +238,11 @@ class TamilFullPageOCR:
         softmax confidence diagnostics, and non-destructive Tamil Unicode anomaly flags.
         """
         tensor = self.preprocess_word_crop(pil_crop).to(self.device)
-        with torch.no_grad():
+        with torch.inference_mode():
             logits = self.model(tensor)  # (T, 1, num_classes)
             decoded = ctc_greedy_decode(logits, self.vocab, blank_idx=0)
             conf = compute_ctc_word_confidence(logits, blank_idx=0)
+        del tensor, logits
         raw_word = (decoded[0] if decoded else "").strip()
         repaired_word = repair_geminate_virama(raw_word)
         final_word = unicodedata.normalize('NFC', repaired_word)
@@ -483,6 +484,7 @@ class TamilFullPageOCR:
                 if recognized_word:
                     line_raw_tokens.append(recognized_word)
                 total_words_count += 1
+                word_item['crop'] = None
                 
             # Experimental Word Re-Fusion Pass (Disabled by default unless explicitly enabled)
             refusion_active = is_word_refusion_enabled(enable_word_refusion)
@@ -496,6 +498,7 @@ class TamilFullPageOCR:
                 line_raw_tokens = [w['text'] for w in line_words if w.get('text')]
 
             for w in line_words:
+                w.pop('crop', None)
                 if w.get('text'):
                     if 'confidence' in w:
                         all_min_confs.append(float(w['confidence']))

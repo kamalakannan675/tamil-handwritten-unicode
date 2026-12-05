@@ -440,9 +440,45 @@ body {
 }
 
 @media (max-width: 640px) {
+    body {
+        padding: 16px 12px;
+    }
+    .panel {
+        padding: 16px;
+    }
+    .panel-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .btn {
+        min-height: 44px;
+    }
+    .btn-xs {
+        min-height: 36px;
+    }
     .output-actions {
         grid-template-columns: repeat(2, 1fr);
     }
+}
+
+.drop-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.file-meta {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    word-break: break-word;
+}
+
+.status-note {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: center;
 }
 
 /* Utility */

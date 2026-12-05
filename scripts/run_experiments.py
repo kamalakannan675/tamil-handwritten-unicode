@@ -130,7 +130,7 @@ def compile_comparison_report(output_dir: str = 'outputs/reports') -> Dict[str, 
     # Save CSV with full requested columns
     csv_path = os.path.join(output_dir, 'model_comparison.csv')
     with open(csv_path, 'w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator='\n')
         writer.writerow([
             'Experiment', 'Training Samples', 'Validation Samples', 'Epochs',
             'Augmentation', 'Top-1 (%)', 'Top-3 (%)', 'Macro Precision',

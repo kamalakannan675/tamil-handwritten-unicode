@@ -37,7 +37,6 @@ except Exception:
 # Concurrency lock for OCR inference to protect memory on constrained instances
 _ocr_processing_lock = threading.Lock()
 from flask import Flask, render_template, request, jsonify, send_file
-from werkzeug.utils import secure_filename
 from PIL import Image, ImageOps
 
 import torch
@@ -62,11 +61,48 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # 10 MB limit
 app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'static', 'uploads')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'bmp'}
+MAX_OCR_IMAGE_DIMENSION = max(800, int(os.environ.get('MAX_OCR_IMAGE_DIMENSION', '2200')))
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 def allowed_file(filename: str) -> bool:
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def _sanitize_public_error(exc: BaseException) -> str:
+    """Return a concise error message without leaking internal filesystem paths."""
+    msg = str(exc) or type(exc).__name__
+    msg = re.sub(r'(?:[A-Za-z]:)?(?:[/\\][^/\\\s:\'"]+){2,}', '[internal-path]', msg)
+    return msg
+
+
+def _decode_and_prepare_image(image_bytes: bytes, max_dim: int = MAX_OCR_IMAGE_DIMENSION) -> tuple:
+    """
+    Decode uploaded bytes safely, normalize EXIF orientation, composite alpha onto
+    white, and downscale oversized mobile camera images to bound peak RAM on 6 GB devices.
+    """
+    with Image.open(io.BytesIO(image_bytes)) as raw_img:
+        raw_img.load()
+        img_format = raw_img.format or 'UNKNOWN'
+        transposed = ImageOps.exif_transpose(raw_img)
+        if transposed.mode in ('RGBA', 'LA') or (transposed.mode == 'P' and 'transparency' in transposed.info):
+            rgba = transposed.convert('RGBA')
+            white_bg = Image.new('RGBA', rgba.size, (255, 255, 255, 255))
+            pil_img = Image.alpha_composite(white_bg, rgba).convert('RGB')
+        elif transposed.mode != 'RGB':
+            pil_img = transposed.convert('RGB')
+        else:
+            pil_img = transposed.copy()
+
+    orig_size = pil_img.size
+    if max(pil_img.width, pil_img.height) > max_dim:
+        scale = max_dim / float(max(pil_img.width, pil_img.height))
+        new_w = max(1, int(round(pil_img.width * scale)))
+        new_h = max(1, int(round(pil_img.height * scale)))
+        resized = pil_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        pil_img.close()
+        pil_img = resized
+    return pil_img, img_format, orig_size
 
 @app.route('/')
 def index():
@@ -110,81 +146,71 @@ def health():
             'timestamp': datetime.now().isoformat()
         }), 200
     except Exception as e:
+        app.logger.error(f"/api/health error: {e}", exc_info=True)
         return jsonify({
             'status': 'error',
-            'error': str(e),
+            'error': _sanitize_public_error(e),
             'timestamp': datetime.now().isoformat()
         }), 500
 
-@app.errorhandler(500)
-def internal_server_error(e):
-    app.logger.error(f"Internal Server Error: {e}", exc_info=True)
-    return jsonify({
-        'success': False,
-        'error': f'Internal Server Error: {str(e)}'
-    }), 500
 
-@app.errorhandler(Exception)
-def unhandled_exception(e):
-    app.logger.error(f"Unhandled Exception: {e}", exc_info=True)
-    return jsonify({
-        'success': False,
-        'error': f'Server Error: {str(e)}'
-    }), 500
+def _extract_image_bytes(
+    empty_msg: str = 'No document image selected',
+    unsupported_msg: str = 'Unsupported file format',
+):
+    """Parse uploaded image bytes from multipart/form-data or JSON base64 payload."""
+    if 'image' in request.files:
+        file = request.files['image']
+        if not file.filename:
+            return None, (jsonify({'success': False, 'error': empty_msg}), 400)
+        if not allowed_file(file.filename):
+            return None, (jsonify({'success': False, 'error': unsupported_msg}), 400)
+        image_bytes = file.read()
+    elif request.is_json:
+        data = request.get_json(silent=True)
+        if not data or 'image' not in data:
+            return None, (jsonify({'success': False, 'error': 'Missing image in request'}), 400)
+        b64_data = data['image']
+        if not isinstance(b64_data, str):
+            return None, (jsonify({'success': False, 'error': 'Invalid image payload format'}), 400)
+        if ',' in b64_data:
+            b64_data = b64_data.split(',', 1)[1]
+        try:
+            image_bytes = base64.b64decode(b64_data, validate=False)
+        except Exception as e:
+            return None, (jsonify({'success': False, 'error': f'Invalid base64 encoding: {_sanitize_public_error(e)}'}), 400)
+    else:
+        return None, (jsonify({'success': False, 'error': 'Request must be multipart/form-data or application/json'}), 400)
+
+    if not image_bytes:
+        return None, (jsonify({'success': False, 'error': 'Empty image payload received'}), 400)
+    return image_bytes, None
+
 
 @app.route('/api/predict', methods=['POST'])
 def predict():
+    pil_img = None
     try:
-        engine = get_inference_engine()
-        if engine.model is None:
-            err = getattr(engine, 'load_error', 'Model weights could not be loaded.')
-            return jsonify({'success': False, 'error': f'Model unavailable: {err}'}), 500
-        image_bytes = None
-
-        # Check 1: Multipart file upload
-        if 'image' in request.files:
-            file = request.files['image']
-            if file.filename == '':
-                return jsonify({'success': False, 'error': 'No image selected for upload'}), 400
-
-            if not allowed_file(file.filename):
-                return jsonify({
-                    'success': False,
-                    'error': f"Unsupported file extension. Allowed extensions: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
-                }), 400
-
-            image_bytes = file.read()
-
-        # Check 2: JSON payload (e.g. from HTML5 canvas base64)
-        elif request.is_json:
-            data = request.get_json()
-            if not data or 'image' not in data:
-                return jsonify({'success': False, 'error': 'Missing image data in JSON request'}), 400
-
-            b64_data = data['image']
-            # Strip data URI prefix if present
-            if ',' in b64_data:
-                b64_data = b64_data.split(',', 1)[1]
-
-            try:
-                image_bytes = base64.b64decode(b64_data)
-            except Exception as e:
-                return jsonify({'success': False, 'error': f'Invalid base64 encoding: {str(e)}'}), 400
-
-        else:
-            return jsonify({'success': False, 'error': 'Request must be multipart/form-data or application/json'}), 400
-
-        if not image_bytes or len(image_bytes) == 0:
-            return jsonify({'success': False, 'error': 'Empty image payload received'}), 400
+        image_bytes, err_resp = _extract_image_bytes(
+            empty_msg='No image selected for upload',
+            unsupported_msg=f"Unsupported file extension. Allowed extensions: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
+        )
+        if err_resp is not None:
+            return err_resp
 
         # Validate that bytes represent a valid decodable image
         try:
+            with Image.open(io.BytesIO(image_bytes)) as verify_img:
+                verify_img.verify()
             pil_img = Image.open(io.BytesIO(image_bytes))
-            pil_img.verify()
-            # Reopen after verify (PIL requirement)
-            pil_img = Image.open(io.BytesIO(image_bytes))
+            pil_img.load()
         except Exception as e:
-            return jsonify({'success': False, 'error': f'Corrupted or unreadable image file: {str(e)}'}), 400
+            return jsonify({'success': False, 'error': f'Corrupted or unreadable image file: {_sanitize_public_error(e)}'}), 400
+
+        engine = get_inference_engine()
+        if engine.model is None:
+            err = getattr(engine, 'load_error', 'Model weights could not be loaded.')
+            return jsonify({'success': False, 'error': f'Model unavailable: {err}'}), 503
 
         # Run inference
         result = engine.predict(pil_img)
@@ -192,7 +218,11 @@ def predict():
 
     except Exception as e:
         app.logger.error(f"Inference error: {str(e)}", exc_info=True)
-        return jsonify({'success': False, 'error': f'Internal inference error: {str(e)}'}), 500
+        return jsonify({'success': False, 'error': f'Internal inference error: {_sanitize_public_error(e)}'}), 500
+    finally:
+        if pil_img is not None:
+            pil_img.close()
+        release_system_memory()
 
 # Global cached instance of Full-Page OCR Engine
 _full_page_ocr_engine = None
@@ -211,11 +241,11 @@ def get_full_page_ocr_engine():
             vocab_path = os.path.join(os.path.dirname(__file__), '..', 'reports', 'tamil_ctc_char_vocab.json')
             
             if not os.path.exists(ckpt_path):
-                raise FileNotFoundError(f"Checkpoint not found at {os.path.abspath(ckpt_path)}")
+                raise FileNotFoundError(f"Checkpoint '{os.path.basename(ckpt_path)}' not found.")
             if os.path.getsize(ckpt_path) < 1000:
-                raise ValueError(f"Checkpoint at {ckpt_path} is an un-downloaded Git LFS pointer ({os.path.getsize(ckpt_path)} bytes).")
+                raise ValueError(f"Checkpoint '{os.path.basename(ckpt_path)}' is an un-downloaded Git LFS pointer ({os.path.getsize(ckpt_path)} bytes).")
             if not os.path.exists(vocab_path):
-                raise FileNotFoundError(f"Vocabulary not found at {os.path.abspath(vocab_path)}")
+                raise FileNotFoundError(f"Vocabulary '{os.path.basename(vocab_path)}' not found.")
 
             enh_seg = is_enhanced_segmentation_enabled() if 'ENABLE_ENHANCED_SEGMENTATION' in os.environ else True
             enh_prep = is_enhanced_preprocessing_enabled() if 'ENABLE_ENHANCED_PREPROCESSING' in os.environ else True
@@ -230,22 +260,23 @@ def get_full_page_ocr_engine():
             _ocr_load_error = None
         except Exception as e:
             app.logger.error(f"Failed to initialize FullPageOCR: {e}", exc_info=True)
-            _ocr_load_error = str(e)
+            _ocr_load_error = _sanitize_public_error(e)
             _full_page_ocr_engine = None
     return _full_page_ocr_engine
 
 @app.route('/api/ocr/test_sample', methods=['GET'])
 def test_sample():
-    """Diagnostic route to test Full-Page OCR latency and functionality on Render."""
+    """Diagnostic route to test Full-Page OCR latency and functionality."""
     try:
-        import time
         engine = get_full_page_ocr_engine()
         if engine is None:
             return jsonify({'success': False, 'error': f'Engine not loaded: {_ocr_load_error}'}), 200
             
         t0 = time.time()
         test_im = Image.new('RGB', (200, 64), color=(255, 255, 255))
-        res = engine.process_document(test_im)
+        with _ocr_processing_lock:
+            res = engine.process_document(test_im)
+        test_im.close()
         res['elapsed_sec'] = time.time() - t0
         res['success'] = True
         return jsonify(res), 200
@@ -253,7 +284,7 @@ def test_sample():
         app.logger.error(f"test_sample error: {e}", exc_info=True)
         return jsonify({
             'success': False,
-            'error': str(e),
+            'error': _sanitize_public_error(e),
         }), 200
 
 @app.route('/api/ocr/preflight', methods=['POST'])
@@ -266,6 +297,7 @@ def ocr_preflight():
     req_id = uuid.uuid4().hex[:8]
     t0 = time.time()
     stage = 'init'
+    pil_img = None
     app.logger.info(f"[{req_id}] Start /api/ocr/preflight POST")
     try:
         stage = 'engine_lookup'
@@ -277,35 +309,13 @@ def ocr_preflight():
             segmenter = PageSegmenter()
 
         stage = 'request_parsing'
-        image_bytes = None
-        if 'image' in request.files:
-            file = request.files['image']
-            if file.filename == '':
-                return jsonify({'success': False, 'error': 'No document image selected'}), 400
-            if not allowed_file(file.filename):
-                return jsonify({'success': False, 'error': 'Unsupported file format'}), 400
-            image_bytes = file.read()
-        elif request.is_json:
-            data = request.get_json()
-            if not data or 'image' not in data:
-                return jsonify({'success': False, 'error': 'Missing image in request'}), 400
-            b64_data = data['image']
-            if ',' in b64_data:
-                b64_data = b64_data.split(',', 1)[1]
-            image_bytes = base64.b64decode(b64_data)
-        else:
-            return jsonify({'success': False, 'error': 'Request must be multipart or json'}), 400
-
-        if not image_bytes:
-            return jsonify({'success': False, 'error': 'Empty image payload received'}), 400
+        image_bytes, err_resp = _extract_image_bytes()
+        if err_resp is not None:
+            return err_resp
 
         stage = 'image_decode'
-        pil_img = Image.open(io.BytesIO(image_bytes))
-        pil_img.load()
-        img_format = pil_img.format or 'UNKNOWN'
-        pil_img = ImageOps.exif_transpose(pil_img)
-        img_size = pil_img.size
-        app.logger.info(f"[{req_id}] Image decoded: format={img_format}, size={img_size}, bytes={len(image_bytes)}")
+        pil_img, img_format, orig_size = _decode_and_prepare_image(image_bytes)
+        app.logger.info(f"[{req_id}] Image decoded: format={img_format}, orig_size={orig_size}, prepared_size={pil_img.size}, bytes={len(image_bytes)}")
 
         stage = 'quality_assessment'
         t_assess = time.time()
@@ -323,10 +333,12 @@ def ocr_preflight():
         app.logger.error(f"[{req_id}] Preflight error at stage '{stage}' in {dt_total:.2f}s: {type(e).__name__}: {e}", exc_info=True)
         return jsonify({
             'success': False,
-            'error': f'Preflight analysis error: {str(e)}',
+            'error': f'Preflight analysis error: {_sanitize_public_error(e)}',
             'can_proceed': True
         }), 200
     finally:
+        if pil_img is not None:
+            pil_img.close()
         release_system_memory()
 
 @app.route('/api/ocr/document', methods=['POST'])
@@ -339,6 +351,7 @@ def ocr_document():
     req_id = uuid.uuid4().hex[:8]
     t0 = time.time()
     stage = 'init'
+    pil_img = None
     app.logger.info(f"[{req_id}] Start /api/ocr/document POST")
     try:
         stage = 'engine_lookup'
@@ -347,35 +360,13 @@ def ocr_document():
             return jsonify({'success': False, 'error': f'Full-Page OCR engine could not be initialized: {_ocr_load_error}'}), 200
 
         stage = 'request_parsing'
-        image_bytes = None
-        if 'image' in request.files:
-            file = request.files['image']
-            if file.filename == '':
-                return jsonify({'success': False, 'error': 'No document image selected'}), 400
-            if not allowed_file(file.filename):
-                return jsonify({'success': False, 'error': 'Unsupported file format'}), 400
-            image_bytes = file.read()
-        elif request.is_json:
-            data = request.get_json()
-            if not data or 'image' not in data:
-                return jsonify({'success': False, 'error': 'Missing image in request'}), 400
-            b64_data = data['image']
-            if ',' in b64_data:
-                b64_data = b64_data.split(',', 1)[1]
-            image_bytes = base64.b64decode(b64_data)
-        else:
-            return jsonify({'success': False, 'error': 'Request must be multipart or json'}), 400
-
-        if not image_bytes:
-            return jsonify({'success': False, 'error': 'Empty image payload received'}), 400
+        image_bytes, err_resp = _extract_image_bytes()
+        if err_resp is not None:
+            return err_resp
 
         stage = 'image_decode'
-        pil_img = Image.open(io.BytesIO(image_bytes))
-        pil_img.load()
-        img_format = pil_img.format or 'UNKNOWN'
-        pil_img = ImageOps.exif_transpose(pil_img)
-        img_size = pil_img.size
-        app.logger.info(f"[{req_id}] Image decoded: format={img_format}, size={img_size}, bytes={len(image_bytes)}")
+        pil_img, img_format, orig_size = _decode_and_prepare_image(image_bytes)
+        app.logger.info(f"[{req_id}] Image decoded: format={img_format}, orig_size={orig_size}, prepared_size={pil_img.size}, bytes={len(image_bytes)}")
 
         stage = 'ocr_processing'
         t_ocr = time.time()
@@ -393,9 +384,11 @@ def ocr_document():
         app.logger.error(f"[{req_id}] Document OCR error at stage '{stage}' in {dt_total:.2f}s: {type(e).__name__}: {e}", exc_info=True)
         return jsonify({
             'success': False,
-            'error': f'Document OCR processing error: {str(e)}',
+            'error': f'Document OCR processing error: {_sanitize_public_error(e)}',
         }), 200
     finally:
+        if pil_img is not None:
+            pil_img.close()
         release_system_memory()
 
 @app.route('/api/export/txt', methods=['POST'])
@@ -445,7 +438,7 @@ def export_pdf_route():
 
 @app.errorhandler(400)
 def handle_bad_request(e):
-    return jsonify({'success': False, 'error': f'Bad Request: {str(e)}'}), 400
+    return jsonify({'success': False, 'error': f'Bad Request: {_sanitize_public_error(e)}'}), 400
 
 @app.errorhandler(404)
 def handle_not_found(e):
@@ -459,8 +452,9 @@ def handle_too_large(e):
 @app.errorhandler(Exception)
 def handle_server_error(e):
     app.logger.error(f"Unhandled server error: {e}", exc_info=True)
-    return jsonify({'success': False, 'error': f'Server error: {str(e)}'}), 500
+    return jsonify({'success': False, 'error': f'Server error: {_sanitize_public_error(e)}'}), 500
 
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 10000))
-    app.run(host='0.0.0.0', port=port, debug=False)
+    host = os.environ.get('HOST', '127.0.0.1')
+    port = int(os.environ.get('PORT', 8000))
+    app.run(host=host, port=port, debug=False)

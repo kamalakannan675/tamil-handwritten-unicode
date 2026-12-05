@@ -4,14 +4,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements - Input
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('file-input');
+    const cameraInput = document.getElementById('camera-input');
     const browseBtn = document.getElementById('browse-btn');
+    const cameraBtn = document.getElementById('camera-btn');
     const dropzonePrompt = document.getElementById('dropzone-prompt');
     const previewContainer = document.getElementById('preview-container');
     const imagePreview = document.getElementById('image-preview');
+    const fileMeta = document.getElementById('file-meta');
     const replaceImgBtn = document.getElementById('replace-img-btn');
+    const retakePhotoBtn = document.getElementById('retake-photo-btn');
     const removeImgBtn = document.getElementById('remove-img-btn');
     const recognizeDocBtn = document.getElementById('recognize-doc-btn');
     const uploadSpinner = document.getElementById('upload-spinner');
+    const ocrStatus = document.getElementById('ocr-status');
     const errorAlert = document.getElementById('error-alert');
     const errorMessage = document.getElementById('error-message');
     const preflightAlert = document.getElementById('preflight-alert');
@@ -24,10 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const statsContainer = document.getElementById('stats-container');
     const statLines = document.getElementById('stat-lines');
     const statWords = document.getElementById('stat-words');
+    const statChars = document.getElementById('stat-chars');
     const tamilEditor = document.getElementById('tamil-editor');
-    const ocrQualityAdvisory = document.getElementById('ocr-quality-advisory');
-    const ocrAdvisoryTitle = document.getElementById('ocr-advisory-title');
-    const ocrAdvisoryMessage = document.getElementById('ocr-advisory-message');
 
     // Action Buttons
     const copyBtn = document.getElementById('copy-btn');
@@ -38,16 +41,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let selectedFile = null;
 
-    // Browse & Replace triggers
+    // Browse, Camera & Replace triggers
     browseBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         fileInput.click();
     });
 
+    if (cameraBtn && cameraInput) {
+        cameraBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            cameraInput.click();
+        });
+    }
+
     if (replaceImgBtn) {
         replaceImgBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             fileInput.click();
+        });
+    }
+
+    if (retakePhotoBtn && cameraInput) {
+        retakePhotoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            cameraInput.click();
         });
     }
 
@@ -85,16 +102,43 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    if (cameraInput) {
+        cameraInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+    }
+
     removeImgBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         resetInput();
     });
 
+    function isSupportedImageFile(file) {
+        const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/bmp'];
+        const mimeOk = file.type && validTypes.includes(file.type.toLowerCase());
+        const extOk = file.name && /\.(png|jpe?g|bmp)$/i.test(file.name);
+        return Boolean(mimeOk || (!file.type && extOk));
+    }
+
+    function setStatusNote(msg) {
+        if (!ocrStatus) return;
+        if (msg) {
+            ocrStatus.textContent = msg;
+            ocrStatus.classList.remove('hidden');
+        } else {
+            ocrStatus.textContent = '';
+            ocrStatus.classList.add('hidden');
+        }
+    }
+
     function handleFileSelection(file) {
         hideError();
         hidePreflight();
-        const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/bmp'];
-        if (!validTypes.includes(file.type)) {
+        setStatusNote('');
+
+        if (!isSupportedImageFile(file)) {
             showError('Please select a valid image file (PNG, JPG, JPEG, BMP).');
             return;
         }
@@ -106,6 +150,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         selectedFile = file;
+        if (fileMeta) {
+            const sizeKb = Math.max(1, Math.round(file.size / 1024));
+            fileMeta.textContent = `${file.name || 'camera_capture.jpg'} (${sizeKb} KB)`;
+            fileMeta.classList.remove('hidden');
+        }
+
         const reader = new FileReader();
         reader.onload = (e) => {
             imagePreview.src = e.target.result;
@@ -120,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function runPreflightCheck(file) {
+        setStatusNote('Checking image readability...');
         try {
             const formData = new FormData();
             formData.append('image', file);
@@ -152,6 +203,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {
             // Advisory pre-flight check should never block normal OCR execution
             console.debug('Pre-flight check skipped:', e);
+        } finally {
+            setStatusNote('');
         }
     }
 
@@ -170,10 +223,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetInput() {
         selectedFile = null;
         fileInput.value = '';
+        if (cameraInput) cameraInput.value = '';
         imagePreview.src = '';
+        if (fileMeta) {
+            fileMeta.textContent = '';
+            fileMeta.classList.add('hidden');
+        }
         previewContainer.classList.add('hidden');
         dropzonePrompt.classList.remove('hidden');
         recognizeDocBtn.disabled = true;
+        setStatusNote('');
         hideError();
         hidePreflight();
     }
@@ -184,6 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setLoading(true);
         hideError();
+        setStatusNote('Segmenting lines and recognizing Tamil handwriting on device...');
 
         const formData = new FormData();
         formData.append('image', selectedFile);
@@ -208,12 +268,22 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             displayResults(data);
+            setStatusNote(`Done: ${data.total_lines || 0} line(s), ${data.total_words || 0} word(s).`);
         } catch (err) {
+            setStatusNote('');
             showError(err.message || 'An error occurred during recognition.');
         } finally {
             setLoading(false);
         }
     });
+
+    function updateCharCount() {
+        if (statChars) {
+            statChars.textContent = Array.from(tamilEditor.value || '').length;
+        }
+    }
+
+    tamilEditor.addEventListener('input', updateCharCount);
 
     function displayResults(data) {
         emptyState.classList.add('hidden');
@@ -223,38 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
         statLines.textContent = data.total_lines || 0;
         statWords.textContent = data.total_words || 0;
         tamilEditor.value = data.full_text || '';
-
-        if (ocrQualityAdvisory && ocrAdvisoryTitle && ocrAdvisoryMessage) {
-            const anomalies = Array.isArray(data.anomalies) ? data.anomalies : [];
-            const uncertainCount = Number(data.uncertain_words_count || 0);
-            const uncertainWords = [];
-            if (Array.isArray(data.lines)) {
-                data.lines.forEach((ln) => {
-                    if (Array.isArray(ln.words)) {
-                        ln.words.forEach((w) => {
-                            if (w && w.uncertain && w.text) uncertainWords.push(w.text);
-                        });
-                    }
-                });
-            }
-
-            if (anomalies.length > 0 || uncertainCount > 0) {
-                const parts = [];
-                if (anomalies.length > 0) {
-                    const seqs = anomalies.map((a) => a.sequence).filter(Boolean).slice(0, 5).join(', ');
-                    parts.push(`Detected ${anomalies.length} Tamil Unicode structural warning(s)${seqs ? ` (${seqs})` : ''}.`);
-                }
-                if (uncertainCount > 0) {
-                    const preview = uncertainWords.slice(0, 6).join(', ');
-                    parts.push(`${uncertainCount} low-confidence word(s) flagged for review${preview ? `: ${preview}` : ''}.`);
-                }
-                ocrAdvisoryTitle.textContent = 'Review advised before exporting';
-                ocrAdvisoryMessage.textContent = parts.join(' ');
-                ocrQualityAdvisory.classList.remove('hidden');
-            } else {
-                ocrQualityAdvisory.classList.add('hidden');
-            }
-        }
+        updateCharCount();
     }
 
     function setLoading(isLoading) {
@@ -299,11 +338,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // File Exports (TXT, DOCX, PDF)
-    async function triggerExport(url, defaultFilename) {
+    async function triggerExport(url, defaultFilename, buttonEl) {
         const text = tamilEditor.value;
         if (!text) {
             showError('No recognized text available for export.');
             return;
+        }
+
+        const origText = buttonEl ? buttonEl.textContent : '';
+        if (buttonEl) {
+            buttonEl.disabled = true;
+            buttonEl.textContent = 'Preparing...';
         }
 
         try {
@@ -326,22 +371,27 @@ document.addEventListener('DOMContentLoaded', () => {
             a.download = defaultFilename;
             document.body.appendChild(a);
             a.click();
-            window.URL.revokeObjectURL(downloadUrl);
+            setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1500);
             a.remove();
         } catch (e) {
             showError(e.message || 'File export failed.');
+        } finally {
+            if (buttonEl) {
+                buttonEl.disabled = false;
+                buttonEl.textContent = origText;
+            }
         }
     }
 
     exportTxtBtn.addEventListener('click', () => {
-        triggerExport('/api/export/txt', 'tamil_handwritten_ocr.txt');
+        triggerExport('/api/export/txt', 'tamil_handwritten_ocr.txt', exportTxtBtn);
     });
 
     exportDocxBtn.addEventListener('click', () => {
-        triggerExport('/api/export/docx', 'tamil_handwritten_ocr.docx');
+        triggerExport('/api/export/docx', 'tamil_handwritten_ocr.docx', exportDocxBtn);
     });
 
     exportPdfBtn.addEventListener('click', () => {
-        triggerExport('/api/export/pdf', 'tamil_handwritten_ocr.pdf');
+        triggerExport('/api/export/pdf', 'tamil_handwritten_ocr.pdf', exportPdfBtn);
     });
 });

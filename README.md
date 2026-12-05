@@ -2,7 +2,7 @@
 
 An end-to-end Deep Learning, Computer Vision, and Flask Web Application for transcribing handwritten Tamil documents into standards-compliant, editable **Tamil Unicode (`UTF-8`, NFC normalized)** text with downloadable **TXT**, **DOCX**, and **PDF** exports.
 
-- **Authoritative Production Full-Page Model:** **TamilCRNN M1** (`checkpoints/crnn/best_model.pt`)
+- **Authoritative Production Full-Page Model:** **TamilCRNN M1** (`checkpoints/crnn/best_model_finetuned_inference_only.pt` active default in `app/main.py` & `render.yaml`; base Epoch-21 M1 preserved at `checkpoints/crnn/best_model.pt`)
 - **Repository:** [https://github.com/kamalakannan675/tamil-handwritten-unicode.git](https://github.com/kamalakannan675/tamil-handwritten-unicode.git)
 - **Live Web Application:** [https://tamil-handwritten-unicode.onrender.com](https://tamil-handwritten-unicode.onrender.com)
 - **License:** [MIT License](./LICENSE)
@@ -15,11 +15,11 @@ This repository contains two separate OCR pipelines that load **different archit
 
 | Pipeline | Route(s) | Model Architecture | Checkpoint | Vocabulary / Classes |
 |---|---|---|---|---|
-| **Production Full-Page OCR** | `/api/ocr/preflight`, `/api/ocr/document`, `/api/ocr/test_sample` (and Web UI `/`) | **TamilCRNN M1** (`src/models/crnn.py`) + `PageSegmenter` | `checkpoints/crnn/best_model.pt` (`17,421,557 bytes`) | **73** CTC tokens (`reports/tamil_ctc_char_vocab.json`, blank index `0`) |
+| **Production Full-Page OCR** | `/api/ocr/preflight`, `/api/ocr/document`, `/api/ocr/test_sample` (and Web UI `/`) | **TamilCRNN M1** (`src/models/crnn.py`) + `PageSegmenter` | `checkpoints/crnn/best_model_finetuned_inference_only.pt` (`17,425,083 bytes`, active default; base M1 at `checkpoints/crnn/best_model.pt`, `17,421,557 bytes`) | **73** CTC tokens (`reports/tamil_ctc_char_vocab.json`, blank index `0`) |
 | **Legacy Isolated-Character API** | `POST /api/predict` | `uTHCDNet` CNN (`model/model.py`) | `model/checkpoints/best_model.pt` (`161,649,013 bytes`) | **156** static glyph classes (`model/unicode_mapping.py`) |
 
 > [!IMPORTANT]
-> **TamilCRNN M1 (`checkpoints/crnn/best_model.pt`) is the locked final production full-page OCR model.** The legacy `/api/predict` path uses the separate `model/checkpoints/best_model.pt` checkpoint for single pre-cropped character classification and does **not** share weights or segmentation with M1.
+> **TamilCRNN M1 is the locked production full-page OCR architecture** (`app/main.py` and `render.yaml` default to `checkpoints/crnn/best_model_finetuned_inference_only.pt` with enhanced segmentation and C4 preprocessing enabled; the original Epoch-21 weights remain preserved at `checkpoints/crnn/best_model.pt`). The legacy `/api/predict` path uses the separate `model/checkpoints/best_model.pt` checkpoint for single pre-cropped character classification and does **not** share weights or segmentation with M1.
 
 ---
 
@@ -44,7 +44,7 @@ This repository contains two separate OCR pipelines that load **different archit
   - **Sequence Encoder:** 2-layer Bidirectional LSTM (`input_size=256`, `hidden_size=256`, `bidirectional=True`, `dropout=0.2`)
   - **CTC Head:** `Linear(512, 73)` decoded with greedy CTC decoding (`src/inference/ctc_decoder.py`, `blank_idx=0`)
 - **Parameter Counts:** `4,350,153` trainable parameters (`4,352,077` total `state_dict` elements)
-- **Best Checkpoint Epoch & Word-Level Metrics:** Epoch `21` of `25` on the isolated word-crop validation split (`11,598` words from `tamil_word_dataset.zip`; local archived test split `16,184` words):
+- **Base Checkpoint (`checkpoints/crnn/best_model.pt`) Metrics:** Epoch `21` of `25` on the isolated word-crop validation split (`11,598` words from `tamil_word_dataset.zip`; local archived test split `16,184` words):
   - **Word-Level Validation CER / WER / Exact Match:** `1.0057%` (`0.010057`) / `7.3461%` (`0.073461`) / `92.6539%` (`0.926539`)
   - **Word-Level Test CER / WER / Exact Match:** `1.1254%` (`0.011254`) / `8.0264%` (`0.080264`) / `91.9736%` (`0.919736`)
   *(Note: M1 recognizes segmented word crops after page layout segmentation. These are isolated word-crop dataset metrics, NOT full-page OCR accuracy measurements.)*
@@ -53,12 +53,12 @@ This repository contains two separate OCR pipelines that load **different archit
 
 ## 4. Production Model Integrity
 
-| Check | Verified Value |
-|---|---|
-| **Checkpoint Path** | `checkpoints/crnn/best_model.pt` (Git LFS tracked via `*.pt` in `.gitattributes`) |
-| **File Size** | `17,421,557 bytes` |
-| **SHA-256** | `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB` |
-| **Active Vocabularies** | `reports/tamil_ctc_char_vocab.json` & `checkpoints/crnn/tamil_ctc_char_vocab.json` (`73` classes) |
+| Check | Base M1 (`best_model.pt`) | Active Fine-Tuned Inference-Only M1 |
+|---|---|---|
+| **Checkpoint Path** | `checkpoints/crnn/best_model.pt` | `checkpoints/crnn/best_model_finetuned_inference_only.pt` |
+| **File Size** | `17,421,557 bytes` | `17,425,083 bytes` |
+| **SHA-256** | `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB` | `04A582030B804BE8A2E1FCA3E9611195689A72B70C7325AEA29E4F08F5CFA392` |
+| **Active Vocabularies** | `reports/tamil_ctc_char_vocab.json` & `checkpoints/crnn/tamil_ctc_char_vocab.json` (`73` classes) | Same (`73` classes) |
 
 ---
 
@@ -81,7 +81,7 @@ Other historical and experimental datasets (uTHCD HDF5 files under `data/`, IIIT
 
 ## 6. Technology Stack
 
-- **Backend & Server:** Python 3.10 / 3.11, Flask (`>=3.0.0`), Gunicorn (`>=21.2.0`)
+- **Backend & Server:** Python 3.10 / 3.11 (Android verified on Python 3.14.10), Flask (`>=3.0.0`), Gunicorn (`>=21.2.0`)
 - **Deep Learning:** PyTorch CPU (`torch>=2.0.0`, `torchvision>=0.15.0`)
 - **Image & Numerical Processing:** NumPy, Pillow, SciPy (`scipy.ndimage.label`)
 - **Export & Fonts:** `python-docx`, Matplotlib (`Agg` / `PdfPages`), `fonttools`, `reportlab`, bundled `NotoSansTamil-Regular.ttf`
@@ -103,14 +103,23 @@ python -m venv venv
 # Linux / macOS:      source venv/bin/activate
 pip install -r requirements.txt
 
-# 3. Start the Flask development server (defaults to PORT=10000)
+# 3. Start the Flask development server (defaults to 127.0.0.1:8000; override with HOST/PORT)
 python app/main.py
 ```
 
-Open `http://localhost:10000` in your browser, or check `GET /health` (`{"status": "ok"}`) and `GET /api/health` (`{"status": "healthy", "ocr_engine_loaded": true}`).  
-Production containers launch via `Procfile` / `render.yaml`:
+Open `http://127.0.0.1:8000` in your browser, or check `GET /health` (`{"status": "ok"}`) and `GET /api/health` (`{"status": "healthy", "ocr_engine_loaded": true}`).  
+Production containers launch via `Procfile` / `render.yaml` (`gunicorn.conf.py` defaults to `0.0.0.0:$PORT`, `PORT=10000`):
 ```bash
 gunicorn app.main:app --config gunicorn.conf.py
+```
+
+### Android Mobile Development (`mobile-development` branch)
+For running and developing directly on Android ARM64 (Termux / Antigravity, 6 GB RAM) without installing training-only dependencies, see [docs/ANDROID_MOBILE_SETUP.md](docs/ANDROID_MOBILE_SETUP.md) and use:
+```bash
+bash android_server.sh start    # Serves on http://127.0.0.1:8000 (TORCH_NUM_THREADS=1)
+bash android_server.sh status
+bash android_server.sh restart
+bash android_server.sh stop
 ```
 
 ---
@@ -162,13 +171,15 @@ Tamil_Handwritten_Unicode_Project/
 ├── docs/                        # Complete project documentation package (9 core docs + M1 backup snapshots)
 ├── model/                       # Legacy 156-class uTHCDNet CNN module & weights for POST /api/predict
 ├── notebooks/                   # Canonical Kaggle M1 training notebook (kaggle_tamil_crnn_training.ipynb)
-├── outputs/                     # Tracked experiment metrics & test image fixtures
+├── outputs/                     # Active baseline experiment metrics & verification fixtures
 ├── reports/                     # Active runtime vocab (tamil_ctc_char_vocab.json), dataset audit & Render report
 ├── research/                    # Reference IEEE Access uTHCD paper PDF
-├── scripts/                     # Utility inspection, experiment & verification scripts
+├── scripts/                     # Experiment report compiler used by test_experiments.py
 ├── src/                         # Production CRNN architecture, page/line/word segmentation & dataset loaders
-├── tests/                       # 22 active unit and integration tests
+├── tests/                       # Active unit, API, export, and Android mobile integration tests
+├── isolated_files/              # Archived historical experiments, scripts, unused assets & reports
 ├── antigravity_files/           # Project governance, lock rules, cleanup logs & verification reports
+├── android_server.sh            # Android / Termux Flask lifecycle script (127.0.0.1:8000)
 ├── gunicorn.conf.py             # Single-worker Gunicorn settings
 ├── Procfile                     # WSGI process command
 ├── render.yaml                  # Render deployment blueprint

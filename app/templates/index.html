@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tamil Handwriting OCR - Convert Handwritten Tamil to Editable Text</title>
     <link rel="stylesheet" href="/static/css/style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="app-layout">
@@ -27,7 +24,8 @@
                 </div>
 
                 <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop handwritten Tamil image here or click to browse">
-                    <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.bmp" hidden>
+                    <input type="file" id="file-input" accept="image/png,image/jpeg,image/bmp,.png,.jpg,.jpeg,.bmp" hidden>
+                    <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
                     
                     <div class="dropzone-body" id="dropzone-prompt">
                         <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -35,15 +33,20 @@
                             <polyline points="17 8 12 3 7 8"/>
                             <line x1="12" y1="3" x2="12" y2="15"/>
                         </svg>
-                        <p class="drop-primary"><strong>Drop handwritten image here</strong> or click to browse</p>
+                        <p class="drop-primary"><strong>Drop handwritten image here</strong> or select from phone</p>
                         <p class="drop-meta">Supports PNG, JPG, JPEG, BMP (up to 10 MB)</p>
-                        <button type="button" class="btn btn-secondary btn-sm" id="browse-btn">Browse Files</button>
+                        <div class="drop-buttons">
+                            <button type="button" class="btn btn-secondary btn-sm" id="browse-btn">Gallery / Files</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="camera-btn">Take Photo</button>
+                        </div>
                     </div>
 
                     <div class="preview-box hidden" id="preview-container">
                         <img id="image-preview" alt="Handwritten Document Preview">
+                        <p class="file-meta hidden" id="file-meta"></p>
                         <div class="preview-actions">
-                            <button type="button" class="btn btn-secondary btn-xs" id="replace-img-btn">Replace</button>
+                            <button type="button" class="btn btn-secondary btn-xs" id="replace-img-btn">Gallery</button>
+                            <button type="button" class="btn btn-secondary btn-xs" id="retake-photo-btn">Camera</button>
                             <button type="button" class="btn btn-ghost btn-xs" id="remove-img-btn">Remove</button>
                         </div>
                     </div>
@@ -69,6 +72,7 @@
                         <span class="spinner hidden" id="upload-spinner" aria-hidden="true"></span>
                         <span class="btn-text">Recognize Text</span>
                     </button>
+                    <p class="status-note hidden" id="ocr-status" role="status" aria-live="polite"></p>
                 </div>
 
                 <div class="alert alert-error hidden" id="error-alert" role="alert">
@@ -84,6 +88,7 @@
                     <div class="stats-pills hidden" id="stats-container">
                         <span class="stat-pill"><strong id="stat-lines">0</strong> lines</span>
                         <span class="stat-pill"><strong id="stat-words">0</strong> words</span>
+                        <span class="stat-pill"><strong id="stat-chars">0</strong> chars</span>
                     </div>
                 </div>
 
@@ -102,15 +107,7 @@
 
                 <!-- Output Area -->
                 <div class="output-wrapper hidden" id="result-display">
-                    <textarea id="tamil-editor" class="tamil-text-editor" rows="12" spellcheck="false" placeholder="Extracted Tamil text will appear here..."></textarea>
-
-                    <!-- Non-blocking Confidence & Tamil Unicode Integrity Advisory -->
-                    <div class="alert alert-warning hidden" id="ocr-quality-advisory" role="status" aria-live="polite">
-                        <div class="alert-content">
-                            <strong class="alert-heading" id="ocr-advisory-title">Review advised</strong>
-                            <p class="alert-text" id="ocr-advisory-message"></p>
-                        </div>
-                    </div>
+                    <textarea id="tamil-editor" class="tamil-text-editor" lang="ta" rows="12" spellcheck="false" placeholder="Extracted Tamil text will appear here..."></textarea>
                     
                     <div class="output-actions">
                         <button type="button" class="btn btn-primary" id="copy-btn">

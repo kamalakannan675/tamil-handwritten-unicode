@@ -61,21 +61,8 @@ class OCRInferenceEngine:
             file_size = os.path.getsize(self.checkpoint_path)
             print(f"Inspecting checkpoint: {self.checkpoint_path} ({file_size} bytes)", flush=True)
 
-            # If file is < 1000 bytes, it is likely an unpulled Git LFS pointer text file
             if file_size < 1000:
-                print(f"Notice: Checkpoint is {file_size} bytes (possible Git LFS pointer). Attempting git lfs pull...", flush=True)
-                try:
-                    import subprocess
-                    res = subprocess.run(['git', 'lfs', 'pull'], capture_output=True, text=True, timeout=60)
-                    print(f"git lfs pull result: {res.returncode}, stdout: {res.stdout.strip()}, stderr: {res.stderr.strip()}", flush=True)
-                    file_size = os.path.getsize(self.checkpoint_path)
-                except Exception as lfs_err:
-                    print(f"git lfs pull attempt error: {lfs_err}", flush=True)
-
-            if file_size < 1000:
-                with open(self.checkpoint_path, 'r', errors='ignore') as f:
-                    pointer_text = f.read(300).strip()
-                err = f"Model checkpoint is a Git LFS pointer ({file_size} bytes), not the binary model file. Details: {pointer_text}"
+                err = f"Legacy character model checkpoint '{os.path.basename(self.checkpoint_path)}' is an un-downloaded Git LFS pointer ({file_size} bytes)."
                 print(f"ERROR: {err}", flush=True)
                 self.model = None
                 self.load_error = err
@@ -135,7 +122,7 @@ class OCRInferenceEngine:
         tensor_x = image_to_tensor(image_input).to(self.device)
 
         # 2. Forward pass & softmax top-3
-        with torch.no_grad():
+        with torch.inference_mode():
             top_indices, top_probs = self.model.predict_top_k(tensor_x, k=3)
 
         top_indices = top_indices.cpu().numpy()[0]

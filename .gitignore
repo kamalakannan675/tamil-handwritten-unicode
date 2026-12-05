@@ -64,21 +64,18 @@ checkpoints/crnn/*
 checkpoints/crnn/*.bak*
 
 # Scratch, experiments, and temporary research files
-isolated_files/
+isolated_files/datasets/
+isolated_files/backups/
+isolated_files/checkpoints/
+isolated_files/**/*.pt
+isolated_files/**/*.pth
+isolated_files/**/*.h5
+isolated_files/**/*.hdf5
+isolated_files/**/*.zip
+isolated_files/**/*.tar
+isolated_files/**/*.gz
 scratch/
-experiments/*
-!experiments/m1_accuracy_optimization/
-experiments/m1_accuracy_optimization/checkpoints/*.pt
-experiments/m1_accuracy_optimization/visualizations/*.png
-!experiments/m1_cloud_finetuning_phase2/
-experiments/m1_cloud_finetuning_phase2/checkpoints/*.pt
-experiments/m1_cloud_finetuning_phase2/visualizations/*.png
-!experiments/tamil_ocr_complete_optimization/
-experiments/tamil_ocr_complete_optimization/checkpoints/**/*.pt
-experiments/tamil_ocr_complete_optimization/checkpoints/*.pt
-experiments/tamil_ocr_complete_optimization/visualizations/*.png
-experiments/tamil_ocr_complete_optimization/kaggle_bundle/files_for_upload/
-experiments/tamil_ocr_complete_optimization/kaggle_outputs/*.pt
+experiments/
 documentation/
 phase09.zip
 PHASE09_*
@@ -93,17 +90,7 @@ tests/test_u21*
 
 # Untracked one-off experiment scripts
 scripts/*
-!scripts/compile_multi_split_comparison.py
-!scripts/create_sample_predictions.py
-!scripts/generate_multi_split_curves.py
-!scripts/inspect_dataset.py
-!scripts/kaggle_tamil_ocr_multi_split_training.ipynb
-!scripts/proof_of_concept_ctc.py
 !scripts/run_experiments.py
-!scripts/verify_real_character.py
-!scripts/verify_release.py
-!scripts/verify_web_app_flow.py
-!scripts/visualize_dataset.py
 
 # Untracked reports and experimental outputs
 reports/*
