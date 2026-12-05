@@ -12,23 +12,23 @@ All routes documented below were inspected directly in `app/main.py`.
 
 | Route | Method | Engine / Model Used | Purpose |
 |---|---|---|---|
-| `/` | `GET` | `app/templates/index.html` (`NUM_CLASSES=156` injected) | Serves the single-page web UI |
+| `/` | `GET` | `app/templates/index.html` | Serves the single-page web UI |
 | `/health` | `GET` | None | Lightweight container liveness check (`{"status": "ok"}`) |
-| `/api/health` | `GET` | `TamilFullPageOCR` (M1) + `NUM_CLASSES` | Initializes/reports M1 engine load status & checkpoint metadata |
+| `/api/health` | `GET` | `TamilFullPageOCR` (M1) | Initializes/reports M1 engine load status, `TamilCRNN`, `vocab_classes: 73`, & checkpoint metadata |
 | `/api/ocr/preflight` | `POST` | `PageSegmenter` (M1 layout) | Advisory image resolution & line-height check |
 | `/api/ocr/document` | `POST` | `TamilFullPageOCR` (M1) | Full-page handwritten Tamil OCR |
 | `/api/ocr/test_sample` | `GET` | `TamilFullPageOCR` (M1) | Diagnostic synthetic `200x64` blank page OCR check |
 | `/api/export/txt` | `POST` | `export_to_txt` | Download text as UTF-8 `.txt` |
 | `/api/export/docx` | `POST` | `export_to_docx` | Download formatted `.docx` (`Nirmala UI`) |
 | `/api/export/pdf` | `POST` | `export_to_pdf` | Download vector `.pdf` (`NotoSansTamil-Regular.ttf`) |
-| `/api/predict` | `POST` | `OCRInferenceEngine` (**Legacy `uTHCDNet`**) | Isolated single-character glyph classification (`156` classes) |
+| `/api/predict` | `POST` | *Retired Legacy `uTHCDNet`* | Validates invalid payloads (`400`); intentionally returns HTTP `503` (`LEGACY_MODEL_REMOVED`) |
 
 ---
 
 ## 1. Web UI & Health Endpoints
 
 ### `GET /`
-- **Purpose:** Renders `app/templates/index.html` (`num_classes=156`) for full-page Tamil OCR upload, preview, editing, and document export.
+- **Purpose:** Renders `app/templates/index.html` for full-page Tamil OCR upload, camera capture, preview, editing, and document export.
 - **Response:** `200 OK` HTML page.
 
 ### `GET /health`
@@ -45,16 +45,19 @@ All routes documented below were inspected directly in `app/main.py`.
   {
     "status": "healthy",
     "ocr_engine_loaded": true,
+    "model_architecture": "TamilCRNN",
+    "vocab_classes": 73,
+    "checkpoint_name": "best_model_finetuned_inference_only.pt",
     "checkpoint_exists": true,
-    "checkpoint_size_bytes": 17421557,
+    "checkpoint_size_bytes": 17425083,
     "vocab_exists": true,
+    "enhanced_segmentation": true,
+    "enhanced_preprocessing": true,
     "load_error": null,
-    "num_classes": 156,
-    "timestamp": "2026-12-02T12:00:00.000000"
+    "timestamp": "2026-12-06T04:49:45.733950"
   }
   ```
-  - Note: `status` is `"healthy"` if `ocr_engine_loaded` is `true`, otherwise `"unhealthy"`.
-  - **Important `num_classes` Distinction:** `num_classes: 156` in `/api/health` is imported globally from the **legacy isolated-character mapping** (`model.unicode_mapping.NUM_CLASSES`), **not** from TamilCRNN M1. **TamilCRNN M1** uses **73** CTC tokens (`reports/tamil_ctc_char_vocab.json`), which is not emitted separately in `/api/health` JSON.
+  - `status` is `"healthy"` if `ocr_engine_loaded` is `true`, otherwise `"unhealthy"`.
 - **Error Response (`500`):** `{"status": "error", "error": "...", "timestamp": "..."}`.
 
 ---

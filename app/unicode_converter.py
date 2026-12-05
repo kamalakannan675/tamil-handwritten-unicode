@@ -129,7 +129,7 @@ def format_prediction_result(class_id: int, confidence: float) -> Dict[str, Any]
         from model.unicode_mapping import get_unicode_char, get_unicode_codepoints
     except ImportError as exc:
         raise RuntimeError(
-            "Legacy uTHCDNet unicode mapping has been isolated to isolated_files/legacy_code/uthcd_model/."
+            "Legacy uTHCDNet unicode mapping has been removed from this M1-only distribution."
         ) from exc
     tamil_char = get_unicode_char(class_id)
     codepoints = get_unicode_codepoints(class_id)

@@ -31,9 +31,20 @@ class TestFlaskApp(unittest.TestCase):
         self.assertEqual(data['vocab_classes'], 73)
         self.assertEqual(data['model_architecture'], 'TamilCRNN')
 
+    def _assert_retired_predict_503(self, response):
+        self.assertEqual(response.status_code, 503)
+        data = json.loads(response.data)
+        self.assertFalse(data['success'])
+        self.assertEqual(data.get('error_code'), 'LEGACY_MODEL_REMOVED')
+        err = data.get('error', '')
+        self.assertIn('uTHCDNet', err)
+        self.assertIn('removed', err.lower())
+        self.assertNotIn('/data/user/0', err)
+        self.assertNotIn('/storage/', err)
+        self.assertNotIn('Traceback', err)
+
     def test_predict_multipart_valid_image(self):
-        """Verify predict endpoint handles valid multipart image."""
-        # Create small test image
+        """Verify retired /api/predict returns intentional 503 for valid multipart image."""
         img = Image.new('RGB', (64, 64), color=(255, 255, 255))
         img_bytes = io.BytesIO()
         img.save(img_bytes, format='PNG')
@@ -44,14 +55,7 @@ class TestFlaskApp(unittest.TestCase):
             data={'image': (img_bytes, 'test_sample.png')},
             content_type='multipart/form-data'
         )
-        self.assertEqual(response.status_code, 200)
-        data = json.loads(response.data)
-        self.assertTrue(data['success'])
-        self.assertIn('prediction', data)
-        self.assertIn('unicode', data['prediction'])
-        self.assertIn('confidence', data['prediction'])
-        self.assertIn('top3', data)
-        self.assertEqual(len(data['top3']), 3)
+        self._assert_retired_predict_503(response)
 
     def test_predict_invalid_extension(self):
         """Verify rejection of disallowed file formats."""
@@ -101,7 +105,7 @@ class TestFlaskApp(unittest.TestCase):
         self.assertTrue(response.data.startswith(b'%PDF'))
 
     def test_predict_base64_canvas(self):
-        """Verify predict endpoint handles base64 canvas data URIs."""
+        """Verify retired /api/predict returns intentional 503 for base64 canvas data URIs."""
         img = Image.new('RGB', (100, 100), color=(255, 255, 255))
         img_bytes = io.BytesIO()
         img.save(img_bytes, format='PNG')
@@ -111,13 +115,10 @@ class TestFlaskApp(unittest.TestCase):
             '/api/predict',
             json={'image': b64_str}
         )
-        self.assertEqual(response.status_code, 200)
-        data = json.loads(response.data)
-        self.assertTrue(data['success'])
-        self.assertIn('prediction', data)
+        self._assert_retired_predict_503(response)
 
     def test_predict_jpeg_and_bmp(self):
-        """Verify support for JPEG and BMP formats."""
+        """Verify retired /api/predict returns intentional 503 for JPEG and BMP formats."""
         for fmt, ext in [('JPEG', 'test.jpg'), ('BMP', 'test.bmp')]:
             img = Image.new('RGB', (64, 64), color=(255, 255, 255))
             img_bytes = io.BytesIO()
@@ -129,9 +130,7 @@ class TestFlaskApp(unittest.TestCase):
                 data={'image': (img_bytes, ext)},
                 content_type='multipart/form-data'
             )
-            self.assertEqual(response.status_code, 200)
-            data = json.loads(response.data)
-            self.assertTrue(data['success'])
+            self._assert_retired_predict_503(response)
 
     def test_predict_corrupted_image(self):
         """Verify handling of corrupted image files."""

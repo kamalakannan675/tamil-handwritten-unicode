@@ -23,15 +23,10 @@ The test counts below reflect the **historical reported results** from the post-
 
 ---
 
-## 2. Explanation of the 5 Skipped Tests
+## 2. Historical & Conditional Dataset Tests
 
-None of the 5 skips represent silent failure suppression; each has an explicit skip guard for isolated or opt-in heavy datasets:
-
-1. **4 Skipped Tests in `tests/test_dataset.py`:**
-   - Guarded on `os.path.exists("data/hdf5_uTHCD_compressed.h5")`.
-   - During the M1 production lock cleanup, the non-production uTHCD HDF5 datasets were intentionally relocated out of active `data/` into `isolated_files/datasets/data_uthcd/`. Consequently, the active HDF5 dataset test cases skip explicitly when `data/hdf5_uTHCD_compressed.h5` is absent.
-2. **1 Skipped Test in `tests/test_crnn_dataset.py` (`test_real_dataset_loader`):**
-   - Explicitly gated by `@unittest.skipUnless(os.environ.get("RUN_SLOW_ZIP_TEST") == "1", ...)` so standard fast test runs do not stream the 4.77 GB `datasets/raw/tamil_word_dataset.zip` archive on slow HDDs unless requested via `RUN_SLOW_ZIP_TEST=1`.
+1. **`tests/test_crnn_dataset.py` (`test_real_dataset_loader`):**
+   - Explicitly gated by `@unittest.skipUnless(os.environ.get("RUN_SLOW_ZIP_TEST") == "1", ...)` so standard fast test runs do not stream the `datasets/raw/tamil_word_dataset.zip` archive on constrained storage unless requested via `RUN_SLOW_ZIP_TEST=1`.
 
 ---
 

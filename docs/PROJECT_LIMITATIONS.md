@@ -40,9 +40,8 @@ Because M1 recognizes cropped word boxes produced sequentially by `src/ocr/page_
 
 ## 5. Dataset Coverage & Metric Scope
 
-- **Word-Crop Training Only & GitHub Exclusion:** `datasets/raw/tamil_word_dataset.zip` contains isolated handwritten word images (`103,518` total), not full-page multi-line annotated manuscripts. Neither `datasets/raw/tamil_word_dataset.zip` nor the separate isolated datasets under `isolated_files/datasets/` (such as uTHCD `.h5` files) are included in a fresh GitHub clone.
+- **Word-Crop Training Only & GitHub Exclusion:** `datasets/raw/tamil_word_dataset.zip` contains isolated handwritten word images (`103,518` total), not full-page multi-line annotated manuscripts. Raw datasets are excluded from a fresh GitHub clone.
 - **Metric Scope Distinction:** Benchmark validation/test CER (`1.0057%` / `1.1254%`) and exact word accuracy (`92.6539%` / `91.9736%`) reflect isolated word-crop recognition only—**not** full-page OCR accuracy, line/word segmentation accuracy, or Unicode reconstruction accuracy.
-- **Non-Interchangeable Taxonomies:** M1's 73-token CTC character vocabulary (`IIIT-INDIC-HW`) is distinct from and not directly interchangeable with the legacy 156-class isolated-character uTHCD taxonomy used on `/api/predict`.
 - **Writer Generalization:** No separate cross-institution writer-ID stratification audit is published in the M1 checkpoint metadata beyond the official IIIT-INDIC-HW `train` / `val` / `test` split evaluation.
 
 ---
@@ -54,6 +53,6 @@ Because M1 recognizes cropped word boxes produced sequentially by `src/ocr/page_
 
 ---
 
-## 7. Legacy Isolated-Character Endpoint Separation
+## 7. Retired Legacy `/api/predict` Endpoint
 
-- **`/api/predict` Uses a Separate Legacy Model:** `POST /api/predict` runs the older 156-class `uTHCDNet` CNN (`model/checkpoints/best_model.pt`, `161,649,013 bytes`), **not** `TamilCRNN M1` (`checkpoints/crnn/best_model.pt`). Improvements, vocabulary, or full-page segmentation in M1 do not apply to `/api/predict`, and retaining both increases total Git LFS repository storage requirements.
+- **`/api/predict` Retired:** The legacy 156-class `uTHCDNet` CNN (`161,649,013 bytes`) has been removed from this M1-only distribution. `POST /api/predict` validates malformed requests (`400`) and otherwise returns HTTP `503` (`LEGACY_MODEL_REMOVED`), directing callers to `POST /api/ocr/document`.

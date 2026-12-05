@@ -1,0 +1,6 @@
+# Development & Automated Testing Dependencies
+# Android/Termux: install pytest (native pkg python-pytest) & pypdfium2;
+# pdfplumber requires cryptography/cffi native build and is optional desktop-only on Android.
+pytest>=8.0.0
+pypdfium2>=4.0.0
+pdfplumber>=0.11.0; platform_system != "Android"

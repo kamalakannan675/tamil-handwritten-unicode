@@ -1,0 +1,6 @@
+# Optional Model Training & Legacy Dataset/Evaluation Dependencies
+# Install together with runtime: python -m pip install -r requirements.txt -r requirements-training.txt
+sympy>=1.12
+torchvision>=0.15.0
+scikit-learn>=1.2.0
+h5py>=3.8.0

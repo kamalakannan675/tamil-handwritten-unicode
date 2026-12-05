@@ -1,22 +1,21 @@
 # Dataset Documentation
 
 **Project:** Tamil Handwritten Character Recognition and Unicode Conversion System  
-**Sole Active Training Dataset:** `datasets/raw/tamil_word_dataset.zip`  
-**Isolated Datasets Directory (Local Only, Excluded from Git):** `isolated_files/datasets/`  
+**Active M1 Training Dataset (External, Gitignored):** `datasets/raw/tamil_word_dataset.zip`  
 
 ---
 
-## 1. Original M1 Training Dataset
+## 1. M1 Training Dataset
 
-Only **one** training/evaluation dataset remains in the active `datasets/` directory: the original **IIIT-INDIC-HW Tamil Word Dataset** (`datasets/raw/tamil_word_dataset.zip`), used to train and evaluate **TamilCRNN M1**.
+The M1 **IIIT-INDIC-HW Tamil Word Dataset** (`datasets/raw/tamil_word_dataset.zip`) was used to train and evaluate **TamilCRNN M1**.
 
-- **Path:** `datasets/raw/tamil_word_dataset.zip`
+- **Path (local training only):** `datasets/raw/tamil_word_dataset.zip`
 - **File Size:** `5,121,780,332 bytes` (~4.77 GB)
 - **Git Status & Availability:** Excluded from Git tracking (`datasets/` is in `.gitignore`). This archive is **not** included in a fresh GitHub clone and is **not** required to run runtime OCR inference.
 
-### Distinct Datasets: IIIT-INDIC-HW (M1 Word-Level) vs. uTHCD (Legacy 156-Class Character-Level)
+### Distinct Datasets: IIIT-INDIC-HW (M1 Word-Level) vs. Retired Legacy uTHCD
 - **M1 Dataset (`IIIT-INDIC-HW Tamil Word Dataset`):** A **word-level** dataset (`103,518` word crops, `13,294` unique words, `73` CTC tokens). The full-page OCR pipeline segments document pages into lines and words first and then uses **TamilCRNN M1** to transcribe individual word crops.
-- **Legacy `uTHCD` Dataset (Isolated Characters):** A separate **isolated-character** benchmark dataset (`156` fixed character classes) used historically to train the legacy `uTHCDNet` classifier (`POST /api/predict` $\to$ `model/checkpoints/best_model.pt`). Its 156-class glyph taxonomy is **not directly interchangeable** with M1's 73-token CTC character vocabulary, and its `.h5` files are isolated locally under `isolated_files/datasets/data_uthcd/`.
+- **Retired Legacy `uTHCD` Dataset:** Historically trained the retired 156-class single-character `uTHCDNet` model; both the legacy model and HDF5 dataset artifacts have been removed from the active repository.
 
 ### Archive Structure & Verified Split Counts
 
@@ -73,19 +72,10 @@ Programmatic inspection of `datasets/raw/tamil_word_dataset.zip` (recorded in `r
   - `TamilCTCCharacterVocabulary` token counts (`73`), blank ID `0`, round-trip encoding/decoding, and JSON persistence.
   - `pad_collate_fn` padding to multiples of `4` and exact `input_lengths = max_w // 4`.
   - Real `datasets/raw/tamil_word_dataset.zip` streaming (`test_real_dataset_loader`, explicitly gated behind `RUN_SLOW_ZIP_TEST=1` in fast test runs to avoid heavy ZIP I/O on HDD).
-- `tests/test_augmentation.py` checks uTHCD HDF5 unaugmented val/test contract by falling back to `isolated_files/datasets/data_uthcd/hdf5_uTHCD_compressed.h5` (or skipping cleanly if unavailable locally).
+- Note: The legacy uTHCD HDF5 datasets and test suites have been removed from the active M1-only repository tree.
 
 ---
 
-## 6. Isolated Research Datasets (`isolated_files/datasets/`)
+## 6. Excluded Raw Datasets
 
-During the M1 production-lock cleanup, all non-production, experimental, and duplicate datasets were moved locally into `isolated_files/datasets/` (gitignored, preserved locally for offline reference, excluded from GitHub):
-
-| Dataset | Original Path | Local Isolated Path | Reason Excluded from Production M1 |
-|---|---|---|---|
-| **uTHCD HDF5 & Alternative Splits** (`compressed`, `80_20`, `85_15`, `90_10`) | `data/*.h5` | `isolated_files/datasets/data_uthcd/` | Legacy 156-class isolated-character baseline dataset; runtime legacy `/api/predict` loads `model/checkpoints/best_model.pt` directly without HDF5 files. |
-| **Duplicate Extracted M1 Copy** | `datasets/extracted/` | `isolated_files/datasets/extracted/` | Redundant 8.28 GB local extraction of `tamil_word_dataset.zip`. |
-| **IIIT-Indic-HW-UC Raw & Extracted** | `datasets/raw/tamil_hw_uc.zip`, `datasets/iiit_indic_hw_uc/` | `isolated_files/datasets/raw/`, `isolated_files/datasets/iiit_indic_hw_uc/` | Used only for abandoned U14/U16 experimental checkpoints. |
-| **Synthetic Tamil Lines** | `datasets/synthetic_tamil_lines/` | `isolated_files/datasets/synthetic_tamil_lines/` | Generated only for non-production Phase06/Phase07 line-CRNN experiments. |
-| **U20C Numeral Benchmark** | `datasets/u20c_numeral_benchmark/` | `isolated_files/datasets/u20c_numeral_benchmark/` | Inactive U20C numeral experiment. |
-| **Scratch Eval & Val Extracts** | `scratch/m1_held_out_evaluation/`, `scratch/val.zip`, etc. | `isolated_files/datasets/scratch_m1_held_out_evaluation/`, `isolated_files/datasets/scratch_val_extracts/` | Duplicate temporary extractions removed from `scratch/`. |
+The raw `datasets/raw/tamil_word_dataset.zip` archive is gitignored and excluded from fresh GitHub clones. Neither training datasets nor historical experimental splits are required to run the Flask web app, full-page M1 OCR, or TXT/DOCX/PDF exports.

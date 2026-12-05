@@ -9,17 +9,17 @@ An end-to-end Deep Learning, Computer Vision, and Flask Web Application for tran
 
 ---
 
-## 1. Two Distinct Inference Paths (Production M1 vs. Legacy `/api/predict`)
+## 1. Active Full-Page M1 OCR & Retired Legacy Endpoint
 
-This repository contains two separate OCR pipelines that load **different architectures and different model checkpoints**:
+This repository ships the **TamilCRNN M1** full-page handwritten OCR pipeline (`checkpoints/crnn/best_model_finetuned_inference_only.pt`):
 
 | Pipeline | Route(s) | Model Architecture | Checkpoint | Vocabulary / Classes |
 |---|---|---|---|---|
-| **Production Full-Page OCR** | `/api/ocr/preflight`, `/api/ocr/document`, `/api/ocr/test_sample` (and Web UI `/`) | **TamilCRNN M1** (`src/models/crnn.py`) + `PageSegmenter` | `checkpoints/crnn/best_model_finetuned_inference_only.pt` (`17,425,083 bytes`, active default; base M1 at `checkpoints/crnn/best_model.pt`, `17,421,557 bytes`) | **73** CTC tokens (`reports/tamil_ctc_char_vocab.json`, blank index `0`) |
-| **Legacy Isolated-Character API** | `POST /api/predict` | `uTHCDNet` CNN (`model/model.py`) | `model/checkpoints/best_model.pt` (`161,649,013 bytes`) | **156** static glyph classes (`model/unicode_mapping.py`) |
+| **Active Full-Page OCR** | `/api/ocr/preflight`, `/api/ocr/document`, `/api/ocr/test_sample`, Web UI `/` | **TamilCRNN M1** (`src/models/crnn.py`) + `PageSegmenter` | `checkpoints/crnn/best_model_finetuned_inference_only.pt` (`17,425,083 bytes`, active default; base M1 preserved at `checkpoints/crnn/best_model.pt`, `17,421,557 bytes`) | **73** CTC tokens (`reports/tamil_ctc_char_vocab.json`, blank index `0`) |
+| **Retired Character Endpoint** | `POST /api/predict` | *Legacy 156-class `uTHCDNet` removed* | *Removed from active M1 distribution* | Validates malformed payloads (`400`); returns HTTP `503` (`LEGACY_MODEL_REMOVED`) |
 
 > [!IMPORTANT]
-> **TamilCRNN M1 is the locked production full-page OCR architecture** (`app/main.py` and `render.yaml` default to `checkpoints/crnn/best_model_finetuned_inference_only.pt` with enhanced segmentation and C4 preprocessing enabled; the original Epoch-21 weights remain preserved at `checkpoints/crnn/best_model.pt`). The legacy `/api/predict` path uses the separate `model/checkpoints/best_model.pt` checkpoint for single pre-cropped character classification and does **not** share weights or segmentation with M1.
+> **TamilCRNN M1 is the sole active OCR architecture** (`app/main.py` and `render.yaml` default to `checkpoints/crnn/best_model_finetuned_inference_only.pt` with enhanced segmentation and C4 preprocessing enabled; the base Epoch-21 M1 checkpoint remains at `checkpoints/crnn/best_model.pt` for M1 test compatibility). The legacy 154 MB `uTHCDNet` character classifier has been removed from this distribution; use `POST /api/ocr/document` for all OCR requests.
 
 ---
 
@@ -75,16 +75,16 @@ The sole active training/evaluation dataset retained locally in `datasets/` is t
 | **Unique Tamil Words (`vocab.txt`)** | **`13,294`** |
 | **CTC Classes (`<blank>` + 72 characters)** | **`73`** |
 
-Other historical and experimental datasets (uTHCD HDF5 files under `data/`, IIIT-Indic-HW-UC, synthetic line data, and U20C benchmarks) are kept strictly locally in `isolated_files/datasets/` (gitignored) and are not used by Production M1.
+Other historical datasets are excluded from this M1-only repository and are not used by Production M1.
 
 ---
 
 ## 6. Technology Stack
 
-- **Backend & Server:** Python 3.10 / 3.11 (Android verified on Python 3.14.10), Flask (`>=3.0.0`), Gunicorn (`>=21.2.0`)
-- **Deep Learning:** PyTorch CPU (`torch>=2.0.0`, `torchvision>=0.15.0`)
+- **Backend & Server:** Python 3.10+ (Android verified on Python 3.14.10), Flask (`>=3.0.0`), Gunicorn (`>=21.2.0`)
+- **Deep Learning:** PyTorch CPU (`torch>=2.0.0`)
 - **Image & Numerical Processing:** NumPy, Pillow, SciPy (`scipy.ndimage.label`)
-- **Export & Fonts:** `python-docx`, Matplotlib (`Agg` / `PdfPages`), `fonttools`, `reportlab`, bundled `NotoSansTamil-Regular.ttf`
+- **Export & Fonts:** `python-docx`, Matplotlib (`Agg` / `PdfPages`), `fonttools`, bundled `NotoSansTamil-Regular.ttf`
 - **Frontend:** HTML5 Jinja2 templates, Vanilla JavaScript, CSS3
 
 ---
@@ -95,26 +95,33 @@ Other historical and experimental datasets (uTHCD HDF5 files under `data/`, IIIT
 # 1. Clone and fetch Git LFS model weights
 git clone https://github.com/kamalakannan675/tamil-handwritten-unicode.git
 cd tamil-handwritten-unicode
+git lfs install
 git lfs pull
 
-# 2. Install Python dependencies
+# 2. Create virtual environment and install runtime dependencies
 python -m venv venv
 # Windows PowerShell: .\venv\Scripts\Activate.ps1
 # Linux / macOS:      source venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+
+# Optional: install training/dataset packages (sympy, torchvision, scikit-learn, h5py)
+python -m pip install -r requirements.txt -r requirements-training.txt
+
+# Optional: install test & verification packages (pytest, pypdfium2, pdfplumber)
+python -m pip install -r requirements.txt -r requirements-dev.txt
 
 # 3. Start the Flask development server (defaults to 127.0.0.1:8000; override with HOST/PORT)
 python app/main.py
 ```
 
-Open `http://127.0.0.1:8000` in your browser, or check `GET /health` (`{"status": "ok"}`) and `GET /api/health` (`{"status": "healthy", "ocr_engine_loaded": true}`).  
+Open `http://127.0.0.1:8000` in your browser, or check `GET /health` (`{"status": "ok"}`) and `GET /api/health` (`{"status": "healthy", "model_architecture": "TamilCRNN", "vocab_classes": 73, "ocr_engine_loaded": true}`).  
 Production containers launch via `Procfile` / `render.yaml` (`gunicorn.conf.py` defaults to `0.0.0.0:$PORT`, `PORT=10000`):
 ```bash
 gunicorn app.main:app --config gunicorn.conf.py
 ```
 
-### Android Mobile Development (`mobile-development` branch)
-For running and developing directly on Android ARM64 (Termux / Antigravity, 6 GB RAM) without installing training-only dependencies, see [docs/ANDROID_MOBILE_SETUP.md](docs/ANDROID_MOBILE_SETUP.md) and use:
+### Android Runtime & Development (`main` branch)
+For running and testing directly on Android ARM64 (Termux / Antigravity, 6 GB RAM) without installing training-only dependencies, see [docs/ANDROID_MOBILE_SETUP.md](docs/ANDROID_MOBILE_SETUP.md) and use:
 ```bash
 bash android_server.sh start    # Serves on http://127.0.0.1:8000 (TORCH_NUM_THREADS=1)
 bash android_server.sh status
@@ -128,7 +135,7 @@ bash android_server.sh stop
 
 1. **Upload Image:** Select or drag-and-drop a handwritten page image (`.png`, `.jpg`, `.jpeg`, `.bmp`, max `10 MB`).
 2. **Pre-Flight Advisory:** UI automatically calls `POST /api/ocr/preflight` to estimate median text line height without running CRNN weights.
-3. **Transcribe Document:** Clicking **Recognize Text** invokes `POST /api/ocr/document`: page binarization & rule suppression $\to$ line/word segmentation $\to$ aspect-ratio `H=64` word crop preprocessing $\to$ `TamilCRNN M1` greedy CTC decoding $\to$ Unicode `NFC` line assembly.
+3. **Transcribe Document:** Clicking **Recognize Text** invokes `POST /api/ocr/document`: page binarization & rule suppression -> line/word segmentation -> aspect-ratio `H=64` word crop preprocessing -> `TamilCRNN M1` greedy CTC decoding -> Unicode `NFC` line assembly.
 4. **Edit & Export:** Refine text directly in the editor and copy or download as `.txt`, `.docx`, or `.pdf`.
 
 ---
@@ -137,51 +144,51 @@ bash android_server.sh stop
 
 Complete technical documentation is organized under `docs/`:
 
-- [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) — Project goals, scope, isolated-vs-full-page comparison, and tech stack
-- [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) — End-to-end architecture, Mermaid diagram, segmentation, and Unicode pipeline
+- [docs/ANDROID_MOBILE_SETUP.md](docs/ANDROID_MOBILE_SETUP.md) — Android/Termux ARM64 setup, Git LFS setup, and server controls
+- [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) — Project goals, scope, and M1 pipeline overview
+- [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) — End-to-end architecture, segmentation, and Unicode pipeline
 - [docs/MODEL_DOCUMENTATION.md](docs/MODEL_DOCUMENTATION.md) — `TamilCRNN M1` layers, vocabulary, parameter counts, SHA-256, and metrics
-- [docs/DATASET_DOCUMENTATION.md](docs/DATASET_DOCUMENTATION.md) — `tamil_word_dataset.zip` structure, provenance, loading, and isolated datasets
+- [docs/DATASET_DOCUMENTATION.md](docs/DATASET_DOCUMENTATION.md) — `tamil_word_dataset.zip` structure, provenance, and loading
 - [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) — Request/response specifications for all Flask endpoints
-- [docs/INSTALLATION_AND_USAGE.md](docs/INSTALLATION_AND_USAGE.md) — Setup, Git LFS pull, running locally, web usage, and troubleshooting
-- [docs/TESTING_AND_VERIFICATION.md](docs/TESTING_AND_VERIFICATION.md) — Test suite results (`143 passed, 5 skipped`), preflight profiling, and lock checks
-- [docs/PROJECT_LIMITATIONS.md](docs/PROJECT_LIMITATIONS.md) — Handwriting/segmentation limits, greedy decoding, cold-start latency, and API separation
-- [docs/FINAL_PROJECT_REPORT.md](docs/FINAL_PROJECT_REPORT.md) — Consolidated academic & engineering report with references
-- [docs/PRODUCTION_M1_BACKUP.md](docs/PRODUCTION_M1_BACKUP.md) & [docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md](docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md) — Historical November 15 backup snapshot records
+- [docs/INSTALLATION_AND_USAGE.md](docs/INSTALLATION_AND_USAGE.md) — Setup, Git LFS pull, dependency separation, and troubleshooting
+- [docs/TESTING_AND_VERIFICATION.md](docs/TESTING_AND_VERIFICATION.md) — Active test suite and verification procedures
+- [docs/PROJECT_LIMITATIONS.md](docs/PROJECT_LIMITATIONS.md) — Handwriting/segmentation limits, greedy decoding, and cold-start latency
+- [docs/FINAL_PROJECT_REPORT.md](docs/FINAL_PROJECT_REPORT.md) — Consolidated academic & engineering report
 
 ---
 
 ## 10. Testing & Verification
 
-Previously reported verification results across all **22 active test files** (`tests/`):
-
-- **Broad Active Suite (`pytest tests/ --ignore=tests/test_render_ocr_production.py -v`):** `133 passed, 5 skipped, 0 failed` *(includes `tests/test_augmentation.py`'s `9 passed`)*
-- **Production Integration Suite (`pytest tests/test_render_ocr_production.py -v`):** `10 passed, 0 failed`
-- **Combined Active Suites:** **`143 passed, 5 skipped, 0 failed`** (`133 + 10 = 143`)
-- **Skipped Tests:** 4 tests in `tests/test_dataset.py` skip explicitly when isolated uTHCD HDF5 data (`data/hdf5_uTHCD_compressed.h5`) is absent; 1 test in `tests/test_crnn_dataset.py` skips unless `RUN_SLOW_ZIP_TEST=1`.
+Active M1, Flask API, export, segmentation, and Android compatibility tests reside in `tests/` (`16` test modules):
+- Run mobile & E2E verification on Android: `pytest -v tests/test_mobile_android.py`
+- Run Flask endpoint & retired `/api/predict` tests: `pytest -v tests/test_app.py`
+- Run desktop full suite (including `pdfplumber` suites): `pytest -v tests/`
 
 ---
 
 ## 11. Repository Structure
 
 ```text
-Tamil_Handwritten_Unicode_Project/
+Tamil-Handwritten-OCR/
 ├── app/                         # Flask web app, UI templates, JS/CSS, Tamil font, TXT/DOCX/PDF exporters
-├── checkpoints/crnn/            # Locked TamilCRNN M1 weights (best_model_finetuned_inference_only.pt, best_model.pt, Git LFS) + CTC vocab copy
-├── datasets/raw/                # Sole active M1 dataset (tamil_word_dataset.zip, gitignored)
-├── docs/                        # Complete project documentation package (installation, API, architecture, Android setup)
+├── checkpoints/crnn/            # M1 weights (best_model_finetuned_inference_only.pt, best_model.pt, Git LFS) + CTC vocab copy
+├── docs/                        # Project & Android mobile documentation
 ├── notebooks/                   # Canonical Kaggle M1 training notebook (kaggle_tamil_crnn_training.ipynb)
-├── outputs/                     # Verification fixtures (val_crops/, ocr_verification_report.json) & exports placeholder
+├── outputs/
+│   ├── exports/.gitkeep         # Export directory placeholder
+│   └── verification/            # M1 verification word crops (val_crops/) & report fixture
 ├── reports/                     # Active runtime vocab (tamil_ctc_char_vocab.json), dataset audit & Render report
 ├── research/                    # Reference IEEE Access uTHCD paper PDF
-├── src/                         # Production M1 CRNN architecture, page/line/word segmentation & dataset loaders
-├── tests/                       # Active M1 OCR, segmentation, API, export, and Android mobile integration tests
-├── isolated_files/              # Archived legacy 154 MB uTHCDNet model/code, old training, scripts, unused assets & reports
+├── src/                         # Active M1 CRNN architecture, page/line/word segmentation & training/data modules
+├── tests/                       # Active M1 OCR, segmentation, API, export, and Android integration tests
 ├── antigravity_files/           # Project governance, lock rules, and audit/verification reports
 ├── android_server.sh            # Android / Termux Flask lifecycle script (127.0.0.1:8000)
 ├── gunicorn.conf.py             # Single-worker Gunicorn settings
 ├── Procfile                     # WSGI process command
 ├── render.yaml                  # Render deployment blueprint
-└── requirements.txt             # Python dependencies (PyTorch CPU index)
+├── requirements.txt             # Minimal runtime dependencies (M1 Flask + OCR + exports)
+├── requirements-training.txt    # Optional training-only dependencies (sympy, torchvision, scikit-learn, h5py)
+└── requirements-dev.txt         # Testing dependencies (pytest, pypdfium2, pdfplumber)
 ```
 
 ---

@@ -60,17 +60,6 @@ checkpoints/crnn/*
 checkpoints/crnn/*.bak*
 
 # Scratch, experiments, and temporary research files
-isolated_files/datasets/
-isolated_files/backups/
-isolated_files/checkpoints/
-isolated_files/**/*.pt
-!isolated_files/legacy_models/uthcd_cnn_checkpoints/best_model.pt
-isolated_files/**/*.pth
-isolated_files/**/*.h5
-isolated_files/**/*.hdf5
-isolated_files/**/*.zip
-isolated_files/**/*.tar
-isolated_files/**/*.gz
 scratch/
 experiments/
 documentation/

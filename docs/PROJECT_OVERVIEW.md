@@ -66,10 +66,10 @@ To move from single-character classification to practical handwritten document t
 
 ## 6. Project Objectives
 
-1. Lock and preserve the verified **TamilCRNN M1** production checkpoint (`checkpoints/crnn/best_model.pt`) without alteration.
-2. Provide reliable full-page handwritten Tamil document OCR in an interactive Flask web application suitable for commodity CPU servers.
+1. Lock and preserve the active **TamilCRNN M1** checkpoint (`checkpoints/crnn/best_model_finetuned_inference_only.pt`, plus base `checkpoints/crnn/best_model.pt`) without alteration.
+2. Provide reliable full-page handwritten Tamil document OCR in an interactive Flask web application suitable for commodity CPU servers and Android ARM64 devices.
 3. Maintain Tamil Unicode fidelity across recognition, interactive editing, and TXT/DOCX/PDF exports.
-4. Separate experimental datasets and research prototypes (`isolated_files/`) cleanly from the active production codebase and the sole active M1 dataset (`datasets/raw/tamil_word_dataset.zip`).
+4. Keep the repository focused exclusively on M1 inference, training/dataset utilities (`src/`), runtime dependencies (`requirements.txt`), and active regression tests (`tests/`).
 5. Maintain transparent, reproducible engineering documentation and verified automated test coverage.
 
 ---
@@ -77,45 +77,44 @@ To move from single-character classification to practical handwritten document t
 ## 7. Scope & Capabilities
 
 ### Implemented Capabilities
-- Single-page handwritten Tamil document upload (`.png`, `.jpg`, `.jpeg`, `.bmp`, up to `10 MB`) via web UI or REST API (`POST /api/ocr/document`).
+- Single-page handwritten Tamil document upload (`.png`, `.jpg`, `.jpeg`, `.bmp`, max `10 MB`) via web UI or REST API (`POST /api/ocr/document`).
 - Non-blocking preflight image quality / median line-height advisory (`POST /api/ocr/preflight`).
 - Multi-line segmentation, word bounding boxes, structured line/word JSON output, and full-text assembly (`TamilFullPageOCR`).
 - Interactive browser editing, one-click clipboard copy, and `.txt`, `.docx`, `.pdf` downloads.
-- Legacy single-character prediction API (`POST /api/predict`).
+- Retired single-character endpoint (`POST /api/predict`): returns `400` on malformed input and intentional `503` (`LEGACY_MODEL_REMOVED`) because the legacy 154 MB `uTHCDNet` model was removed.
 
 ### Explicit Boundaries (Not Implemented in Production)
 - Multi-page PDF input ingestion for OCR is **not** implemented (input is single image upload).
-- Beam-search CTC decoding and external language-model rescoring are **not** active in production (greedy CTC decoding is used; experimental language rescoring files are isolated under `isolated_files/`).
+- Beam-search CTC decoding and external language-model rescoring are **not** active in production (greedy CTC decoding is used).
 - Word re-fusion (`ENABLE_WORD_REFUSION`) is disabled by default (`False`) in production.
 
 ---
 
 ## 8. Intended Users
 
-- Students, educators, and academic reviewers evaluating handwritten Tamil digitization and MCA mini-project deliverables.
-- Researchers and developers working on Indic script OCR, Tamil Unicode normalization, and lightweight CPU inference pipelines.
+- Students, educators, and academic reviewers evaluating handwritten Tamil digitization deliverables.
+- Researchers and developers working on Indic script OCR, Tamil Unicode normalization, and lightweight CPU / Android ARM64 inference pipelines.
 - General users needing quick digitization of clear handwritten Tamil notes into editable Unicode text or formatted documents.
 
 ---
 
 ## 9. Technology Stack
 
-| Layer | Technologies Verified in `requirements.txt` & Source |
+| Layer | Technologies Verified in `requirements*.txt` & Source |
 |---|---|
-| **Backend Web Framework** | Python 3.11 / 3.10, Flask (`>=3.0.0`), Gunicorn (`>=21.2.0`), Werkzeug |
-| **Deep Learning & CTC** | PyTorch (`torch>=2.0.0`, CPU execution with `torch.set_num_threads(1)`), Torchvision (`>=0.15.0`) |
+| **Backend Web Framework** | Python 3.10+ (Android verified on Python 3.14.10), Flask (`>=3.0.0`), Gunicorn (`>=21.2.0`), Werkzeug |
+| **Deep Learning & CTC** | PyTorch (`torch>=2.0.0`, CPU execution with `torch.set_num_threads(1)`), `requirements-training.txt` (`torchvision`, `sympy`, `scikit-learn`, `h5py`) optional for training |
 | **Image & Array Processing** | NumPy (`>=1.22.0`), Pillow (`>=9.0.0`), SciPy (`>=1.9.0`, `scipy.ndimage.label`) |
-| **Document Export & Fonts** | `python-docx` (`>=1.0.0`), Matplotlib (`>=3.6.0`, `Agg`/`PdfPages`), `fonttools` (`>=4.38.0`), `reportlab` (`>=4.0.0`), bundled `NotoSansTamil-Regular.ttf` |
-| **ML Utilities & Storage** | `h5py` (`>=3.8.0`), `scikit-learn` (`>=1.2.0`) |
+| **Document Export & Fonts** | `python-docx` (`>=1.0.0`), Matplotlib (`>=3.6.0`, `Agg`/`PdfPages`), `fonttools` (`>=4.38.0`), bundled `NotoSansTamil-Regular.ttf` |
 | **Frontend** | Semantic HTML5 templates (`Jinja2`), Vanilla JavaScript (`app/static/js/app.js`), custom CSS (`app/static/css/style.css`) |
-| **Deployment & VCS** | Render (`render.yaml`, `Procfile`, `gunicorn.conf.py`), Git & Git LFS (`*.pt`) |
+| **Deployment & VCS** | Render (`render.yaml`, `Procfile`, `gunicorn.conf.py`), Android local (`android_server.sh`), Git & Git LFS (`*.pt`) |
 
 ---
 
-## 10. Final Production Model & Project Status
+## 10. Active M1 Model & Project Status
 
-- **Authoritative Production Model:** `TamilCRNN M1` (`src/models/crnn.py`)
-- **Authoritative Checkpoint:** `checkpoints/crnn/best_model.pt` (`17,421,557 bytes`, SHA-256: `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`)
-- **CTC Vocabulary:** `reports/tamil_ctc_char_vocab.json` & `checkpoints/crnn/tamil_ctc_char_vocab.json` (`73` classes, blank index `0`)
-- **Active Training Dataset:** `datasets/raw/tamil_word_dataset.zip` (`5,121,780,332 bytes`, 103,518 word samples; excluded from GitHub clones and not required for runtime OCR inference)
-- **Verification Status:** Previously reported active regression suite checks (`143 passed, 5 skipped, 0 failed` across 22 active test files), M1 production lock verified, and project cleanup completed with experimental research isolated locally under `isolated_files/`. *(Reported word-crop validation/test metrics apply to segmented word recognition only and are not full-page accuracy measurements.)*
+- **Authoritative Active Model:** `TamilCRNN M1` (`src/models/crnn.py`)
+- **Active Default Checkpoint:** `checkpoints/crnn/best_model_finetuned_inference_only.pt` (`17,425,083 bytes`, SHA-256: `04A582030B804BE8A2E1FCA3E9611195689A72B70C7325AEA29E4F08F5CFA392`); base M1 preserved at `checkpoints/crnn/best_model.pt` (`17,421,557 bytes`, SHA-256: `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`).
+- **CTC Vocabulary:** `reports/tamil_ctc_char_vocab.json` & `checkpoints/crnn/tamil_ctc_char_vocab.json` (`73` classes, blank index `0`).
+- **Active Training Dataset (External, Gitignored):** `datasets/raw/tamil_word_dataset.zip` (excluded from GitHub clones and not required for runtime OCR inference).
+- **Cleanup Status:** All legacy `uTHCDNet` code/checkpoints and historical `isolated_files/` artifacts have been removed from the repository tree, leaving a clean M1-only distribution.

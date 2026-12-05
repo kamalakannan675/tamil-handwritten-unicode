@@ -1,16 +1,16 @@
 # Android Mobile Development & Runtime Guide
 
-**Branch:** `mobile-development`  
+**Branch:** `main`  
 **Verified Device Profile:** Redmi Note 10 Lite (ARM64 / `aarch64`, 6 GB RAM, Android 12, Antigravity / Termux-compatible userspace)  
 **Verified Stack:** Python `3.14.10`, PyTorch `2.15.0`, NumPy `2.5.5`, Pillow `13.0.0`, SciPy `1.18.1`, Matplotlib `3.11.2`, `lxml 6.2.1`, Flask `3.1.3`, `fonttools 4.69.1`, `python-docx 1.2.0`, `pytest 9.2.0`, `pypdfium2 5.15.2`, `git-lfs 3.8.1`.
 
 ---
 
-## 1. Why `requirements.txt` Must Not Be Installed Blindly on Android
+## 1. Installing Only Runtime Dependencies on Android
 
-`requirements.txt` targets x86_64/Linux glibc (`--extra-index-url https://download.pytorch.org/whl/cpu`) and includes offline training/legacy dependencies (`h5py`, `scikit-learn`, `torchvision`, `reportlab`) that are unnecessary for M1 CRNN full-page inference and either lack Android Bionic wheels or trigger heavy native compilation on Python 3.14.
+On desktop/Linux hosts, runtime dependencies are separated into `requirements.txt`, training-only packages (`sympy`, `torchvision`, `scikit-learn`, `h5py`) into `requirements-training.txt`, and test tooling (`pytest`, `pypdfium2`, `pdfplumber`) into `requirements-dev.txt`.
 
-Instead, install native pre-built ARM64 Termux packages first, then lightweight pure-Python / Android-wheel packages:
+On Android Termux/Antigravity, do **not** run a blind `pip install -r requirements.txt` over prebuilt ARM64 PyTorch/NumPy binaries — `torch` and `numpy` must come from Termux's native ARM64 `pkg` repository (and `pdfplumber` in `requirements-dev.txt` requires `cffi`/`cryptography` compilation avoided on Android; `pypdfium2` is used instead for PDF verification):
 
 ```bash
 # 1. Native Android ARM64 packages (no compilation)
@@ -29,7 +29,7 @@ agy-fix-paths
 
 ---
 
-## 2. Git TLS & Selective Git LFS Setup on Antigravity Android
+## 2. Git TLS & Git LFS Setup on Antigravity Android
 
 1. **TLS CA Bundle for Git:**
    ```bash
@@ -39,15 +39,15 @@ agy-fix-paths
    ```bash
    ln -sf "$PREFIX/etc/tls/cert.pem" "$PREFIX/lib/python3.14/site-packages/pip/_vendor/certifi/cacert.pem"
    ```
-3. **Selective Git LFS Pull (Production M1 Weights Only, ~33.2 MB total):**
+3. **Git LFS Pull for Active M1 Checkpoints (~33.2 MB total):**
    ```bash
    git lfs install
-   GODEBUG=netdns=cgo git lfs pull --include="checkpoints/crnn/best_model.pt,checkpoints/crnn/best_model_finetuned_inference_only.pt"
+   GODEBUG=netdns=cgo SSL_CERT_FILE="$PREFIX/etc/tls/cert.pem" git lfs pull
    ```
    - `GODEBUG=netdns=cgo` enables Android DNS resolution for Go-based `git-lfs`.
-   - `model/checkpoints/best_model.pt` (`~154 MB`, legacy `/api/predict`) and training datasets (`datasets/`) are intentionally skipped to preserve storage.
+   - The legacy 154 MB `uTHCDNet` model has been removed from the repository, so `git lfs pull` only downloads the two M1 checkpoints (`best_model_finetuned_inference_only.pt` and `best_model.pt`).
 4. **Known Termux `git` Filter-Process Note:**
-   Termux's `git` binary has `/data/data/com.termux/files/usr/bin/sh` compiled as `SHELL_PATH`. As a result, `git status` may report `modified` on LFS `.pt` files because `git` cannot fork `git-lfs filter-process` / `git-lfs clean` under Antigravity's app sandbox. Verify integrity with `git lfs status` and `sha256sum checkpoints/crnn/*.pt` — do **not** run `git reset --hard` or overwrite the binaries.
+   Termux's `git` binary has `/data/data/com.termux/files/usr/bin/sh` compiled as `SHELL_PATH`. Use a direct executable wrapper (without `!sh`) such as `$PREFIX/bin/git-lfs-filter-process` for `filter.lfs.process`, and verify binary integrity with `git lfs status` and `sha256sum checkpoints/crnn/*.pt`.
 
 ---
 
@@ -84,4 +84,4 @@ If port `8000` is occupied, override with `PORT=8080 bash android_server.sh star
 - **Memory Budget (6 GB RAM):** Single-worker Flask app using `torch.inference_mode()`, prompt word-crop release, `gc.collect()`, and automatic proportional downscaling (`LANCZOS`) for uploaded camera photos larger than `2200 px` (`MAX_OCR_IMAGE_DIMENSION`, configurable via env).
 - **Offline Tamil Font:** `app/templates/index.html` loads `NotoSansTamil-Regular.ttf` strictly from local `/static/fonts/` via `@font-face` in `style.css` (no Google Fonts CDN dependency).
 - **Mobile Camera & Gallery:** Supports both gallery/file selection and rear camera capture (`capture="environment"`), plus PNG/JPG/JPEG/BMP uploads up to `10 MB`.
-- **Legacy `/api/predict`:** Returns HTTP `503` when `model/checkpoints/best_model.pt` is not pulled (request validation `400` runs first). Production full-page OCR endpoints (`/api/ocr/preflight`, `/api/ocr/document`, `/api/export/*`) do not depend on the legacy checkpoint.
+- **Retired `/api/predict`:** Validates malformed inputs with `400`, then intentionally returns HTTP `503` (`LEGACY_MODEL_REMOVED`) because the legacy 154 MB `uTHCDNet` model has been removed. All full-page OCR features use `/api/ocr/preflight`, `/api/ocr/document`, and `/api/export/*`.

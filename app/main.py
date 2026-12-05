@@ -210,11 +210,11 @@ def predict():
         return jsonify({
             'success': False,
             'error': (
-                'Model unavailable: Legacy uTHCDNet 156-class character model '
-                '(model/checkpoints/best_model.pt) has been isolated to '
-                'isolated_files/legacy_models/. Use POST /api/ocr/document for '
-                'active M1 full-page OCR.'
+                'Legacy uTHCDNet 156-class character classification is unavailable '
+                'because the legacy model has been removed from this M1-only distribution. '
+                'Use POST /api/ocr/document for active M1 full-page OCR.'
             ),
+            'error_code': 'LEGACY_MODEL_REMOVED',
         }), 503
 
     except Exception as e:

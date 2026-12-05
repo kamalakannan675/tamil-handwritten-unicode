@@ -9,7 +9,7 @@
 ## 1. Prerequisites
 
 - **Python:** 3.10+ (for Android ARM64 setup, see [ANDROID_MOBILE_SETUP.md](ANDROID_MOBILE_SETUP.md))
-- **Git & Git LFS:** Required to pull binary PyTorch checkpoints (`checkpoints/crnn/*.pt` and optionally `model/checkpoints/best_model.pt`) instead of 130-byte pointer stubs.
+- **Git & Git LFS:** Required to pull binary M1 PyTorch checkpoints (`checkpoints/crnn/best_model_finetuned_inference_only.pt` and `checkpoints/crnn/best_model.pt`) instead of 130-byte pointer stubs.
 - **Hardware:** Works on CPU-only machines (developed and verified on an Intel Pentium CPU, 4 GB RAM, HDD, Windows OS; single-worker Flask/Gunicorn footprint; also verified on Redmi Note 10 Lite 6 GB RAM Android ARM64).
 
 ---
@@ -20,6 +20,7 @@
 # 1. Clone the repository and pull Git LFS model checkpoints
 git clone https://github.com/kamalakannan675/tamil-handwritten-unicode.git
 cd tamil-handwritten-unicode
+git lfs install
 git lfs pull
 
 # 2. Verify checkpoints are full binary weights (not small Git LFS pointer files)
@@ -29,26 +30,27 @@ git lfs pull
 
 Create and activate a virtual environment, then install dependencies:
 
-### Windows (PowerShell)
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-### Linux / macOS
+### Runtime Environment (`requirements.txt`)
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+```
+Installs only the dependencies required by active M1 inference, Flask routes, and TXT/DOCX/PDF exports (`torch`, `numpy`, `Pillow`, `scipy`, `matplotlib`, `fonttools`, `python-docx`, `Flask`, `gunicorn`). On Android Termux/Antigravity, follow [ANDROID_MOBILE_SETUP.md](ANDROID_MOBILE_SETUP.md) instead of overwriting Termux's prebuilt ARM64 `python-torch` / `python-numpy` packages.
+
+### Training Environment (`requirements-training.txt`)
+```bash
+python -m pip install -r requirements.txt -r requirements-training.txt
+```
+Adds training/offline evaluation packages (`sympy`, `torchvision`, `scikit-learn`, `h5py`).
+
+### Development & Test Environment (`requirements-dev.txt`)
+```bash
+python -m pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-`requirements.txt` uses PyTorch's CPU wheel index (`--extra-index-url https://download.pytorch.org/whl/cpu`) and installs Flask, Gunicorn, NumPy, Pillow, SciPy, Matplotlib, `python-docx`, `fonttools`, `reportlab`, `scikit-learn`, and `h5py`. On Android Termux/Antigravity, use [ANDROID_MOBILE_SETUP.md](ANDROID_MOBILE_SETUP.md) instead of blindly running `pip install -r requirements.txt`.
-
-### Runtime vs. Training & Optional Research Datasets
-- **Runtime Inference (Required):** Only the Git-tracked source files, `reports/tamil_ctc_char_vocab.json`, and the Git LFS production M1 checkpoints (`checkpoints/crnn/best_model_finetuned_inference_only.pt` and `checkpoints/crnn/best_model.pt`) are required to run full-page OCR and exports. (`model/checkpoints/best_model.pt` is additionally required only for the legacy isolated-character endpoint `POST /api/predict`.)
-- **M1 Training Dataset (Not Required for Inference):** `datasets/raw/tamil_word_dataset.zip` (4.77 GB IIIT-INDIC-HW Tamil Word Dataset) is excluded from GitHub (`datasets/` in `.gitignore`), is **not** included in a fresh clone, and is only needed if retraining `src/training/train_crnn.py`, running `src/inference/evaluate_crnn.py`, or running the opt-in `RUN_SLOW_ZIP_TEST=1` dataset loader test.
-- **Optional Local Research Datasets (Local-Only):** Archived datasets under `isolated_files/datasets/` (such as `data_uthcd/*.h5`, `iiit_indic_hw_uc`, and `synthetic_tamil_lines`) are excluded from GitHub clones and never required by the production web application.
+### Runtime vs. Training Datasets
+- **Runtime Inference (Required):** Only Git-tracked source files, `reports/tamil_ctc_char_vocab.json`, and the Git LFS M1 checkpoints (`checkpoints/crnn/best_model_finetuned_inference_only.pt` active default; `checkpoints/crnn/best_model.pt` base checkpoint used by M1 test suites) are needed.
+- **M1 Training Dataset (Not Required for Inference):** `datasets/raw/tamil_word_dataset.zip` (IIIT-INDIC-HW Tamil Word Dataset) is excluded from GitHub (`datasets/` in `.gitignore`), is **not** included in a fresh clone, and is only needed if retraining `src/training/train_crnn.py`, running `src/inference/evaluate_crnn.py`, or running opt-in `RUN_SLOW_ZIP_TEST=1` dataset loader tests.
+- **Legacy `/api/predict`:** The legacy 154 MB `uTHCDNet` model has been removed from this M1-only repository; `POST /api/predict` intentionally returns HTTP `503` (`LEGACY_MODEL_REMOVED`).
 
 ---
 
