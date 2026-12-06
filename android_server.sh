@@ -21,13 +21,35 @@ export PORT
 
 mkdir -p "$RUNTIME_DIR"
 
+is_expected_app_pid() {
+    local pid="$1"
+    case "$pid" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    if ! kill -0 "$pid" 2>/dev/null; then
+        return 1
+    fi
+    local cmdline=""
+    if [ -r "/proc/$pid/cmdline" ]; then
+        cmdline="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)"
+    else
+        cmdline="$(ps -p "$pid" -o args= 2>/dev/null || true)"
+    fi
+    case "$cmdline" in
+        *"app/main.py"*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 is_running() {
     if [ -f "$PID_FILE" ]; then
         local pid
-        pid="$(cat "$PID_FILE" 2>/dev/null || true)"
-        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+        pid="$(tr -d '[:space:]' < "$PID_FILE" 2>/dev/null || true)"
+        if is_expected_app_pid "$pid"; then
             return 0
         fi
+        # Stale or non-matching PID file: remove it cleanly
+        rm -f "$PID_FILE"
     fi
     return 1
 }
@@ -59,7 +81,7 @@ wait_for_health() {
 
 start_server() {
     if is_running; then
-        echo "Server already running (PID $(cat "$PID_FILE")) at http://$HOST:$PORT"
+        echo "Server already running (PID $(tr -d '[:space:]' < "$PID_FILE")) at http://$HOST:$PORT"
         return 0
     fi
 
@@ -78,20 +100,30 @@ start_server() {
     else
         echo "ERROR: Server failed health check. Recent logs:"
         tail -n 30 "$LOG_FILE" || true
+        if is_expected_app_pid "$pid"; then
+            kill "$pid" 2>/dev/null || true
+            sleep 0.3
+            kill -9 "$pid" 2>/dev/null || true
+        fi
         rm -f "$PID_FILE"
         return 1
     fi
 }
 
 stop_server() {
-    if ! is_running; then
-        rm -f "$PID_FILE"
+    if [ ! -f "$PID_FILE" ]; then
         echo "Server is not running."
         return 0
     fi
 
     local pid
-    pid="$(cat "$PID_FILE")"
+    pid="$(tr -d '[:space:]' < "$PID_FILE" 2>/dev/null || true)"
+    if ! is_expected_app_pid "$pid"; then
+        rm -f "$PID_FILE"
+        echo "Removed stale or unrelated PID file ($pid); server is not running."
+        return 0
+    fi
+
     echo "Stopping server (PID $pid)..."
     kill "$pid" 2>/dev/null || true
 
@@ -106,7 +138,9 @@ stop_server() {
         i=$((i + 1))
     done
 
-    kill -9 "$pid" 2>/dev/null || true
+    if is_expected_app_pid "$pid"; then
+        kill -9 "$pid" 2>/dev/null || true
+    fi
     rm -f "$PID_FILE"
     echo "Server stopped (forced)."
 }

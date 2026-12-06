@@ -44,9 +44,7 @@ temp/
 .DS_Store
 Thumbs.db
 
-# Checkpoints & Experiments
-model/
-outputs/experiments/
+# Archives & Temporary Outputs
 outputs/*.zip
 
 # Tamil Word Dataset & CRNN Checkpoints
@@ -59,12 +57,8 @@ checkpoints/crnn/*
 !checkpoints/crnn/tamil_ctc_char_vocab.json
 checkpoints/crnn/*.bak*
 
-# Scratch, experiments, and temporary research files
+# Scratch and temporary local files
 scratch/
-experiments/
-documentation/
-phase09.zip
-PHASE09_*
 temp_*
 *.zip
 
@@ -73,9 +67,6 @@ notebooks/kaggle_m1_phase07_line_training.ipynb
 notebooks/kaggle_u20b_numeral_restoration.ipynb
 notebooks/phase7_kaggle_full_validation.ipynb
 tests/test_u21*
-
-# Untracked one-off experiment scripts
-scripts/
 
 # Untracked reports and experimental outputs
 reports/*

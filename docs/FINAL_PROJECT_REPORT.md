@@ -28,13 +28,13 @@ Handwritten Tamil digitization requires more than recognizing isolated glyphs cl
 2. Scale to unconstrained word-level sequence recognition using **TamilCRNN M1** (`CNN + BiLSTM + CTCLoss`) trained on the **IIIT-INDIC-HW Tamil Word Dataset**.
 3. Build a dependency-light **PageSegmenter** (`NumPy` + `Pillow` + `SciPy`) capable of line/word extraction without heavy CV frameworks.
 4. Ensure standards-compliant Tamil Unicode reconstruction (`NFC`) and reliable `.txt`, `.docx`, and `.pdf` export with complex-script font shaping.
-5. Lock M1 as the authoritative production model, isolate experimental research assets locally (`isolated_files/`), and verify regression tests and GitHub synchronization.
+5. Lock M1 as the authoritative production model, isolate and remove obsolete/legacy assets cleanly from the M1-only repository, and verify regression tests and GitHub synchronization.
 
 ---
 
-## 4. Existing System
+## 4. Existing System (Historical Context)
 
-The initial system implemented **uTHCDNet** (`model/model.py`, `13,469,724` trainable parameters) trained on `data/hdf5_uTHCD_compressed.h5` (now preserved under `isolated_files/datasets/data_uthcd/`). As reported in the repository's existing experiment results (`outputs/reports/model_comparison.csv`), scaling `uTHCDNet` from the 5K baseline (`71.84%` Top-1) to full 55K light augmentation achieved `93.28%` Top-1 (`98.73%` Top-3) across the 28,080 isolated uTHCD test samples. That path remains available on `POST /api/predict` (`app/inference.py` + `model/checkpoints/best_model.pt`), but it accepts only one isolated glyph per request and lacks multi-line or multi-word page segmentation.
+The initial prototype implemented **uTHCDNet** (historically `model/model.py`, `13,469,724` trainable parameters) trained on HDF5 `uTHCD` glyphs. As recorded in historical repository benchmarks, scaling `uTHCDNet` from the 5K baseline (`71.84%` Top-1) to full 55K light augmentation achieved `93.28%` Top-1 (`98.73%` Top-3) across the 28,080 isolated uTHCD test samples, but it only classified single isolated glyphs and lacked multi-line or multi-word page segmentation. Both the legacy `uTHCDNet` code/checkpoint (`154 MB`) and archived `isolated_files/` assets have since been removed from the active M1-only repository; `POST /api/predict` is retired and returns HTTP `503` (`LEGACY_MODEL_REMOVED`) after input validation (`400`/`413`/`415`).
 
 ---
 
@@ -60,13 +60,13 @@ The system runs on Flask (`app/main.py`) served in production by Gunicorn (`guni
   - **Validation:** `11,598` word images (`val.zip` / `val.txt`)
   - **Test:** `16,184` word images (`test.zip` / `test.txt`)
   - **Total:** `103,518` word instances across `13,294` unique Tamil words (`72` unique characters + `<blank>` = `73` CTC tokens).
-- **Word-Level vs. Legacy uTHCD Separation & Clone Availability:** The IIIT-INDIC-HW dataset is a word-level dataset used to train M1 (`73` CTC tokens) for post-segmentation word recognition; it is distinct from the isolated-character **uTHCD** dataset (`156` fixed classes used by the separate `uTHCDNet` model on `/api/predict`, whose class inventory is not directly interchangeable with M1's 73-token vocabulary). Neither `datasets/raw/tamil_word_dataset.zip` nor the archived datasets under `isolated_files/datasets/` (`data/hdf5_uTHCD_*.h5`, `tamil_hw_uc.zip`, `iiit_indic_hw_uc`, `synthetic_tamil_lines`, `u20c_numeral_benchmark`, and redundant extracted folders) are included in a fresh GitHub clone.
+- **Word-Level vs. Retired Legacy uTHCD Separation & Clone Availability:** The IIIT-INDIC-HW dataset is a word-level dataset used to train M1 (`73` CTC tokens) for post-segmentation word recognition; it is distinct from the isolated-character **uTHCD** dataset (`156` fixed classes previously used by the retired `uTHCDNet` model). Neither `datasets/raw/tamil_word_dataset.zip` nor legacy uTHCD HDF5 datasets are included in a fresh GitHub clone.
 
 ---
 
 ## 8. M1 Model Architecture
 
-Implemented as `TamilCRNN` in `src/models/crnn.py` and persisted in `checkpoints/crnn/best_model.pt` (`17,421,557 bytes`, SHA-256 `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`):
+Implemented as `TamilCRNN` in `src/models/crnn.py` and persisted in `checkpoints/crnn/best_model_finetuned_inference_only.pt` (`17,425,083 bytes`, SHA-256 `04A582030B804BE8A2E1FCA3E9611195689A72B70C7325AEA29E4F08F5CFA392`) alongside the base Epoch-21 checkpoint `checkpoints/crnn/best_model.pt` (`17,421,557 bytes`, SHA-256 `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`):
 - **CNN Feature Extractor:** Four `Conv2d + BatchNorm2d + ReLU + MaxPool2d` blocks (`1 -> 64 -> 128 -> 256 -> 512`), reducing vertical height `64 -> 1` and width `W -> W/4`.
 - **Projection Layer:** `Linear(512, 256)`.
 - **Recurrent Sequence Encoder:** 2-layer Bidirectional LSTM (`input_size=256`, `hidden_size=256`, `bidirectional=True`, `dropout=0.2`).
@@ -84,24 +84,19 @@ Implemented as `TamilCRNN` in `src/models/crnn.py` and persisted in `checkpoints
 | `src/training/train_crnn.py`, `src/inference/ctc_decoder.py`, `src/inference/evaluate_crnn.py` | CTC training loop, greedy decoder, word-level CER/WER/accuracy evaluation |
 | `src/ocr/page_segmentation.py` | Otsu binarization, rule suppression, border artifact removal, line/word segmentation, preflight quality estimator |
 | `src/ocr/full_page_ocr.py` | `TamilFullPageOCR` end-to-end word crop normalization, recognition, Unicode line assembly, anomaly validator |
-| `app/main.py`, `app/unicode_converter.py`, `app/inference.py` | Flask endpoints, concurrency & memory bounds, TXT/DOCX/PDF export, legacy `/api/predict` wrapper |
-| `model/` (`model.py`, `preprocessing.py`, `unicode_mapping.py`) | Legacy 156-class `uTHCDNet` module retained for `/api/predict` |
+| `app/main.py`, `app/unicode_converter.py` | Hardened Flask endpoints, thread-safe lazy M1 loading, strict image/base64/export bounds, TXT/DOCX/PDF export, retired `503` `/api/predict` handler |
 
 ---
 
 ## 10. API Functionality
 
-The application exposes `GET /`, `GET /health`, `GET /api/health`, `POST /api/ocr/preflight`, `POST /api/ocr/document`, `GET /api/ocr/test_sample`, `POST /api/export/txt`, `POST /api/export/docx`, `POST /api/export/pdf`, and legacy `POST /api/predict`. Request schemas, status codes, `10 MB` upload caps, and JSON payloads are documented in [API_DOCUMENTATION.md](./API_DOCUMENTATION.md).
+The application exposes `GET /`, `GET /health` (liveness `200`), `GET /api/health` (readiness `200`/`503`), `POST /api/ocr/preflight`, `POST /api/ocr/document`, diagnostic-only `GET /api/ocr/test_sample` (`404 DIAGNOSTIC_DISABLED` unless debug/testing/`ENABLE_DIAGNOSTIC_ROUTES=1`), `POST /api/export/txt`, `POST /api/export/docx`, `POST /api/export/pdf`, and retired `POST /api/predict` (`400`/`413`/`415` on invalid input, `503 LEGACY_MODEL_REMOVED` otherwise). Request schemas, status codes, `10 MB` / pixel-bound upload caps, and JSON payloads are documented in [API_DOCUMENTATION.md](./API_DOCUMENTATION.md).
 
 ---
 
 ## 11. Testing and Evaluation
 
-Reported verification results across the active test suite (`tests/`, 22 files) from the previously recorded post-cleanup verification run (not re-executed during documentation audits):
-- Broad active suite (`pytest tests/ --ignore=tests/test_render_ocr_production.py -v`): **133 passed, 5 skipped, 0 failed** *(already includes `tests/test_augmentation.py`: **9 passed**)*.
-- Production integration suite (`pytest tests/test_render_ocr_production.py -v`): **10 passed, 0 failed**.
-- **Combined active suite:** **143 passed, 5 skipped, 0 failed** (`133 + 10 = 143`, without double-counting the 9 augmentation tests; 4 skips when `data/hdf5_uTHCD_compressed.h5` is absent, 1 skip unless `RUN_SLOW_ZIP_TEST=1`).
-- Production lock script `verify_production_lock.py`: **passed** in that verification run (M1 SHA-256 confirmed).
+Active tests reside in `tests/` covering Flask endpoints, input/security hardening, M1 CRNN architecture, CTC decoding, segmentation, preflight quality, full-page OCR, exports, and Android/Termux compatibility. Four PDF-rendering suites (`test_export_alignment.py`, `test_export_concurrency.py`, `test_pdf_unicode_rendering.py`, `test_render_ocr_production.py`) require `pdfplumber` and run in desktop Python environments with `cffi`/wheels installed.
 
 ---
 
@@ -124,11 +119,10 @@ Reported verification results across the active test suite (`tests/`, 22 files) 
 | **Exact Word Match Accuracy** | `92.6539%` (`0.926539`) | `91.9736%` (`0.919736`) |
 | **Average CTC Loss** | `0.063329` | `0.063609` |
 
-*Archived Source Clarification:* Validation metrics above are stored directly inside `checkpoints/crnn/best_model.pt` (`val_metrics`). The detailed split logs (`evaluation_crnn_val.json` and `evaluation_crnn_test.json`) under `isolated_files/old_reports/checkpoints_crnn/` are **local-only archived files** excluded from GitHub via `.gitignore` and are not present in a fresh GitHub clone.
+*Archived Source Clarification:* Validation metrics above are stored directly inside `checkpoints/crnn/best_model.pt` (`val_metrics`). The original full split JSON logs (`evaluation_crnn_val.json` and `evaluation_crnn_test.json`) were excluded from the clean M1-only GitHub tree and are not needed for runtime inference.
 
-### B. Legacy Isolated-Character uTHCDNet (`outputs/reports/model_comparison.csv`)
-- Baseline (5K / 5 epochs, no aug): `71.84%` Top-1 | `87.10%` Top-3 on `28,080` uTHCD test images.
-- Augmented Light Full (55K / 19 epochs): `93.28%` Top-1 | `98.73%` Top-3 (`28,080` uTHCD test images).
+### B. Retired Legacy uTHCDNet Benchmark (Historical Only)
+- Historical isolated-character benchmarks measured `71.84%` Top-1 (5K / 5 epochs, no augmentation) and `93.28%` Top-1 (`98.73%` Top-3) on `28,080` uTHCD test glyphs. Both `uTHCDNet` and its `154 MB` LFS checkpoint have since been removed from this M1-only repository.
 
 ### C. Production Verification Snapshot (`reports/phase_u13_render_ocr_production_verification_report.md`)
 - Historical live Render verification across 8 user-supplied sample documents (`sample_1.jpg` to `sample_8.jpeg`) recorded HTTP 200 OK across `/api/ocr/preflight`, `/api/ocr/document`, and TXT/DOCX/PDF export endpoints (`7.20 s – 24.10 s` document inference latency reported on Render).
@@ -137,23 +131,22 @@ Reported verification results across the active test suite (`tests/`, 22 files) 
 
 ## 13. Limitations
 
-Key limitations include sensitivity to extreme handwriting slant, page skew/shadows, and fine *pulli*/vowel-sign diacritics; reliance on heuristic projection segmentation; greedy CTC decoding without dictionary/LM correction; `512 px` horizontal width cap; 73-token vocabulary scope; slow CPU cold-start module loading; and retention of a separate legacy `/api/predict` checkpoint. See [PROJECT_LIMITATIONS.md](./PROJECT_LIMITATIONS.md).
+Key limitations include sensitivity to extreme handwriting slant, page skew/shadows, and fine *pulli*/vowel-sign diacritics; reliance on heuristic projection segmentation; greedy CTC decoding without dictionary/LM correction; `512 px` horizontal width cap; 73-token vocabulary scope; CPU cold-start module loading; and the intentionally retired `/api/predict` HTTP `503` stub. See [PROJECT_LIMITATIONS.md](./PROJECT_LIMITATIONS.md).
 
 ---
 
 ## 14. Conclusion
 
-The system fulfills its objective of delivering an inspectable, reproducible, and reliable handwritten Tamil OCR web application centered on the locked **TamilCRNN M1** model. By combining adaptive full-page layout segmentation with CTC word recognition, canonical Unicode `NFC` assembly, and multi-format export—while isolating experimental files cleanly and passing all 143 active test cases (5 explicit skips, 0 failures)—the repository is structured for academic review and maintainable deployment.
+The system fulfills its objective of delivering an inspectable, reproducible, and reliable handwritten Tamil OCR web application centered on the locked **TamilCRNN M1** model. By combining adaptive full-page layout segmentation with CTC word recognition, canonical Unicode `NFC` assembly, and multi-format export—while removing obsolete legacy `uTHCDNet` artifacts and hardening input/runtime validation—the repository is structured for academic review, Android execution, and maintainable deployment.
 
 ---
 
 ## 15. Future Improvements
 
 1. Skew/perspective rectification and connected-component line-following segmentation for slanted or multi-column handwritten sheets.
-2. Lexicon-constrained or beam-search CTC decoding with calibrated Tamil spell/diacritic post-processing (building cleanly on offline research work).
+2. Lexicon-constrained or beam-search CTC decoding with calibrated Tamil spell/diacritic post-processing.
 3. Multi-page PDF input ingestion and batch page processing.
 4. ONNX / INT8 quantization to reduce CPU cold-start memory and per-word inference latency.
-5. Eventual deprecation or consolidation of the legacy 156-class `/api/predict` weight artifact if isolated-glyph compatibility is no longer required.
 
 ---
 
@@ -161,6 +154,6 @@ The system fulfills its objective of delivering an inspectable, reproducible, an
 
 *(References verified from existing repository artifacts; no external unverified citations added.)*
 
-1. **Shaffi, N., & Hajamohideen, F.** (2021). *"uTHCD: A New Benchmarking for Tamil Handwritten OCR"*. *IEEE Access*, Vol. 9, pp. 101469–101493. DOI: `10.1109/ACCESS.2021.3096823`. *(Local PDF preserved at `research/uTHCD_A_New_Benchmarking_for_Tamil_Handwritten_OCR.pdf`.)*
-2. **IIIT-INDIC-HW Tamil Word Dataset** (`datasets/raw/tamil_word_dataset.zip`). Audited internally in `reports/dataset_audit.md` and `antigravity_files/DATASET_INVENTORY.md`.
-3. **Internal Project Technical & Verification Records:** `reports/phase_u13_render_ocr_production_verification_report.md`, `outputs/reports/model_comparison.csv`, `docs/PRODUCTION_M1_BACKUP.md`, and `docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md`.
+1. **Shaffi, N., & Hajamohideen, F.** (2021). *"uTHCD: A New Benchmarking for Tamil Handwritten OCR"*. *IEEE Access*, Vol. 9, pp. 101469–101493. DOI: `10.1109/ACCESS.2021.3096823`.
+2. **IIIT-INDIC-HW Tamil Word Dataset**. Audited internally in `reports/dataset_audit.md` and `antigravity_files/DATASET_INVENTORY.md`.
+3. **Internal Project Technical & Verification Records:** `reports/phase_u13_render_ocr_production_verification_report.md`, `docs/PRODUCTION_M1_BACKUP.md`, and `docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md`.

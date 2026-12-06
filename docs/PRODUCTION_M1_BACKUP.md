@@ -21,7 +21,7 @@ The production full-page pipeline operates in multiple stages (**M1** recognizes
 4. **Deep Sequence Recognition (`TamilCRNN M1`):** A 4-stage CNN (`1 -> 64 -> 128 -> 256 -> 512`), `Linear(512, 256)` projection, and 2-layer bidirectional LSTM (`4,350,153` trainable parameters) extract feature sequences and project to 73 CTC output classes.
 5. **CTC Greedy Decoding & Unicode Normalization:** CTC greedy collapse strips blank tokens (index `0`) and repeated labels, followed by geminate virama repair, combining-mark safety checks, and Unicode NFC normalization.
 
-*(The application also retains a separate legacy isolated-character route at `POST /api/predict` powered by `uTHCDNet` and `model/checkpoints/best_model.pt` across 156 fixed classes.)*
+*(Historical note: Earlier snapshots included a legacy isolated-character route on `POST /api/predict` powered by `uTHCDNet` across 156 fixed classes; that legacy model has since been removed from the M1-only repository and `/api/predict` returns HTTP `503 LEGACY_MODEL_REMOVED`. Active runtime inference defaults to `checkpoints/crnn/best_model_finetuned_inference_only.pt`, while the base Epoch-21 M1 checkpoint remains at `checkpoints/crnn/best_model.pt`.)*
 
 ---
 

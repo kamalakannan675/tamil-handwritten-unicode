@@ -124,22 +124,10 @@ def _get_tamil_font_properties() -> fm.FontProperties:
         return _tamil_font_prop
 
 def format_prediction_result(class_id: int, confidence: float) -> Dict[str, Any]:
-    """Formats a legacy single-character prediction into a structured response."""
-    try:
-        from model.unicode_mapping import get_unicode_char, get_unicode_codepoints
-    except ImportError as exc:
-        raise RuntimeError(
-            "Legacy uTHCDNet unicode mapping has been removed from this M1-only distribution."
-        ) from exc
-    tamil_char = get_unicode_char(class_id)
-    codepoints = get_unicode_codepoints(class_id)
-    return {
-        'class_id': int(class_id),
-        'unicode': tamil_char,
-        'codepoints': codepoints,
-        'confidence': round(float(confidence), 4),
-        'confidence_percent': round(float(confidence) * 100.0, 2)
-    }
+    """Retired legacy single-character helper (uTHCDNet 156-class model removed)."""
+    raise RuntimeError(
+        "Legacy uTHCDNet format_prediction_result() has been retired and removed from this M1-only distribution."
+    )
 
 def export_to_txt(text: str) -> io.BytesIO:
     """
@@ -288,31 +276,33 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
         lines_raw = text.replace('\r\n', '\n').replace('\r', '\n').split('\n') if text else []
 
         fig_temp = Figure(figsize=(page_width_in, page_height_in), dpi=100)
-        canvas_temp = FigureCanvasAgg(fig_temp)
-        ax_temp = fig_temp.add_axes([0, 0, 1, 1])
-        renderer = canvas_temp.get_renderer()
+        try:
+            canvas_temp = FigureCanvasAgg(fig_temp)
+            ax_temp = fig_temp.add_axes([0, 0, 1, 1])
+            renderer = canvas_temp.get_renderer()
 
-        wrapped_lines = []
-        for raw_l in lines_raw:
-            if not raw_l.strip():
-                wrapped_lines.append('')
-                continue
-            words = raw_l.split(' ')
-            current_line = []
-            for word in words:
-                test_line = ' '.join(current_line + [word])
-                t = ax_temp.text(0, 0, test_line, fontproperties=tamil_prop, fontsize=body_fontsize)
-                bbox = t.get_window_extent(renderer=renderer)
-                w_pt = bbox.width * 72.0 / 100.0
-                t.remove()
-                if w_pt <= usable_width_pt or not current_line:
-                    current_line.append(word)
-                else:
+            wrapped_lines = []
+            for raw_l in lines_raw:
+                if not raw_l.strip():
+                    wrapped_lines.append('')
+                    continue
+                words = raw_l.split(' ')
+                current_line = []
+                for word in words:
+                    test_line = ' '.join(current_line + [word])
+                    t = ax_temp.text(0, 0, test_line, fontproperties=tamil_prop, fontsize=body_fontsize)
+                    bbox = t.get_window_extent(renderer=renderer)
+                    w_pt = bbox.width * 72.0 / 100.0
+                    t.remove()
+                    if w_pt <= usable_width_pt or not current_line:
+                        current_line.append(word)
+                    else:
+                        wrapped_lines.append(' '.join(current_line))
+                        current_line = [word]
+                if current_line:
                     wrapped_lines.append(' '.join(current_line))
-                    current_line = [word]
-            if current_line:
-                wrapped_lines.append(' '.join(current_line))
-        fig_temp.clear()
+        finally:
+            fig_temp.clear()
 
         if not wrapped_lines:
             wrapped_lines = ['']
@@ -342,47 +332,49 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
         with PdfPages(buf) as pdf:
             for p_idx, page_content in enumerate(pages_lines):
                 fig = Figure(figsize=(page_width_in, page_height_in), dpi=150)
-                canvas = FigureCanvasPdf(fig)
-                ax = fig.add_axes([0, 0, 1, 1])
-                ax.set_xlim(0, page_width_in)
-                ax.set_ylim(0, page_height_in)
-                ax.axis('off')
+                try:
+                    canvas = FigureCanvasPdf(fig)
+                    ax = fig.add_axes([0, 0, 1, 1])
+                    ax.set_xlim(0, page_width_in)
+                    ax.set_ylim(0, page_height_in)
+                    ax.axis('off')
 
-                y_cursor = page_height_in - margin_top_in
+                    y_cursor = page_height_in - margin_top_in
 
-                # Document Header (First page only)
-                if p_idx == 0:
-                    ax.text(page_width_in / 2.0, y_cursor, title,
-                            ha='center', va='top', fontsize=title_fontsize, fontweight='bold',
-                            color='#0f172a', fontproperties=tamil_prop)
-                    y_cursor -= (title_fontsize * 1.3 / 72.0)
+                    # Document Header (First page only)
+                    if p_idx == 0:
+                        ax.text(page_width_in / 2.0, y_cursor, title,
+                                ha='center', va='top', fontsize=title_fontsize, fontweight='bold',
+                                color='#0f172a', fontproperties=tamil_prop)
+                        y_cursor -= (title_fontsize * 1.3 / 72.0)
 
-                    ax.text(page_width_in / 2.0, y_cursor,
-                            'Generated by Tamil Handwritten Character Recognition and Unicode Conversion System',
-                            ha='center', va='top', fontsize=sub_fontsize, fontstyle='italic',
-                            color='#64748b', family='sans-serif')
-                    y_cursor -= (sub_fontsize * 1.6 / 72.0)
+                        ax.text(page_width_in / 2.0, y_cursor,
+                                'Generated by Tamil Handwritten Character Recognition and Unicode Conversion System',
+                                ha='center', va='top', fontsize=sub_fontsize, fontstyle='italic',
+                                color='#64748b', family='sans-serif')
+                        y_cursor -= (sub_fontsize * 1.6 / 72.0)
 
-                    # Header Separator Rule
-                    ax.plot([margin_x_in, page_width_in - margin_x_in], [y_cursor, y_cursor],
-                            color='#cbd5e1', lw=0.75)
-                    y_cursor -= 0.30
+                        # Header Separator Rule
+                        ax.plot([margin_x_in, page_width_in - margin_x_in], [y_cursor, y_cursor],
+                                color='#cbd5e1', lw=0.75)
+                        y_cursor -= 0.30
 
-                # Content Lines
-                for line in page_content:
-                    if line:
-                        ax.text(margin_x_in, y_cursor, line,
-                                ha='left', va='top', fontproperties=tamil_prop,
-                                fontsize=body_fontsize, color='#0f172a')
-                    y_cursor -= line_height_in
+                    # Content Lines
+                    for line in page_content:
+                        if line:
+                            ax.text(margin_x_in, y_cursor, line,
+                                    ha='left', va='top', fontproperties=tamil_prop,
+                                    fontsize=body_fontsize, color='#0f172a')
+                        y_cursor -= line_height_in
 
-                # Footer Page Number
-                ax.text(page_width_in / 2.0, margin_bot_in / 2.0,
-                        f'Page {p_idx + 1} of {total_pages}',
-                        ha='center', va='center', fontsize=9, color='#94a3b8', family='sans-serif')
+                    # Footer Page Number
+                    ax.text(page_width_in / 2.0, margin_bot_in / 2.0,
+                            f'Page {p_idx + 1} of {total_pages}',
+                            ha='center', va='center', fontsize=9, color='#94a3b8', family='sans-serif')
 
-                pdf.savefig(fig)
-                fig.clear()
+                    pdf.savefig(fig)
+                finally:
+                    fig.clear()
 
         buf.seek(0)
         return buf

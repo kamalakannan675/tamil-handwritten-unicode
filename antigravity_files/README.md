@@ -49,5 +49,6 @@ antigravity_files/
 3. **Prompt Archival:** All new master prompts and task prompts must be saved under `antigravity_files/prompts/`.
 4. **Report Archival:** Audit reports must be saved under `antigravity_files/reports/audits/`, cleanup reports under `antigravity_files/reports/cleanup/`, and verification reports under `antigravity_files/reports/verification/`.
 5. **No Root Clutter:** Do not scatter Antigravity working documents, temporary prompts, notes, or logs across the project root.
-6. **Production Separation:** Do not move application source code (`app/`, `src/`, `model/`) or runtime configuration into `antigravity_files/`.
-7. **Zero Runtime Coupling:** Production runtime components (`app/`, `src/`, `gunicorn`, Render deployment) must never depend on files inside `antigravity_files/` or `isolated_files/`.
+6. **Production Separation:** Do not move application source code (`app/`, `src/`) or runtime configuration into `antigravity_files/`.
+7. **Zero Runtime Coupling:** Production runtime components (`app/`, `src/`, `gunicorn`, Render deployment) must never depend on files inside `antigravity_files/`.
+8. **Historical Reports Note:** Subdirectories under `antigravity_files/reports/` (`audits/`, `cleanup/`, `branch_audit/`, `model_audit/`, etc.) preserve point-in-time historical snapshots created before final M1-only cleanup and should not be treated as permission to restore removed `model/` or `isolated_files/` trees.

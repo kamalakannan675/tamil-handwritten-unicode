@@ -1,6 +1,12 @@
-# Development & Automated Testing Dependencies
-# Android/Termux: install pytest (native pkg python-pytest) & pypdfium2;
-# pdfplumber requires cryptography/cffi native build and is optional desktop-only on Android.
+# Development & Automated Testing Dependencies (Desktop / CI)
+# Android / Termux NOTE:
+#   - On Termux where platform_system may report 'Linux' rather than 'Android',
+#     do NOT run 'pip install -r requirements-dev.txt' because pdfplumber pulls
+#     cryptography/cffi native builds. Instead install native Termux pkg packages
+#     plus pure-Python tools:
+#       python -m pip install --no-deps pypdfium2
+#   - Standard Antigravity Android Python 3.14 reports platform_system == 'Android',
+#     which skips pdfplumber automatically via the marker below.
 pytest>=8.0.0
 pypdfium2>=4.0.0
 pdfplumber>=0.11.0; platform_system != "Android"

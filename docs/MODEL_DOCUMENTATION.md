@@ -69,29 +69,29 @@ Verified directly against `src/models/crnn.py` and `checkpoints/crnn/best_model.
 
 ## 4. Training & Validation Configuration
 
-Verified from `src/training/train_crnn.py`, `notebooks/kaggle_tamil_crnn_training.ipynb`, and archived M1 training artifacts in `isolated_files/old_reports/checkpoints_crnn/training_log.json`:
+Verified from `src/training/train_crnn.py`, `notebooks/kaggle_tamil_crnn_training.ipynb`, and the historical Kaggle training record:
 
 | Parameter | Verified Setting |
 |---|---|
 | **Training Dataset** | `datasets/raw/tamil_word_dataset.zip` (75,736 train / 11,598 val / 16,184 test word crops) |
 | **Loss Function** | `nn.CTCLoss(blank=0, zero_infinity=True)` |
-| **Optimizer** | `Adam` with initial learning rate `0.0005` (`training_log.json` epoch 1), `ReduceLROnPlateau` scheduler |
+| **Optimizer** | `Adam` with initial learning rate `0.0005` (historical epoch-1 log), `ReduceLROnPlateau` scheduler |
 | **Gradient Clipping** | `clip_grad_norm_(model.parameters(), 5.0)` in `train_crnn.py` |
-| **Completed Epochs** | `25` epochs (best checkpoint saved at **Epoch 21**; total recorded training time `6,734.23 s`) |
+| **Completed Epochs** | `25` epochs (best base checkpoint saved at **Epoch 21**; historical recorded training time `6,734.23 s`; subsequent fine-tuned inference-only checkpoint saved at `checkpoints/crnn/best_model_finetuned_inference_only.pt`) |
 | **Default Batch Size / Input Height** | `32` / `H = 64 px`, `max_width = 512 px` (`train_crnn.py` / `TamilWordCRNNDataset`) |
 
 ---
 
 ## 5. Word-Level Benchmark Metrics (Not Full-Page Accuracy)
 
-All metrics stored in `checkpoints/crnn/best_model.pt` (`val_metrics`) and the **local-only** archived evaluation logs under `isolated_files/old_reports/checkpoints_crnn/` (`evaluation_crnn_val.json`, `evaluation_crnn_test.json`, `training_log.json` — excluded from GitHub via `.gitignore` and not present in a fresh clone) measure **isolated word-crop recognition performance** on the **IIIT-INDIC-HW Tamil Word Dataset** (`tamil_word_dataset.zip`) splits. **These are word-level dataset metrics and must NOT be interpreted as full-page OCR accuracy**:
+Metrics stored inside the base checkpoint `checkpoints/crnn/best_model.pt` (`val_metrics`) and historical Kaggle evaluation records *(raw JSON logs were excluded from the clean M1-only distribution)* measure **isolated word-crop recognition performance** on the **IIIT-INDIC-HW Tamil Word Dataset** splits. **These are word-level dataset metrics and must NOT be interpreted as full-page OCR accuracy**:
 - **Word recognition performance (reported below):** Measured on pre-cropped dataset words.
 - **Line segmentation, word segmentation, Unicode reconstruction, and end-to-end full-page OCR performance:** Depend additionally on `PageSegmenter`, photo quality, layout geometry, and orthographic post-processing; no full-page benchmark accuracy score is claimed in the checkpoint metadata.
 
 | Split | Source Record | Samples | Avg CTC Loss | Word-Level CER | Word-Level WER | Exact Word Match Accuracy |
 |---|---|---:|---:|---:|---:|---:|
-| **Validation (`val`, Epoch 21)** | `best_model.pt` (`val_metrics`) & local `evaluation_crnn_val.json` | `11,598` | `0.063329` | `0.010057` (`1.0057%`) | `0.073461` (`7.3461%`) | `0.926539` (`92.6539%`) |
-| **Test (`test`, Epoch 21)** | Local archived `evaluation_crnn_test.json` (Kaggle run) | `16,184` | `0.063609` | `0.011254` (`1.1254%`) | `0.080264` (`8.0264%`) | `0.919736` (`91.9736%`) |
+| **Validation (`val`, Epoch 21)** | `best_model.pt` (`val_metrics`) | `11,598` | `0.063329` | `0.010057` (`1.0057%`) | `0.073461` (`7.3461%`) | `0.926539` (`92.6539%`) |
+| **Test (`test`, Epoch 21)** | Historical Kaggle evaluation record | `16,184` | `0.063609` | `0.011254` (`1.1254%`) | `0.080264` (`8.0264%`) | `0.919736` (`91.9736%`) |
 
 ---
 
@@ -102,7 +102,7 @@ All metrics stored in `checkpoints/crnn/best_model.pt` (`val_metrics`) and the *
    - Applies ink-density-gated percentile contrast stretching (`(2, 98)` if `mean(arr < 128) < 0.05` else `(5, 95)` when `p_high - p_low > 15`).
    - Scales proportionally to height `64 px`, clamping width to `[16, 512]` and rounding up to a multiple of `4`.
    - Converts to inverted `[0.0, 1.0]` float32 tensor `(1, 1, 64, W)`.
-2. **Inference:** Runs `model(tensor)` inside `torch.no_grad()` on CPU (`torch.set_num_threads(1)` under Flask).
+2. **Inference:** Runs `model(tensor)` inside `torch.inference_mode()` on CPU (`torch.set_num_threads(1)` under Flask; weights loaded with `weights_only=True`).
 3. **Greedy Decoding (`ctc_greedy_decode` in `src/inference/ctc_decoder.py`):**
    - Computes `argmax` per frame across `T = W // 4` frames.
    - Collapses adjacent identical token IDs (`if token != prev_token`) and drops `blank_idx = 0`.
@@ -111,10 +111,10 @@ All metrics stored in `checkpoints/crnn/best_model.pt` (`val_metrics`) and the *
 
 ---
 
-## 7. Known Model Limitations & Legacy Model Distinction
+## 7. Known Model Limitations & Retired Legacy Route
 
 - **Domain Gap:** Trained on clean cropped IIIT-INDIC-HW Tamil words rather than arbitrarily skewed, shadowed, or multi-column handwritten notebook photos.
 - **Decoding Strategy:** Uses greedy CTC decoding without dictionary/language-model rescoring or beam search in production; visually close pairs (e.g., *pulli* dots, `ா`/`ர` tails, or subtle short/long loops) have no contextual spell-correction.
 - **Word Width Cap:** Crops wider than `512 px` at `H = 64` are compressed horizontally to `512 px`, reducing horizontal resolution per glyph (`T = 128` time steps).
 - **Word-Level Role vs. End-to-End Full Page:** `TamilCRNN M1` is a word-crop sequence recognizer executed after `PageSegmenter` extracts word boxes; it is not a standalone end-to-end page-level model.
-- **Separate Legacy Model (`uTHCDNet`):** `POST /api/predict` loads `model/checkpoints/best_model.pt` (`uTHCDNet`, 156 fixed isolated-character classes from the separate uTHCD dataset), which is completely separate from and not interchangeable with `TamilCRNN M1`'s 73-token CTC vocabulary (`checkpoints/crnn/best_model.pt`).
+- **Retired Legacy Model (`uTHCDNet`):** The legacy 156-class `uTHCDNet` CNN (`161,649,013 bytes`) has been removed from this M1-only repository. `POST /api/predict` intentionally returns HTTP `503` (`LEGACY_MODEL_REMOVED`).

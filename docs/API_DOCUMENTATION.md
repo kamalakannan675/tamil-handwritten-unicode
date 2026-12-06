@@ -83,18 +83,19 @@ All routes documented below were inspected directly in `app/main.py`.
   }
   ```
   - `quality_status` values: `"good"` (`>= 30 px`), `"caution_low_res"` (`20..29 px`), `"severe_low_res"` (`< 20 px`), or `"no_text_detected"`.
-  - `can_proceed` is always `true` (advisory only).
+  - `can_proceed` is `true` for normal advisory results.
 - **Error Responses:**
-  - `400 Bad Request`: Empty filename, unsupported extension, missing `image` JSON key, invalid content type, or empty payload (`{"success": false, "error": "..."}`).
-  - `413 Payload Too Large`: Upload exceeds `10 MB`.
-  - Unhandled decoding/runtime exceptions inside preflight return `200 OK` with `{"success": false, "error": "Preflight analysis error: ...", "can_proceed": true}` so advisory UI failures never block OCR.
+  - `400 Bad Request`: Empty filename, unsupported extension, missing `image` JSON key, invalid content type, invalid strict base64, or empty payload (`{"success": false, "error": "..."}`).
+  - `413 Payload Too Large`: Upload exceeds `10 MB` or decoded image exceeds pixel/dimension bounds (`25,000,000` pixels / `12,000 px` edge; `"can_proceed": false`).
+  - `415 Unsupported Media Type`: Disallowed media MIME or image content bytes (`PNG`/`JPEG`/`BMP` required; `"can_proceed": false`).
+  - `200 OK` (Non-Blocking Advisory Fallback): Unreadable/corrupted image bytes inside a valid image upload return `{"success": false, "error": "Preflight analysis error: ...", "can_proceed": true}` so advisory UI failures never block OCR.
 
 ### `POST /api/ocr/document`
-- **Engine:** Production `TamilFullPageOCR` (`checkpoints/crnn/best_model.pt` + `reports/tamil_ctc_char_vocab.json`), serialized under `_ocr_processing_lock`.
+- **Engine:** Active `TamilFullPageOCR` (`checkpoints/crnn/best_model_finetuned_inference_only.pt` + `reports/tamil_ctc_char_vocab.json`), serialized under `_ocr_processing_lock` with thread-safe singleton initialization (`_ocr_init_lock`).
 - **Purpose:** Runs end-to-end page segmentation, word crop preprocessing, M1 CRNN + greedy CTC decoding, line reconstruction, and Unicode `NFC` normalization.
 - **Request Format (one of):**
   - `multipart/form-data`: file field `image` (`.png`, `.jpg`, `.jpeg`, `.bmp`).
-  - `application/json`: `{"image": "data:image/png;base64,..."}` (or raw base64 string).
+  - `application/json`: `{"image": "data:image/png;base64,..."}` (or strict raw base64 string).
 - **Success Response (`200 OK`):**
   ```json
   {
@@ -129,25 +130,23 @@ All routes documented below were inspected directly in `app/main.py`.
     "anomalies": []
   }
   ```
-- **Error & Response Behavior Breakdown:**
-  - **Successful OCR (`200 OK`):** JSON payload above with `"success": true`.
-  - **HTTP Client / Input Validation Errors (`400` / `413`):**
-    - `400 Bad Request`: Missing `image` file/field, empty filename, unsupported extension (`.png`, `.jpg`, `.jpeg`, `.bmp` only), invalid content type, or empty payload (`{"success": false, "error": "..."}`).
-    - `413 Payload Too Large`: Request body exceeds `10 MB` (`MAX_CONTENT_LENGTH`).
-  - **Application-Level OCR Errors (`200 OK`):**
-    - If `get_full_page_ocr_engine()` returns `None` (`_full_page_ocr_engine` unavailable), returns `200 OK` with `{"success": false, "error": "Full-Page OCR engine could not be initialized: ..."}`.
-    - If image decoding (`Image.open`) or `engine.process_document()` raises an unexpected exception (`except BaseException as e`), returns `200 OK` with `{"success": false, "error": "Document OCR processing error: ...", "traceback": "..."}`.
-  - *(Security Note: Returning internal `traceback` strings in production HTTP `200` error payloads on `/api/ocr/document` and `/api/ocr/test_sample` can disclose internal file paths and implementation details; this behavior should be reviewed in a separate security task and has **not** been modified in this documentation task.)*
+- **Error Status Codes:**
+  - `400 Bad Request`: Missing `image` file/field, empty filename, unsupported extension (`.png`, `.jpg`, `.jpeg`, `.bmp` only), invalid content type, invalid strict base64 encoding/padding, corrupt/unreadable image bytes, or empty payload (`{"success": false, "error": "..."}`).
+  - `413 Payload Too Large`: Request body exceeds `10 MB` (`MAX_CONTENT_LENGTH`) or image dimensions exceed pixel/dimension limits (`MAX_OCR_IMAGE_PIXELS` / `MAX_OCR_RAW_DIMENSION`).
+  - `415 Unsupported Media Type`: Unsupported decoded raster format or disallowed base64 `data:` MIME type (`{"success": false, "error": "..."}`).
+  - `503 Service Unavailable`: M1 OCR engine could not be initialized (`{"success": false, "error": "...", "error_code": "OCR_ENGINE_UNAVAILABLE"}`).
+  - `500 Internal Server Error`: Unexpected internal OCR error with sanitized public message (no tracebacks or internal filesystem paths exposed).
 
 ### `GET /api/ocr/test_sample`
-- **Engine:** Production `TamilFullPageOCR` (M1).
-- **Purpose:** Diagnostic sanity endpoint that feeds a blank white `200x64` RGB PIL image through `engine.process_document()` and reports `elapsed_sec` alongside the document JSON fields (`200 OK`). Unhandled exceptions likewise return `200 OK` with `{"success": false, "error": "...", "traceback": "..."}`.
+- **Access Control:** Enabled **only** when `app.debug`, `app.testing`, or `ENABLE_DIAGNOSTIC_ROUTES=1` is set; returns **`404 Not Found`** (`{"success": false, "error_code": "DIAGNOSTIC_DISABLED"}`) in production.
+- **Engine:** Active `TamilFullPageOCR` (M1).
+- **Purpose:** Diagnostic sanity endpoint that feeds a blank white `200x64` RGB PIL image through `engine.process_document()` and reports `elapsed_sec` alongside the document JSON fields (`200 OK`; `503` if engine unavailable; `500` on unexpected error).
 
 ---
 
 ## 3. Document Export Endpoints
 
-All three export endpoints read `text` from JSON (`{"text": "..."}`) or form data (`text=...`). If `text` is missing or empty, they return `400 Bad Request` (`{"error": "No text provided for export"}`).
+All three export endpoints read `text` from a JSON object (`{"text": "..."}`) or form data (`text=...`). Non-object JSON payloads, non-string `text`, or empty/whitespace-only `text` return `400 Bad Request`; text exceeding `MAX_EXPORT_TEXT_CHARS` (`500,000` characters by default) returns `413 Payload Too Large`.
 
 > [!NOTE]
 > **Download Filename Distinction (Backend vs. Browser UI):** Direct HTTP callers receive `Content-Disposition` filenames returned by `app/main.py` (`tamil_recognized_text.txt`, `tamil_recognized_text.docx`, `tamil_recognized_text.pdf`). When triggered from the web UI (`app/static/js/app.js` `triggerExport()`), the frontend creates an `<a download=...>` element that overrides the saved browser filename to `tamil_handwritten_ocr.txt`, `tamil_handwritten_ocr.docx`, or `tamil_handwritten_ocr.pdf`.
@@ -166,38 +165,15 @@ All three export endpoints read `text` from JSON (`{"text": "..."}`) or form dat
 
 ---
 
-## 4. Legacy Isolated-Character Endpoint (`uTHCDNet`)
+## 4. Retired Legacy Endpoint (`POST /api/predict`)
 
 ### `POST /api/predict`
-- **Engine:** Legacy `OCRInferenceEngine` (`app/inference.py`), loading `model/checkpoints/best_model.pt` (`uTHCDNet` CNN, `156` classes). **Does not use `TamilCRNN M1` or `PageSegmenter`.**
-- **Purpose:** Classifies a single handwritten glyph image (or base64 canvas drawing) into top-1 and top-3 Tamil Unicode characters.
-- **Request Format (one of):**
-  - `multipart/form-data`: file field `image` (`.png`, `.jpg`, `.jpeg`, `.bmp`).
-  - `application/json`: `{"image": "data:image/png;base64,..."}`.
-- **Success Response (`200 OK`):**
+- **Status:** **RETIRED.** The legacy 156-class `uTHCDNet` model and `model/` package were removed from this M1-only repository.
+- **Behavior:** Validates malformed inputs first (`400 Bad Request` for missing/corrupt/bad-extension/bad-base64 inputs, `413` for oversized/pixel-bomb uploads, `415` for unsupported media bytes), and for valid images returns **HTTP `503 Service Unavailable`**:
   ```json
   {
-    "success": true,
-    "prediction": {
-      "class_id": 15,
-      "unicode": "க",
-      "codepoints": "U+0B95",
-      "confidence": 0.965,
-      "confidence_percent": 96.5
-    },
-    "top3": [
-      {
-        "class_id": 15,
-        "unicode": "க",
-        "codepoints": "U+0B95",
-        "confidence": 0.965,
-        "confidence_percent": 96.5,
-        "rank": 1
-      }
-    ]
+    "success": false,
+    "error": "Legacy uTHCDNet 156-class character classification is unavailable because the legacy model has been removed from this M1-only distribution. Use POST /api/ocr/document for active M1 full-page OCR.",
+    "error_code": "LEGACY_MODEL_REMOVED"
   }
   ```
-- **Error Responses:**
-  - `400 Bad Request`: Empty/unsupported/corrupted image, invalid base64, or unsupported content type (`{"success": false, "error": "..."}`).
-  - `413 Payload Too Large`: Upload exceeds `10 MB`.
-  - `500 Internal Server Error`: Legacy model unavailable or unexpected inference failure (`{"success": false, "error": "..."}`).

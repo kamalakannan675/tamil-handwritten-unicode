@@ -29,38 +29,37 @@ Automating handwritten Tamil transcription lowers manual data-entry effort for s
 
 ---
 
-## 4. Existing System (Baseline Isolated Character Recognition)
+## 4. Historical System (Retired Isolated Character Recognition)
 
-The first phase of the project implemented a pure isolated-character classifier (`uTHCDNet` in `model/model.py`) inspired by the uTHCD benchmark (*IEEE Access*, 2021):
-- Recognizes a **single pre-cropped handwritten Tamil glyph** normalized into a `64 x 64` grayscale tensor.
-- Classifies the image into one of **156 fixed Tamil character classes** defined in `model/unicode_mapping.py`.
-- Remains accessible in the codebase exclusively via the legacy `POST /api/predict` API route (`app/inference.py` + `model/checkpoints/best_model.pt`).
+The first phase of the project implemented an isolated-character classifier (`uTHCDNet`, historically in `model/model.py`) inspired by the uTHCD benchmark (*IEEE Access*, 2021):
+- Recognized a **single pre-cropped handwritten Tamil glyph** normalized into a `64 x 64` grayscale tensor across **156 fixed classes**.
+- Has since been **removed** from this M1-only repository (`app/inference.py`, `model/`, and its `154 MB` checkpoint were deleted during final M1 cleanup); `POST /api/predict` validates input cleanly (`400`/`413`/`415`) and returns HTTP `503` (`LEGACY_MODEL_REMOVED`).
 
-### Limitations of the Existing Isolated-Character System
-1. **Single-glyph constraint:** The isolated classifier expects exactly one handwritten character per input image and cannot process multi-word lines or full-page documents.
-2. **No layout analysis:** It provides no binarization cleanup, horizontal rule suppression, line segmentation, or word segmentation.
-3. **Fixed class taxonomy:** Any symbol outside the 156 fixed classes—or any unsegmented word crop—cannot be transcribed sequentially.
+### Limitations of the Isolated-Character Approach
+1. **Single-glyph constraint:** The isolated classifier expected exactly one handwritten character per input image and could not process multi-word lines or full-page documents.
+2. **No layout analysis:** It provided no binarization cleanup, horizontal rule suppression, line segmentation, or word segmentation.
+3. **Fixed class taxonomy:** Any symbol outside the 156 fixed classes—or any unsegmented word crop—could not be transcribed sequentially.
 
 ---
 
-## 5. Proposed System (Full-Page TamilCRNN M1 Pipeline)
+## 5. Active Production System (Full-Page TamilCRNN M1 Pipeline)
 
 To move from single-character classification to practical handwritten document transcription, the production OCR system decouples **layout segmentation** from **sequence recognition**:
 1. **Page & Layout Segmentation (`src/ocr/page_segmentation.py`):** Binarizes uploaded document photos using Otsu thresholding, suppresses ruled-paper horizontal lines, filters scanner/finger boundary artifacts, segments text lines via horizontal projection + valley refinement, computes bounded non-overlapping vertical crops, and segments words via height-adaptive horizontal gap thresholds that avoid splitting detached Tamil combining marks.
-2. **Sequence Recognition (`src/models/crnn.py` + `checkpoints/crnn/best_model.pt`):** Each segmented word crop is scaled proportionally to height `64 px` (`width` clamped to `[16, 512]`, aligned to a multiple of `4`), contrast-normalized, and decoded character-by-character by **TamilCRNN M1** (4-stage CNN + `Linear(512, 256)` projection + 2-layer BiLSTM with `dropout=0.2` + CTC head over 73 character/blank tokens; **M1 operates at the word-crop level after layout segmentation, not end-to-end on unsegmented pages**).
+2. **Sequence Recognition (`src/models/crnn.py` + `checkpoints/crnn/best_model_finetuned_inference_only.pt`):** Each segmented word crop is scaled proportionally to height `64 px` (`width` clamped to `[16, 512]`, aligned to a multiple of `4`), contrast-normalized, and decoded character-by-character by **TamilCRNN M1** (4-stage CNN + `Linear(512, 256)` projection + 2-layer BiLSTM with `dropout=0.2` + CTC head over 73 character/blank tokens; **M1 operates at the word-crop level after layout segmentation, not end-to-end on unsegmented pages**). Base Epoch-21 weights remain archived at `checkpoints/crnn/best_model.pt`.
 3. **Tamil Unicode Post-Processing (`src/ocr/full_page_ocr.py`):** Repairs geminate virama edge cases (`repair_geminate_virama`), prevents leading combining marks from creating orphaned spaces during line assembly (`assemble_line_words`), normalizes output to canonical Unicode `NFC`, and performs non-destructive orthographic anomaly inspection (`validate_tamil_unicode_sequence`).
 4. **Interactive Web Application & Document Export (`app/main.py`, `app/unicode_converter.py`):** Users upload full-page photographs via browser drag-and-drop, receive a non-blocking preflight resolution advisory, run OCR, edit the resulting Tamil Unicode text inline, copy to clipboard, or export to UTF-8 `.txt`, `.docx` (`Nirmala UI` OpenXML complex-script metadata), and `.pdf` (bundled `NotoSansTamil-Regular.ttf` with HarfBuzz shaping and `ToUnicode` CMap repair).
 
-### Isolated Character Recognition vs. Full-Page Handwritten Tamil OCR
+### Retired Isolated-Character Path vs. Active Full-Page Handwritten Tamil OCR
 
-| Aspect | Legacy Isolated-Character Path (`/api/predict`) | Production Full-Page M1 Path (`/api/ocr/document`) |
+| Aspect | Retired Path (`/api/predict`) | Production Full-Page M1 Path (`/api/ocr/document`) |
 |---|---|---|
-| **Model Architecture** | `uTHCDNet` CNN (`model/model.py`, 13.47M params) | `TamilCRNN M1` CNN + BiLSTM + CTC (`src/models/crnn.py`, 4.35M params) |
-| **Checkpoint** | `model/checkpoints/best_model.pt` | `checkpoints/crnn/best_model.pt` |
-| **Output Space** | 156 fixed isolated character classes | Variable-length Tamil Unicode word sequences (73 CTC tokens) |
-| **Input Expected** | Single centered glyph image | Multi-line handwritten page/document image (`.png`, `.jpg`, `.jpeg`, `.bmp`) |
-| **Layout Analysis** | None (single bounding-box crop) | Otsu binarization, rule removal, line & word segmentation |
-| **Status in Web UI** | Backend API route retained for compatibility | Primary web interface workflow (`/` $\to$ `/api/ocr/preflight` & `/api/ocr/document`) |
+| **Model Architecture** | `uTHCDNet` CNN (Removed) | `TamilCRNN M1` CNN + BiLSTM + CTC (`src/models/crnn.py`, 4.35M params) |
+| **Checkpoint** | Removed (`154 MB` legacy model deleted) | `checkpoints/crnn/best_model_finetuned_inference_only.pt` (base: `best_model.pt`) |
+| **Output Space** | Historically 156 fixed isolated classes | Variable-length Tamil Unicode word sequences (73 CTC tokens) |
+| **Input Expected** | N/A (`400`/`413`/`415` validation, then `503`) | Multi-line handwritten page/document image (`.png`, `.jpg`, `.jpeg`, `.bmp`) |
+| **Layout Analysis** | None | Otsu binarization, rule removal, line & word segmentation |
+| **Status in Web UI** | Retired (`503 LEGACY_MODEL_REMOVED`) | Primary web interface workflow (`/` -> `/api/ocr/preflight` & `/api/ocr/document`) |
 
 ---
 
