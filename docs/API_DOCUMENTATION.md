@@ -86,13 +86,13 @@ All routes documented below were inspected directly in `app/main.py`.
   - `can_proceed` is `true` for normal advisory results.
 - **Error Responses:**
   - `400 Bad Request`: Empty filename, unsupported extension, missing `image` JSON key, invalid content type, invalid strict base64, or empty payload (`{"success": false, "error": "..."}`).
-  - `413 Payload Too Large`: Upload exceeds `10 MB` or decoded image exceeds pixel/dimension bounds (`25,000,000` pixels / `12,000 px` edge; `"can_proceed": false`).
+  - `413 Payload Too Large`: Upload exceeds `10 MB`, edge exceeds `MAX_OCR_RAW_DIMENSION` (`12,000 px`), PNG/BMP exceeds `MAX_OCR_IMAGE_PIXELS` (`25,000,000`), or raw JPEG exceeds `MAX_OCR_JPEG_RAW_PIXELS` (`100,000,000`) / fails post-draft pixel bounds (`"can_proceed": false`).
   - `415 Unsupported Media Type`: Disallowed media MIME or image content bytes (`PNG`/`JPEG`/`BMP` required; `"can_proceed": false`).
   - `200 OK` (Non-Blocking Advisory Fallback): Unreadable/corrupted image bytes inside a valid image upload return `{"success": false, "error": "Preflight analysis error: ...", "can_proceed": true}` so advisory UI failures never block OCR.
 
 ### `POST /api/ocr/document`
 - **Engine:** Active `TamilFullPageOCR` (`checkpoints/crnn/best_model_finetuned_inference_only.pt` + `reports/tamil_ctc_char_vocab.json`), serialized under `_ocr_processing_lock` with thread-safe singleton initialization (`_ocr_init_lock`).
-- **Purpose:** Runs end-to-end page segmentation, word crop preprocessing, M1 CRNN + greedy CTC decoding, line reconstruction, and Unicode `NFC` normalization.
+- **Purpose:** Runs memory-aware image preparation (libjpeg `Image.draft()` DCT downsampling for large 600 DPI JPEGs up to `100 MP` down into the `25 MP` decoded budget, EXIF transposition, and `LANCZOS` resize to `MAX_OCR_IMAGE_DIMENSION = 2200`), followed by page segmentation, word crop preprocessing, M1 CRNN + greedy CTC decoding, line reconstruction, and Unicode `NFC` normalization.
 - **Request Format (one of):**
   - `multipart/form-data`: file field `image` (`.png`, `.jpg`, `.jpeg`, `.bmp`).
   - `application/json`: `{"image": "data:image/png;base64,..."}` (or strict raw base64 string).
@@ -103,7 +103,19 @@ All routes documented below were inspected directly in `app/main.py`.
     "full_text": "தமிழ் ...",
     "total_lines": 3,
     "total_words": 11,
-    "image_size": [1170, 2532],
+    "image_size": [1556, 2200],
+    "image_optimization": {
+      "format": "JPEG",
+      "original_size": [4960, 7014],
+      "decoded_size": [2480, 3507],
+      "prepared_size": [1556, 2200],
+      "original_pixels": 34789440,
+      "decoded_pixels": 8697360,
+      "prepared_pixels": 3423200,
+      "jpeg_draft_divisor": 2,
+      "resized_for_ocr": true,
+      "optimized": true
+    },
     "lines": [
       {
         "line_idx": 0,
@@ -132,7 +144,7 @@ All routes documented below were inspected directly in `app/main.py`.
   ```
 - **Error Status Codes:**
   - `400 Bad Request`: Missing `image` file/field, empty filename, unsupported extension (`.png`, `.jpg`, `.jpeg`, `.bmp` only), invalid content type, invalid strict base64 encoding/padding, corrupt/unreadable image bytes, or empty payload (`{"success": false, "error": "..."}`).
-  - `413 Payload Too Large`: Request body exceeds `10 MB` (`MAX_CONTENT_LENGTH`) or image dimensions exceed pixel/dimension limits (`MAX_OCR_IMAGE_PIXELS` / `MAX_OCR_RAW_DIMENSION`).
+  - `413 Payload Too Large`: Request body exceeds `10 MB` (`MAX_CONTENT_LENGTH`), raw edge exceeds `MAX_OCR_RAW_DIMENSION` (`12,000 px`), PNG/BMP exceeds `MAX_OCR_IMAGE_PIXELS` (`25,000,000`), or raw JPEG exceeds `MAX_OCR_JPEG_RAW_PIXELS` (`100,000,000`).
   - `415 Unsupported Media Type`: Unsupported decoded raster format or disallowed base64 `data:` MIME type (`{"success": false, "error": "..."}`).
   - `503 Service Unavailable`: M1 OCR engine could not be initialized (`{"success": false, "error": "...", "error_code": "OCR_ENGINE_UNAVAILABLE"}`).
   - `500 Internal Server Error`: Unexpected internal OCR error with sanitized public message (no tracebacks or internal filesystem paths exposed).

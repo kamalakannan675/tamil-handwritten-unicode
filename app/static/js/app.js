@@ -170,7 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function runPreflightCheck(file) {
-        setStatusNote('Checking image readability...');
+        setStatusNote('Checking image readability and optimizing resolution if needed...');
+        let keptStatusMsg = '';
         try {
             const formData = new FormData();
             formData.append('image', file);
@@ -178,9 +179,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST',
                 body: formData
             });
-            if (!response.ok) return;
-            const data = await response.json();
-            if (!data.success) return;
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (_) {
+                data = null;
+            }
+            if (!response.ok) {
+                if ((response.status === 413 || response.status === 415) && data && data.error) {
+                    showError(data.error);
+                }
+                return;
+            }
+            if (!data || !data.success) return;
+
+            const opt = data.image_optimization;
+            if (opt && opt.optimized && Array.isArray(opt.original_size) && Array.isArray(opt.prepared_size)) {
+                keptStatusMsg = `High-resolution ${opt.format || 'image'} optimized safely (${opt.original_size[0]}×${opt.original_size[1]} → ${opt.prepared_size[0]}×${opt.prepared_size[1]}).`;
+            }
 
             if (data.quality_status === 'severe_low_res') {
                 showPreflight(
@@ -204,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Advisory pre-flight check should never block normal OCR execution
             console.debug('Pre-flight check skipped:', e);
         } finally {
-            setStatusNote('');
+            setStatusNote(keptStatusMsg);
         }
     }
 
@@ -243,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setLoading(true);
         hideError();
-        setStatusNote('Segmenting lines and recognizing Tamil handwriting on device...');
+        setStatusNote('Optimizing image, segmenting lines, and recognizing Tamil handwriting...');
 
         const formData = new FormData();
         formData.append('image', selectedFile);
@@ -268,7 +284,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             displayResults(data);
-            setStatusNote(`Done: ${data.total_lines || 0} line(s), ${data.total_words || 0} word(s).`);
+            const opt = data.image_optimization;
+            const optSuffix = (opt && opt.optimized && Array.isArray(opt.original_size) && Array.isArray(opt.prepared_size))
+                ? ` (optimized ${opt.original_size[0]}×${opt.original_size[1]} → ${opt.prepared_size[0]}×${opt.prepared_size[1]})`
+                : '';
+            setStatusNote(`Done: ${data.total_lines || 0} line(s), ${data.total_words || 0} word(s)${optSuffix}.`);
         } catch (err) {
             setStatusNote('');
             showError(err.message || 'An error occurred during recognition.');

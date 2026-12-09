@@ -37,9 +37,11 @@ import app.main as main_mod
 from app.main import (
     MAX_EXPORT_TEXT_CHARS,
     MAX_OCR_IMAGE_DIMENSION,
+    MAX_OCR_JPEG_RAW_PIXELS,
     _PayloadTooLargeError,
     _UnsupportedMediaError,
     _decode_and_prepare_image,
+    _decode_and_prepare_image_with_meta,
     _parse_float_env,
     _parse_int_env,
     _reset_ocr_engine_state,
@@ -353,6 +355,161 @@ class TestExportEnvAndEdgeCases(unittest.TestCase):
         resp_wide = self.client.post('/api/ocr/document', data={'image': (wbuf, 'wide.png')})
         self.assertEqual(resp_wide.status_code, 200)
         self.assertTrue(resp_wide.get_json()['success'])
+
+
+class TestHighRes600DpiAndUploadSecurity(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        crop_path = os.path.join(ROOT, 'outputs', 'verification', 'val_crops', 'val_correct_6_val_7.jpg')
+        page = Image.new('RGB', (4960, 7014), (250, 249, 245))
+        if os.path.exists(crop_path):
+            with Image.open(crop_path) as crop_im:
+                crop_rgb = crop_im.convert('RGB')
+                tw = max(120, int(round(crop_rgb.width * 240 / max(1, crop_rgb.height))))
+                scaled = crop_rgb.resize((tw, 240), Image.Resampling.LANCZOS)
+                page.paste(scaled, (600, 900))
+                scaled.close()
+                crop_rgb.close()
+        buf = io.BytesIO()
+        page.save(buf, format='JPEG', quality=85, dpi=(600, 600))
+        page.close()
+        cls.scan_600dpi_bytes = buf.getvalue()
+
+    def setUp(self):
+        app.testing = True
+        self.client = app.test_client()
+
+    def tearDown(self):
+        _reset_ocr_engine_state()
+
+    def test_600dpi_34mp_jpeg_draft_downsampled_and_ocr_e2e(self):
+        self.assertLess(len(self.scan_600dpi_bytes), 10 * 1024 * 1024)
+        pil_img, fmt, orig_size, meta = _decode_and_prepare_image_with_meta(self.scan_600dpi_bytes)
+        try:
+            self.assertEqual(fmt, 'JPEG')
+            self.assertEqual(orig_size, (4960, 7014))
+            self.assertEqual(meta['original_pixels'], 34_789_440)
+            self.assertGreaterEqual(meta['jpeg_draft_divisor'], 2)
+            self.assertLessEqual(meta['decoded_pixels'], 25_000_000)
+            self.assertEqual(pil_img.size, (1556, 2200))
+            self.assertEqual(pil_img.mode, 'RGB')
+            self.assertTrue(meta['optimized'])
+            orig_ratio = orig_size[0] / float(orig_size[1])
+            prep_ratio = pil_img.width / float(pil_img.height)
+            self.assertAlmostEqual(orig_ratio, prep_ratio, places=2)
+        finally:
+            pil_img.close()
+
+        # End-to-end /api/ocr/preflight -> 200 with image_optimization
+        pre_resp = self.client.post(
+            '/api/ocr/preflight',
+            data={'image': (io.BytesIO(self.scan_600dpi_bytes), 'scan_600dpi.jpg')},
+            content_type='multipart/form-data',
+        )
+        self.assertEqual(pre_resp.status_code, 200)
+        pre_json = pre_resp.get_json()
+        self.assertTrue(pre_json['success'])
+        self.assertTrue(pre_json['image_optimization']['optimized'])
+        self.assertEqual(pre_json['image_optimization']['prepared_size'], [1556, 2200])
+
+        # End-to-end /api/ocr/document -> 200 with Tamil OCR text
+        doc_resp = self.client.post(
+            '/api/ocr/document',
+            data={'image': (io.BytesIO(self.scan_600dpi_bytes), 'scan_600dpi.jpg')},
+            content_type='multipart/form-data',
+        )
+        self.assertEqual(doc_resp.status_code, 200)
+        doc_json = doc_resp.get_json()
+        self.assertTrue(doc_json['success'])
+        self.assertEqual(doc_json['image_optimization']['original_size'], [4960, 7014])
+        self.assertEqual(doc_json['image_optimization']['prepared_size'], [1556, 2200])
+        self.assertGreaterEqual(doc_json['total_lines'], 1)
+        self.assertTrue(len(doc_json['full_text'].strip()) > 0)
+
+    def test_exif_orientation_preserved_on_normal_and_600dpi_jpeg(self):
+        # 7014x4960 stored landscape with EXIF Orientation=6 (rotate 90 CW -> portrait 1556x2200)
+        raw_page = Image.new('RGB', (7014, 4960), (255, 255, 255))
+        exif = Image.Exif()
+        exif[274] = 6
+        buf = io.BytesIO()
+        raw_page.save(buf, format='JPEG', quality=75, exif=exif.tobytes())
+        raw_page.close()
+
+        prepared, fmt, _, meta = _decode_and_prepare_image_with_meta(buf.getvalue())
+        try:
+            self.assertEqual(fmt, 'JPEG')
+            self.assertGreaterEqual(meta['jpeg_draft_divisor'], 2)
+            # After EXIF transpose, height must be 2200 and width 1556 (portrait)
+            self.assertEqual(prepared.size, (1556, 2200))
+        finally:
+            prepared.close()
+
+    def test_extreme_jpeg_bomb_header_and_byte_limit_blocked_with_413(self):
+        # Synthesize a tiny valid SOF0 JPEG header claiming 11000 x 11000 = 121 MP (> 100 MP cap)
+        tiny_jpg = io.BytesIO()
+        Image.new('RGB', (16, 16), (255, 255, 255)).save(tiny_jpg, format='JPEG')
+        raw = bytearray(tiny_jpg.getvalue())
+        sof0_idx = raw.find(b'\xff\xc0')
+        self.assertGreater(sof0_idx, 0)
+        raw[sof0_idx + 5:sof0_idx + 9] = struct.pack('>HH', 11000, 11000)
+        with self.assertRaises(_PayloadTooLargeError):
+            _decode_and_prepare_image(bytes(raw))
+
+        # Byte upload exceeding MAX_CONTENT_LENGTH (10 MB) -> 413
+        too_many_bytes = b'\x89PNG\r\n\x1a\n' + (b'\x00' * (10 * 1024 * 1024 + 64))
+        resp = self.client.post(
+            '/api/ocr/document',
+            data={'image': (io.BytesIO(too_many_bytes), 'huge.png')},
+            content_type='multipart/form-data',
+        )
+        self.assertEqual(resp.status_code, 413)
+
+    def test_invalid_headers_and_unmodified_normal_image_metadata(self):
+        # Truncated JPEG header -> 400 on /api/ocr/document
+        bad_jpg = b'\xff\xd8\xff\xe0\x00\x10JFIF_CORRUPT'
+        bad_resp = self.client.post(
+            '/api/ocr/document',
+            data={'image': (io.BytesIO(bad_jpg), 'broken.jpg')},
+            content_type='multipart/form-data',
+        )
+        self.assertEqual(bad_resp.status_code, 400)
+
+        # Normal small BMP should report optimized=False (never falsely claims optimization)
+        bmp_buf = io.BytesIO()
+        Image.new('RGB', (300, 180), (255, 255, 255)).save(bmp_buf, format='BMP')
+        prep, fmt, orig_size, meta = _decode_and_prepare_image_with_meta(bmp_buf.getvalue())
+        try:
+            self.assertEqual(fmt, 'BMP')
+            self.assertEqual(orig_size, (300, 180))
+            self.assertFalse(meta['optimized'])
+            self.assertEqual(meta['jpeg_draft_divisor'], 1)
+        finally:
+            prep.close()
+
+    def test_concurrent_preflight_uploads_safe(self):
+        statuses = []
+        lock = threading.Lock()
+        barrier = threading.Barrier(4)
+
+        def worker():
+            client = app.test_client()
+            barrier.wait()
+            resp = client.post(
+                '/api/ocr/preflight',
+                data={'image': (io.BytesIO(self.scan_600dpi_bytes), 'concurrent_600dpi.jpg')},
+                content_type='multipart/form-data',
+            )
+            with lock:
+                statuses.append((resp.status_code, bool(resp.get_json().get('success'))))
+
+        threads = [threading.Thread(target=worker) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        self.assertEqual(len(statuses), 4)
+        self.assertTrue(all(code == 200 and ok for code, ok in statuses), statuses)
 
 
 if __name__ == '__main__':

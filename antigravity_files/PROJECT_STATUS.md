@@ -15,7 +15,7 @@
    - Legacy `uTHCDNet` (`model/`, `app/inference.py`, `154 MB` LFS checkpoint) and temporary `isolated_files/` archive have been permanently removed from `main`.
    - `POST /api/predict` is retired (`400`/`413`/`415` on invalid input, HTTP `503 LEGACY_MODEL_REMOVED` otherwise).
 2. **Runtime & Security Hardening Applied:**
-   - `app/main.py`: Pre-decompression pixel/dimension/format checks (`413`/`415`), strict base64 validation, thread-safe lazy M1 initialization with failure cooldown, `/api/health` readiness `503` when engine unavailable, diagnostic gating (`404 DIAGNOSTIC_DISABLED`) on `/api/ocr/test_sample`, export JSON/text bounds (`400`/`413`), and resilient environment parsing.
+   - `app/main.py` & `app/static/js/app.js`: Pre-decompression pixel/dimension/format checks (`413`/`415`), memory-aware JPEG `Image.draft()` DCT downsampling for 600 DPI scans up to `100 MP` raw pixels within `25 MP` decoded budget (PNG/BMP strictly capped at `25 MP`), verified `image_optimization` UI feedback, strict base64 validation, thread-safe lazy M1 initialization with cooldown, `/api/health` readiness `503`, diagnostic gating on `/api/ocr/test_sample`, export JSON/text bounds (`400`/`413`), and resilient environment parsing.
    - `src/ocr/full_page_ocr.py`: Enforced `torch.load(..., weights_only=True)`.
    - `app/unicode_converter.py`: Retired `format_prediction_result()` without legacy `model.*` imports; wrapped PDF matplotlib figures in `try/finally` cleanup.
    - `android_server.sh` & `gunicorn.conf.py`: Verified PID process identity (`app/main.py`) before stop/status checks and validated `PORT` bounds.

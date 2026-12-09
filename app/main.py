@@ -121,10 +121,11 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'bmp'}
 ALLOWED_IMAGE_FORMATS = {'PNG', 'JPEG', 'BMP'}
 MAX_OCR_IMAGE_DIMENSION = _parse_int_env('MAX_OCR_IMAGE_DIMENSION', 2200, 800, 8000)
 MAX_OCR_IMAGE_PIXELS = _parse_int_env('MAX_OCR_IMAGE_PIXELS', 25_000_000, 1_000_000, 89_478_485)
+MAX_OCR_JPEG_RAW_PIXELS = _parse_int_env('MAX_OCR_JPEG_RAW_PIXELS', 100_000_000, MAX_OCR_IMAGE_PIXELS, 200_000_000)
 MAX_OCR_RAW_DIMENSION = _parse_int_env('MAX_OCR_RAW_DIMENSION', 12000, 1000, 30000)
 MAX_EXPORT_TEXT_CHARS = _parse_int_env('MAX_EXPORT_TEXT_CHARS', 500_000, 1000, 5_000_000)
 OCR_INIT_RETRY_COOLDOWN_SEC = _parse_float_env('OCR_INIT_RETRY_COOLDOWN_SEC', 5.0, 0.0, 300.0)
-Image.MAX_IMAGE_PIXELS = MAX_OCR_IMAGE_PIXELS
+Image.MAX_IMAGE_PIXELS = max(MAX_OCR_IMAGE_PIXELS, MAX_OCR_JPEG_RAW_PIXELS // 2)
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
@@ -156,20 +157,59 @@ def _is_diagnostic_routes_enabled() -> bool:
     return bool(app.debug or app.testing or _resolve_bool_env('ENABLE_DIAGNOSTIC_ROUTES', False))
 
 
-def _decode_and_prepare_image(image_bytes: bytes, max_dim: int = MAX_OCR_IMAGE_DIMENSION) -> tuple:
+def _compute_jpeg_draft_divisor(
+    orig_w: int,
+    orig_h: int,
+    max_dim: int,
+    max_pixels: int,
+):
     """
-    Validate header format/dimensions BEFORE full pixel decompression to block
-    decompression bombs, normalize EXIF orientation, composite alpha onto white,
-    and downscale oversized mobile camera images cleanly.
+    Pick the largest libjpeg DCT power-of-two divisor (1, 2, 4, 8) that keeps
+    decoded pixels <= max_pixels while preserving edge >= min(max_dim, orig_edge)
+    whenever possible. Returns None if even 1/8 exceeds max_pixels.
+    """
+    safe_divisors = [
+        d for d in (1, 2, 4, 8)
+        if ((orig_w + d - 1) // d) * ((orig_h + d - 1) // d) <= max_pixels
+    ]
+    if not safe_divisors:
+        return None
+    desired_min_edge = min(max_dim, max(orig_w, orig_h))
+    eligible_ge = [
+        d for d in safe_divisors
+        if max((orig_w + d - 1) // d, (orig_h + d - 1) // d) >= desired_min_edge
+    ]
+    return max(eligible_ge) if eligible_ge else min(safe_divisors)
+
+
+def _decode_and_prepare_image_with_meta(
+    image_bytes: bytes,
+    max_dim: int = MAX_OCR_IMAGE_DIMENSION,
+) -> tuple:
+    """
+    Validate header format/dimensions BEFORE full pixel decompression, use
+    decoder-level libjpeg Image.draft() downscaling for legitimate high-res JPEGs
+    (such as 600 DPI scans) within strict memory caps, normalize EXIF orientation,
+    composite alpha onto white, and resize cleanly with LANCZOS.
+
+    Returns:
+        (pil_img, img_format, orig_size, optimization_meta)
     """
     max_bytes = app.config.get('MAX_CONTENT_LENGTH', 10 * 1024 * 1024)
     if len(image_bytes) > max_bytes:
         raise _PayloadTooLargeError(f"Uploaded image exceeds maximum limit of {max_bytes // (1024 * 1024)} MB.")
 
-    with warnings.catch_warnings():
-        warnings.simplefilter('error', Image.DecompressionBombWarning)
-        try:
-            with Image.open(io.BytesIO(image_bytes)) as raw_img:
+    draft_divisor = 1
+    decoded_size = None
+    try:
+        with io.BytesIO(image_bytes) as img_buf:
+            # Inspect header safely without warning abort on high-res scans eligible for JPEG draft(),
+            # while DecompressionBombError remains enabled for extreme bomb headers.
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore', Image.DecompressionBombWarning)
+                raw_img = Image.open(img_buf)
+
+            with raw_img:
                 img_format = (raw_img.format or 'UNKNOWN').upper()
                 if img_format not in ALLOWED_IMAGE_FORMATS:
                     raise _UnsupportedMediaError(
@@ -178,13 +218,50 @@ def _decode_and_prepare_image(image_bytes: bytes, max_dim: int = MAX_OCR_IMAGE_D
                 orig_w, orig_h = raw_img.size
                 if orig_w <= 0 or orig_h <= 0:
                     raise _BadImageError("Image has invalid zero or negative dimensions.")
-                if (orig_w * orig_h) > MAX_OCR_IMAGE_PIXELS or max(orig_w, orig_h) > MAX_OCR_RAW_DIMENSION:
+                if max(orig_w, orig_h) > MAX_OCR_RAW_DIMENSION:
                     raise _PayloadTooLargeError(
-                        f"Image dimensions ({orig_w}x{orig_h}) exceed maximum allowed pixel budget "
-                        f"({MAX_OCR_IMAGE_PIXELS} pixels / {MAX_OCR_RAW_DIMENSION} px edge)."
+                        f"Image edge ({max(orig_w, orig_h)} px) exceeds maximum allowed limit "
+                        f"({MAX_OCR_RAW_DIMENSION} px)."
                     )
 
-                raw_img.load()
+                orig_pixels = orig_w * orig_h
+                if img_format == 'JPEG':
+                    if orig_pixels > MAX_OCR_JPEG_RAW_PIXELS:
+                        raise _PayloadTooLargeError(
+                            f"JPEG dimensions ({orig_w}x{orig_h}, {orig_pixels} pixels) exceed maximum raw "
+                            f"limit ({MAX_OCR_JPEG_RAW_PIXELS} pixels)."
+                        )
+                    if orig_pixels > MAX_OCR_IMAGE_PIXELS or max(orig_w, orig_h) > max_dim:
+                        chosen_d = _compute_jpeg_draft_divisor(orig_w, orig_h, max_dim, MAX_OCR_IMAGE_PIXELS)
+                        if chosen_d is None:
+                            raise _PayloadTooLargeError(
+                                f"JPEG dimensions ({orig_w}x{orig_h}) exceed decoded pixel budget "
+                                f"({MAX_OCR_IMAGE_PIXELS} pixels) even at maximum decoder downsampling."
+                            )
+                        if chosen_d > 1:
+                            draft_mode = 'L' if raw_img.mode == 'L' else 'RGB'
+                            raw_img.draft(draft_mode, (max(1, orig_w // chosen_d), max(1, orig_h // chosen_d)))
+                            draft_divisor = chosen_d
+                else:
+                    # PNG and BMP do not support decoder-level DCT downsampling; enforce strict pixel limit pre-load.
+                    if orig_pixels > MAX_OCR_IMAGE_PIXELS:
+                        raise _PayloadTooLargeError(
+                            f"{img_format} dimensions ({orig_w}x{orig_h}, {orig_pixels} pixels) exceed maximum "
+                            f"decoded pixel budget ({MAX_OCR_IMAGE_PIXELS} pixels)."
+                        )
+
+                dec_w, dec_h = raw_img.size
+                decoded_size = (dec_w, dec_h)
+                if (dec_w * dec_h) > MAX_OCR_IMAGE_PIXELS or max(dec_w, dec_h) > MAX_OCR_RAW_DIMENSION:
+                    raise _PayloadTooLargeError(
+                        f"Decoded image dimensions ({dec_w}x{dec_h}) exceed maximum allowed pixel budget "
+                        f"({MAX_OCR_IMAGE_PIXELS} pixels)."
+                    )
+
+                with warnings.catch_warnings():
+                    warnings.simplefilter('error', Image.DecompressionBombWarning)
+                    raw_img.load()
+
                 transposed = ImageOps.exif_transpose(raw_img)
                 try:
                     post_w, post_h = transposed.size
@@ -213,14 +290,15 @@ def _decode_and_prepare_image(image_bytes: bytes, max_dim: int = MAX_OCR_IMAGE_D
                 finally:
                     if transposed is not raw_img:
                         transposed.close()
-        except (_PayloadTooLargeError, _UnsupportedMediaError, _BadImageError):
-            raise
-        except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
-            raise _PayloadTooLargeError(f"Image exceeds safe decompression limit: {exc}") from exc
-        except Exception as exc:
-            raise _BadImageError(f"Corrupted or unreadable image file: {exc}") from exc
+    except (_PayloadTooLargeError, _UnsupportedMediaError, _BadImageError):
+        raise
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+        raise _PayloadTooLargeError(f"Image exceeds safe decompression limit: {exc}") from exc
+    except Exception as exc:
+        raise _BadImageError(f"Corrupted or unreadable image file: {exc}") from exc
 
-    orig_size = pil_img.size
+    orig_size = (orig_w, orig_h)
+    resized_for_ocr = False
     if max(pil_img.width, pil_img.height) > max_dim:
         scale = max_dim / float(max(pil_img.width, pil_img.height))
         new_w = max(1, int(round(pil_img.width * scale)))
@@ -228,6 +306,27 @@ def _decode_and_prepare_image(image_bytes: bytes, max_dim: int = MAX_OCR_IMAGE_D
         resized = pil_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
         pil_img.close()
         pil_img = resized
+        resized_for_ocr = True
+
+    prepared_size = pil_img.size
+    opt_meta = {
+        'format': img_format,
+        'original_size': list(orig_size),
+        'decoded_size': list(decoded_size or orig_size),
+        'prepared_size': list(prepared_size),
+        'original_pixels': int(orig_size[0] * orig_size[1]),
+        'decoded_pixels': int((decoded_size or orig_size)[0] * (decoded_size or orig_size)[1]),
+        'prepared_pixels': int(prepared_size[0] * prepared_size[1]),
+        'jpeg_draft_divisor': int(draft_divisor),
+        'resized_for_ocr': bool(resized_for_ocr),
+        'optimized': bool(draft_divisor > 1 or resized_for_ocr),
+    }
+    return pil_img, img_format, orig_size, opt_meta
+
+
+def _decode_and_prepare_image(image_bytes: bytes, max_dim: int = MAX_OCR_IMAGE_DIMENSION) -> tuple:
+    """Backward-compatible wrapper returning (pil_img, img_format, orig_size)."""
+    pil_img, img_format, orig_size, _ = _decode_and_prepare_image_with_meta(image_bytes, max_dim=max_dim)
     return pil_img, img_format, orig_size
 
 
@@ -516,7 +615,7 @@ def ocr_preflight():
 
         stage = 'image_decode'
         try:
-            pil_img, img_format, orig_size = _decode_and_prepare_image(image_bytes)
+            pil_img, img_format, orig_size, opt_meta = _decode_and_prepare_image_with_meta(image_bytes)
         except _PayloadTooLargeError as e:
             return jsonify({
                 'success': False,
@@ -539,6 +638,7 @@ def ocr_preflight():
 
         app.logger.info(
             f"[{req_id}] Image decoded: format={img_format}, orig_size={orig_size}, "
+            f"decoded_size={tuple(opt_meta['decoded_size'])}, draft_div=1/{opt_meta['jpeg_draft_divisor']}, "
             f"prepared_size={pil_img.size}, bytes={len(image_bytes)}"
         )
 
@@ -556,6 +656,7 @@ def ocr_preflight():
             assessment = segmenter.assess_image_quality(pil_img)
         dt_assess = time.time() - t_assess
         assessment['success'] = True
+        assessment['image_optimization'] = opt_meta
 
         dt_total = time.time() - t0
         app.logger.info(
@@ -603,7 +704,7 @@ def ocr_document():
 
         stage = 'image_decode'
         try:
-            pil_img, img_format, orig_size = _decode_and_prepare_image(image_bytes)
+            pil_img, img_format, orig_size, opt_meta = _decode_and_prepare_image_with_meta(image_bytes)
         except _PayloadTooLargeError as e:
             return jsonify({'success': False, 'error': _sanitize_public_error(e)}), 413
         except _UnsupportedMediaError as e:
@@ -613,6 +714,7 @@ def ocr_document():
 
         app.logger.info(
             f"[{req_id}] Image decoded: format={img_format}, orig_size={orig_size}, "
+            f"decoded_size={tuple(opt_meta['decoded_size'])}, draft_div=1/{opt_meta['jpeg_draft_divisor']}, "
             f"prepared_size={pil_img.size}, bytes={len(image_bytes)}"
         )
 
@@ -631,6 +733,7 @@ def ocr_document():
             result = engine.process_document(pil_img)
         dt_ocr = time.time() - t_ocr
         result['success'] = True
+        result['image_optimization'] = opt_meta
 
         dt_total = time.time() - t0
         app.logger.info(
