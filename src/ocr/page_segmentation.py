@@ -377,7 +377,7 @@ def segment_lines(binary: np.ndarray,
     if max_val < 2.0:
         return [(0, h)]
 
-    blank_thresh = max(1.0, max_val * 0.03)
+    blank_thresh = max(1.0, max_val * 0.015)
 
     # 1. Coarse bands separated by whitespace
     raw_bands = []
@@ -396,9 +396,9 @@ def segment_lines(binary: np.ndarray,
     if in_band and (h - start_y) >= min_line_height:
         raw_bands.append((start_y, h))
 
-    # 2. Refinement pass: for any tall band, check for multiple peaks separated by valleys
+    # 2. Refinement pass: cap smoothing window so full-page scans (h ~ 2200px) do not blur 20-35px valleys
     final_lines = []
-    win = max(3, int(h * 0.02))
+    win = max(3, min(9, int(h * 0.02)))
     kernel = np.ones(win) / float(win)
     smoothed = np.convolve(proj, kernel, mode='same')
 
@@ -407,11 +407,11 @@ def segment_lines(binary: np.ndarray,
         band_smoothed = smoothed[by1:by2]
         band_max = np.max(band_smoothed)
 
-        min_dist = max(8, int(band_h * 0.30))
+        min_dist = max(8, min(40, int(band_h * 0.25)))
         peaks = []
         for y_rel in range(1, band_h - 1):
             val = band_smoothed[y_rel]
-            if val > (band_max * 0.18) and val >= band_smoothed[y_rel - 1] and val >= band_smoothed[y_rel + 1]:
+            if val > (band_max * 0.20) and val >= band_smoothed[y_rel - 1] and val >= band_smoothed[y_rel + 1]:
                 if not peaks or (y_rel - peaks[-1]) >= min_dist:
                     peaks.append(y_rel)
                 elif val > band_smoothed[peaks[-1]]:
@@ -425,7 +425,7 @@ def segment_lines(binary: np.ndarray,
             v_val = band_smoothed[v_rel]
             p1_val = band_smoothed[p1]
             p2_val = band_smoothed[p2]
-            if v_val < 0.65 * min(p1_val, p2_val):
+            if v_val < 0.58 * min(p1_val, p2_val):
                 valid_valleys.append(by1 + v_rel)
 
         if not valid_valleys:
@@ -563,9 +563,10 @@ def segment_words_in_line(line_binary: np.ndarray,
         end_x = w - blank_counter
         segments.append((start_x, end_x))
 
-    # Merge tiny sub-character fragments (< effective_min_word) into adjacent words
-    # to guarantee combining vowel marks / pulli dots are never isolated,
-    # while preserving words that have width >= effective_min_word and clear whitespace separation.
+    # Merge nearby sub-character fragments (< effective_min_word) into adjacent words
+    # so detached pulli/kombu marks remain attached, while NEVER stretching a distant
+    # stray noise speck across wide blank whitespace.
+    max_fragment_gap = max(effective_space_gap * 2, int(round(line_h * 0.65)))
     merged_words = []
     for (sx, ex) in segments:
         seg_w = ex - sx
@@ -576,13 +577,27 @@ def segment_words_in_line(line_binary: np.ndarray,
             prev_w = prev_ex - prev_sx
             gap_to_prev = sx - prev_ex
 
-            # Merge if gap is smaller than word gap threshold, OR if either segment is a sub-character fragment
-            if gap_to_prev < effective_space_gap or seg_w < effective_min_word or prev_w < effective_min_word:
+            if gap_to_prev < effective_space_gap or (
+                gap_to_prev <= max_fragment_gap and (seg_w < effective_min_word or prev_w < effective_min_word)
+            ):
                 merged_words[-1][1] = ex
             else:
                 merged_words.append([sx, ex])
 
-    result_boxes = [(int(b[0]), int(b[1])) for b in merged_words if (b[1] - b[0]) >= 8]
+    result_boxes = []
+    for m_idx, (sx, ex) in enumerate(merged_words):
+        bw = ex - sx
+        if bw < 8:
+            continue
+        if bw < effective_min_word:
+            seg_fg = int(np.sum(line_binary[:, sx:ex]))
+            seg_h_rows = int(np.sum(np.sum(line_binary[:, sx:ex], axis=1) > 0))
+            gap_prev = (sx - merged_words[m_idx - 1][1]) if m_idx > 0 else 9999
+            gap_next = (merged_words[m_idx + 1][0] - ex) if m_idx + 1 < len(merged_words) else 9999
+            isolated_far = (gap_prev > max_fragment_gap and gap_next > max_fragment_gap)
+            if seg_h_rows <= 4 and (isolated_far or seg_fg <= max(12, int(round(line_h * 0.25)))):
+                continue
+        result_boxes.append((int(sx), int(ex)))
 
     # Fallback: if no word segments found but line contains foreground strokes
     if not result_boxes and np.sum(line_binary) > 10:
@@ -591,6 +606,79 @@ def segment_words_in_line(line_binary: np.ndarray,
             result_boxes.append((int(active_cols[0]), int(active_cols[-1]) + 1))
 
     return result_boxes
+
+
+def _annotate_paragraph_boundaries(
+    result_lines: List[Dict[str, Any]],
+    binary: np.ndarray,
+    page_width: int,
+) -> None:
+    """
+    Populate 'starts_paragraph', 'paragraph_idx', and 'y_centroid' on segmented lines
+    using weighted baseline centroid pitch, preceding short line ends, and margin shifts.
+    """
+    if not result_lines:
+        return
+
+    proj = np.sum(binary, axis=1).astype(np.float32) if binary.size > 0 else np.zeros((0,), dtype=np.float32)
+    cys: List[float] = []
+    for line in result_lines:
+        x, y, w, h = line['bbox']
+        y1 = max(0, int(y))
+        y2 = min(len(proj), y1 + max(1, int(h)))
+        if y2 > y1 and float(np.sum(proj[y1:y2])) > 0.0:
+            rows = np.arange(y1, y2, dtype=np.float32)
+            cy = float(np.sum(rows * proj[y1:y2]) / np.sum(proj[y1:y2]))
+        else:
+            cy = float(y + h * 0.5)
+        line['y_centroid'] = round(cy, 2)
+        cys.append(cy)
+
+    if len(result_lines) == 1:
+        result_lines[0]['starts_paragraph'] = True
+        result_lines[0]['paragraph_idx'] = 0
+        return
+
+    pitches = [cys[k + 1] - cys[k] for k in range(len(cys) - 1)]
+    med_pitch = float(np.median(pitches)) if pitches else 1.0
+    widths = [l['bbox'][2] for l in result_lines]
+    body_w = float(np.percentile(widths, 75)) if widths else 1.0
+    lefts = [l['bbox'][0] for l in result_lines if l['bbox'][2] >= 0.45 * body_w] or [l['bbox'][0] for l in result_lines]
+    body_left = float(np.percentile(lefts, 25))
+    med_line_h = float(np.median([l['bbox'][3] for l in result_lines]))
+
+    para_idx = 0
+    for k, line in enumerate(result_lines):
+        if k == 0:
+            line['starts_paragraph'] = True
+            line['paragraph_idx'] = 0
+            continue
+
+        prev = result_lines[k - 1]
+        pitch_before = cys[k] - cys[k - 1]
+        prev_w = prev['bbox'][2]
+        prev_x1 = prev['bbox'][0]
+        cur_x1 = line['bbox'][0]
+        cur_w = line['bbox'][2]
+
+        wide_gap = pitch_before > max(med_pitch * 1.24, med_pitch + max(14.0, 0.20 * med_line_h))
+        short_prev_break = (
+            prev_w < 0.72 * body_w
+            and (pitch_before > 1.03 * med_pitch or (cur_x1 - body_left) >= 0.45 * med_line_h)
+        )
+        # Centered heading -> first body line, or right-aligned standalone signature -> break
+        is_signature_drop = (cur_w < 0.45 * body_w and cur_x1 > page_width * 0.50 and wide_gap)
+        margin_return = (
+            (prev_x1 - cur_x1) >= 0.65 * med_line_h
+            and prev_w < 0.60 * body_w
+            and cur_x1 <= body_left + 0.35 * med_line_h
+        )
+        starts_new = bool(wide_gap or short_prev_break or is_signature_drop or margin_return)
+        if starts_new:
+            para_idx += 1
+        line['starts_paragraph'] = starts_new
+        line['paragraph_idx'] = para_idx
+
 
 class PageSegmenter:
     """
@@ -616,7 +704,9 @@ class PageSegmenter:
             List of Line dictionaries, each containing:
             - 'line_idx': int
             - 'bbox': (x, y, w, h)
-            - 'words': List of Word dicts with 'word_idx', 'bbox', 'crop' (PIL Image)
+            - 'starts_paragraph': bool
+            - 'paragraph_idx': int
+            - 'words': List of Word dicts with 'word_idx', 'bbox', 'crop' (PIL Image), 'binary_mask'
         """
         raw_binary = binarize_image(pil_image)
         binary = filter_horizontal_rules(raw_binary)
@@ -665,22 +755,25 @@ class PageSegmenter:
                 crop_x2 = min(pil_image.width, x2 + pad_x)
 
                 word_crop = pil_image.crop((crop_x1, crop_y1, crop_x2, crop_y2)).copy()
+                word_bin = binary[crop_y1:crop_y2, crop_x1:crop_x2].copy()
 
                 line_words.append({
                     'word_idx': word_idx,
                     'bbox': [int(crop_x1), int(crop_y1), int(crop_x2 - crop_x1), int(crop_y2 - crop_y1)],
-                    'crop': word_crop
+                    'crop': word_crop,
+                    'binary_mask': word_bin,
                 })
 
             if line_words:
                 min_w_x1 = min(w['bbox'][0] for w in line_words)
                 max_w_x2 = max(w['bbox'][0] + w['bbox'][2] for w in line_words)
                 result_lines.append({
-                    'line_idx': line_idx,
+                    'line_idx': len(result_lines),
                     'bbox': [int(min_w_x1), int(y1), int(max_w_x2 - min_w_x1), int(y2 - y1)],
                     'words': line_words
                 })
 
+        _annotate_paragraph_boundaries(result_lines, binary, pil_image.width)
         return result_lines
 
     def assess_image_quality(self, pil_image: Image.Image) -> Dict[str, Any]:

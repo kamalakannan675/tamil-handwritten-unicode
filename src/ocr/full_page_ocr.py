@@ -26,6 +26,7 @@ from src.data.vocab import TamilCTCCharacterVocabulary, TAMIL_COMBINING_MARKS, r
 from src.models.crnn import TamilCRNN
 from src.inference.ctc_decoder import ctc_greedy_decode, compute_ctc_word_confidence
 from src.ocr.page_segmentation import PageSegmenter, otsu_threshold
+from src.ocr.punctuation import analyze_word_crop_punctuation, restore_tamil_punctuation
 
 # Tamil Unicode Codepoint Sets for Non-Destructive Advisory Validation
 TAMIL_INDEPENDENT_VOWELS = set(range(0x0B85, 0x0B95))  # அ to ஔ
@@ -446,23 +447,82 @@ class TamilFullPageOCR:
         # 1. Page Layout and Line/Word Segmentation
         segmented_lines = self.segmenter.process_page(page_img)
         
-        full_text_lines = []
         structured_lines = []
         total_words_count = 0
         all_min_confs = []
         uncertain_words_count = 0
+        recognized_punctuation = []
         
-        # 2. Sequential Word Recognition
-        for line in segmented_lines:
+        # 2. Sequential Word Recognition (+ Stage A visual punctuation detection)
+        for line_pos, line in enumerate(segmented_lines):
             line_words = []
             line_raw_tokens = []
+            line_h = max(1, int(line['bbox'][3]))
             
             for word_item in line['words']:
                 crop = word_item['crop']
-                detailed = self.recognize_word_crop_detailed(crop)
-                recognized_word = detailed['text']
-                conf_meta = detailed['confidence']
-                
+                word_bin = word_item.pop('binary_mask', None)
+                punct_info = analyze_word_crop_punctuation(word_bin, line_h) if word_bin is not None else {
+                    'leading_punct': '',
+                    'trailing_punct': '',
+                    'standalone_punct': None,
+                    'stem_x1': 0,
+                    'stem_x2': crop.width,
+                    'detected_marks': [],
+                }
+
+                if punct_info.get('standalone_punct'):
+                    standalone = punct_info['standalone_punct']
+                    recognized_word = standalone
+                    detailed = {
+                        'raw_ctc_text': standalone,
+                        'repaired_text': standalone,
+                        'text': standalone,
+                        'repair_applied': False,
+                        'confidence': {
+                            'min_char_prob': 1.0,
+                            'mean_char_prob': 1.0,
+                            'min_margin': 1.0,
+                            'uncertain': False,
+                            'char_confidences': [],
+                        },
+                        'uncertain': False,
+                        'anomalies': [],
+                    }
+                    conf_meta = detailed['confidence']
+                else:
+                    sx1 = max(0, int(punct_info.get('stem_x1', 0)))
+                    sx2 = min(crop.width, int(punct_info.get('stem_x2', crop.width)))
+                    trimmed_crop = None
+                    try:
+                        if (sx1 > 0 or sx2 < crop.width) and (sx2 - sx1) >= 10:
+                            trimmed_crop = crop.crop((sx1, 0, sx2, crop.height))
+                            ocr_input = trimmed_crop
+                        else:
+                            ocr_input = crop
+                        detailed = self.recognize_word_crop_detailed(ocr_input)
+                    finally:
+                        if trimmed_crop is not None:
+                            trimmed_crop.close()
+
+                    stem_text = detailed['text']
+                    lead_p = punct_info.get('leading_punct', '')
+                    trail_p = punct_info.get('trailing_punct', '')
+                    if stem_text:
+                        recognized_word = f"{lead_p}{stem_text}{trail_p}"
+                    else:
+                        recognized_word = f"{lead_p}{trail_p}".strip()
+                    conf_meta = detailed['confidence']
+
+                if punct_info.get('detected_marks'):
+                    for mk in punct_info['detected_marks']:
+                        recognized_punctuation.append({
+                            'line_idx': int(line['line_idx']),
+                            'word_idx': int(word_item['word_idx']),
+                            'word': recognized_word,
+                            **mk,
+                        })
+
                 word_info = {
                     'word_idx': word_item['word_idx'],
                     'bbox': word_item['bbox'],
@@ -476,6 +536,8 @@ class TamilFullPageOCR:
                     'uncertain': detailed['uncertain'],
                     'anomalies': detailed['anomalies'],
                 }
+                if punct_info.get('detected_marks'):
+                    word_info['recognized_punctuation'] = punct_info['detected_marks']
                 if debug:
                     word_info['crop_size'] = list(crop.size)
                     word_info['char_confidences'] = conf_meta['char_confidences']
@@ -507,14 +569,13 @@ class TamilFullPageOCR:
 
             # Assemble line with combining-mark safety and NFC normalization
             line_str = self.assemble_line_words(line_raw_tokens)
-            if line_str:
-                full_text_lines.append(line_str)
-                
             line_anomalies = validate_tamil_unicode_sequence(line_str)
             line_data = {
                 'line_idx': line['line_idx'],
                 'bbox': line['bbox'],
                 'line_text': line_str,
+                'starts_paragraph': bool(line.get('starts_paragraph', line_pos == 0)),
+                'paragraph_idx': int(line.get('paragraph_idx', 0)),
                 'words': line_words,
                 'anomalies': line_anomalies,
                 'uncertain_words': sum(1 for w in line_words if w.get('uncertain')),
@@ -522,8 +583,25 @@ class TamilFullPageOCR:
             if line_fusion_events:
                 line_data['fusion_events'] = line_fusion_events
             structured_lines.append(line_data)
-            
-        assembled_full_text = "\n".join(full_text_lines)
+
+        # Assemble paragraph-structured original OCR text preserving '\n\n' at detected paragraph breaks
+        para_blocks: List[str] = []
+        current_para_lines: List[str] = []
+        for sl in structured_lines:
+            ltext = sl['line_text']
+            if not ltext:
+                continue
+            if sl['starts_paragraph'] and current_para_lines:
+                para_blocks.append('\n'.join(current_para_lines))
+                current_para_lines = [ltext]
+            else:
+                current_para_lines.append(ltext)
+        if current_para_lines:
+            para_blocks.append('\n'.join(current_para_lines))
+        assembled_full_text = unicodedata.normalize('NFC', '\n\n'.join(para_blocks))
+
+        # Stage B: Optional contextual Tamil punctuation restoration (keeps original_text separate)
+        restoration = restore_tamil_punctuation(assembled_full_text, structured_lines=structured_lines)
         
         # Attach lightweight quality assessment computed directly from segmented lines
         # (avoids redundant full-page re-binarization and re-segmentation on large images)
@@ -580,6 +658,8 @@ class TamilFullPageOCR:
         mean_word_conf = round(float(np.mean(all_min_confs)), 4) if all_min_confs else None
         result = {
             'full_text': assembled_full_text,
+            'original_text': assembled_full_text,
+            'enhanced_text': restoration['enhanced_text'],
             'total_lines': len(structured_lines),
             'total_words': sum(len(sl['words']) for sl in structured_lines),
             'lines': structured_lines,
@@ -588,6 +668,13 @@ class TamilFullPageOCR:
             'anomalies': doc_anomalies,
             'uncertain_words_count': int(uncertain_words_count),
             'mean_word_confidence': mean_word_conf,
+            'recognized_punctuation': recognized_punctuation,
+            'punctuation_restoration': {
+                'handwritten_count': len(recognized_punctuation),
+                'handwritten_marks': recognized_punctuation,
+                'restored_count': restoration['restored_count'],
+                'restored_marks': restoration['restored_marks'],
+            },
             'enhanced_segmentation': self.enhanced_segmentation,
             'enhanced_preprocessing': self.enhanced_preprocessing,
             'confidence_disclaimer': (

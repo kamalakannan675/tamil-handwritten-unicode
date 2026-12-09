@@ -55,11 +55,11 @@ flowchart TD
 ## 3. Component-by-Component Breakdown
 
 ### A. Frontend (`app/templates/`, `app/static/`)
-- **`app/templates/index.html` & `app/static/css/style.css`:** Single-page mobile-friendly workspace (drag-and-drop & rear camera capture, preview panel, `#preflight-alert` banner, editable Tamil textarea, line/word/character stat counters, Copy/TXT/DOCX/PDF actions, offline bundled `NotoSansTamil-Regular.ttf`).
+- **`app/templates/index.html` & `app/static/css/style.css`:** Single-page mobile-friendly workspace with one unified **Upload Image** control (`<input type="file" accept="image/*,.png,.jpg,.jpeg,.bmp">`), preview/replace/remove controls, `#preflight-alert` banner, **Original OCR Text** vs **Punctuation-Enhanced Text** toggle above `#tamil-editor`, line/word/character stat counters, Copy/TXT/DOCX/PDF actions, and offline bundled `NotoSansTamil-Regular.ttf`.
 - **`app/static/js/app.js`:**
-  - Enforces client-side extension (`image/png`, `image/jpeg`, `image/jpg`, `image/bmp`) and `10 MB` size limits before previewing the image.
-  - Automatically triggers non-blocking `POST /api/ocr/preflight` upon file selection to warn on `severe_low_res`, `caution_low_res`, or `no_text_detected` without blocking OCR.
-  - Submits `FormData` to `POST /api/ocr/document`, displays `total_lines`, `total_words`, `char` count, and `full_text` inside `#tamil-editor` for optional manual editing, and triggers blob downloads from `/api/export/{txt,docx,pdf}`.
+  - Enforces client-side extension/MIME (`PNG`, `JPG`, `JPEG`, `BMP`) and `10 MB` size limits before previewing and safely replacing selected images.
+  - Automatically triggers non-blocking `POST /api/ocr/preflight` upon file selection to display verified scan optimization stats, surface `413`/`415` rejections cleanly, or warn on low-resolution/empty captures.
+  - Submits `FormData` to `POST /api/ocr/document`, maintains separate edit buffers for `original` and `enhanced` versions so toggling never discards manual edits, updates counters dynamically, and exports `#tamil-editor.value` via `/api/export/{txt,docx,pdf}`.
 
 ### B. Backend Runtime, Security & Concurrency (`app/main.py`, `gunicorn.conf.py`, `android_server.sh`)
 - **Local, Android & WSGI Server Configuration:** Local Flask runs (`python app/main.py` and `bash android_server.sh start`) default to `127.0.0.1:8000` (overridable via `HOST` / `PORT`). Production containers launch `gunicorn app.main:app --config gunicorn.conf.py` (`0.0.0.0:$PORT`, `PORT` defaults to `10000`, `workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, `max_requests = 0`).
@@ -75,32 +75,24 @@ flowchart TD
 
 ### C. Page, Line, and Word Segmentation (`src/ocr/page_segmentation.py`)
 `PageSegmenter` operates exclusively with NumPy, Pillow, and SciPy (`scipy.ndimage.label` imported lazily inside `_label_components`):
-1. **Binarization (`otsu_threshold`, `binarize_image`):** Converts input to grayscale and applies global Otsu thresholding (with safety clamping for skewed low-variance backgrounds) to create binary foreground (`1 = ink`, `0 = background`).
-2. **Horizontal Rule Suppression (`filter_horizontal_rules`):** Suppresses wide continuous horizontal ruled-paper lines while preserving genuine text ink. `detect_interline_rule_rows` additionally records rule y-coordinates so line crops do not leak across notebook rules.
-3. **Boundary Artifact Removal (`filter_boundary_artifacts`):** Labels connected components on the border and removes solid border blobs (e.g., fingers/shadows touching page edges, solid blobs with `area >= 1000`, `box_w >= 30`, `box_h >= 30`, `solidity >= min_solidity`, or smooth low-Laplacian-variance edge shadows).
-4. **Line Segmentation (`segment_lines`):** Computes row-wise foreground projections, detects coarse line bands (`min_line_height = 12` default), and runs a smoothed valley-splitting refinement pass to separate touching multi-line bands where a deep valley (`< 0.65 * min(p1, p2)`) separates distinct peaks.
-5. **Bounded Line Cropping (`compute_bounded_line_crop_y`):** Adds vertical padding (`round(0.18 * line_h)`, capped at half the gap to neighboring lines and clamped at detected `rule_rows`), guaranteeing zero vertical overlap with adjacent lines while retaining ascenders, *pulli* dots, and descenders.
-6. **Word Segmentation (`segment_words_in_line`):** Projects columns vertically (`col_thresh = max(0.0, h * 0.03)`), groups ink columns using a dynamic inter-word space gap `max(7, round(line_h * 0.18))`, and merges sub-character fragments narrower than `max(12, round(line_h * 0.22))` into adjacent words so detached Tamil *pulli* or *kombu* marks are not separated into standalone tokens. Applies horizontal crop padding `pad_x = max(3, round(line_h * 0.10))`.
-7. **Quality Assessment (`assess_image_quality`):** Estimates `line_count`, `line_heights`, and `median_line_height` without word segmentation or neural inference:
-   - `good`: `median_line_height >= 30.0`
-   - `caution_low_res`: `20.0 <= median_line_height < 30.0`
-   - `severe_low_res`: `< 20.0`
-   - `no_text_detected`: foreground `< 25` pixels or zero valid lines.
+1. **Binarization (`otsu_threshold`, `binarize_image`):** Converts input to grayscale and applies global Otsu thresholding to create binary foreground (`1 = ink`, `0 = background`).
+2. **Horizontal Rule Suppression (`filter_horizontal_rules`, `filter_thick_horizontal_rules`):** Suppresses horizontal notebook ruled lines while preserving text ink. `detect_interline_rule_rows` additionally records rule y-coordinates in inter-line gaps.
+3. **Boundary Artifact Removal (`filter_boundary_artifacts`):** Labels connected components on the border and removes solid border blobs or smooth edge shadows while preserving thin Tamil strokes.
+4. **Line Segmentation (`segment_lines`):** Computes row-wise foreground projections (`blank_thresh = max(1.0, max_val * 0.015)`) and refines touching-line bands using a bounded `3..9 px` smoothing window (`min(9, ...)` so `2200 px` pages never wash out `20-35 px` valleys).
+5. **Bounded Line Cropping (`compute_bounded_line_crop_y`):** Adds vertical padding (`round(0.18 * line_h)`, capped at half the gap to neighboring lines and clamped at detected `rule_rows`), guaranteeing zero vertical overlap across adjacent line crops.
+6. **Word Segmentation (`segment_words_in_line`):** Projects columns vertically, groups ink columns using adaptive height-scaled inter-word gap thresholds, merges nearby detached Tamil marks without stretching isolated stray edge smudges across wide blank paper, and annotates `starts_paragraph` / `paragraph_idx` via `_annotate_paragraph_boundaries()`.
+7. **Quality Assessment (`assess_image_quality`):** Estimates `line_count`, `line_heights`, and `median_line_height` without word segmentation or neural inference (`good`, `caution_low_res`, `severe_low_res`, `no_text_detected`).
 
-### D. Word Preprocessing, M1 Inference & CTC Decoding (`src/ocr/full_page_ocr.py`, `src/models/crnn.py`, `src/inference/ctc_decoder.py`)
-1. **Word Crop Preprocessing (`preprocess_word_crop`):**
-   - Converts crop to `'L'` grayscale.
-   - Applies ink-density-gated adaptive percentile contrast stretching: `(2, 98)` percentile stretch if `mean(arr < 128) < 0.05`, otherwise `(5, 95)` percentile stretch whenever `(p_high - p_low) > 15`.
-   - Resizes proportionally to fixed height `64 px` using `Image.Resampling.BILINEAR`, clamping width to `[16, 512]` and rounding up to a multiple of `4`.
-   - Inverts and normalizes intensities to `[0.0, 1.0]` via `(255.0 - arr) / 255.0` where ink approaches `1.0` and paper background approaches `0.0`.
-2. **CRNN Forward Pass (`TamilCRNN`):** Maps `(1, 1, 64, W)` to logits of shape `(T, 1, 73)` where `T = W // 4`.
-3. **Greedy CTC Decoding (`ctc_greedy_decode`):** Takes `argmax(dim=2)`, collapses consecutive duplicate token IDs, removes blank ID `0`, and maps remaining IDs via `TamilCTCCharacterVocabulary.decode()`.
+### D. Word Preprocessing, M1 Inference, Punctuation & CTC Decoding (`src/ocr/full_page_ocr.py`, `src/ocr/punctuation.py`, `src/models/crnn.py`, `src/inference/ctc_decoder.py`)
+1. **Stage-A Visual Handwritten Punctuation (`analyze_word_crop_punctuation`):** Because M1's locked 73-class CTC vocabulary covers `-` and Tamil letters/numerals without `.`, `,`, `:`, `?`, `!`, or `"`, geometric CC inspection detects unambiguous standalone hyphens (`-`) and isolated edge punctuation (`:`, `...`, `.`, `,`, paired `"`) while protecting Tamil *pulli* dots and *kombu* marks, trimming clean stems prior to CRNN inference.
+2. **Word Crop Preprocessing (`preprocess_word_crop`):** Grayscale -> ink-density-gated adaptive percentile contrast stretch -> aspect-preserving resize to `H=64`, `W in [16, 512]` (multiple of `4`) -> invert/normalize `[0.0, 1.0]`.
+3. **CRNN Forward Pass & Greedy CTC Decoding (`TamilCRNN`, `ctc_greedy_decode`):** Maps `(1, 1, 64, W)` to `(T, 1, 73)`, decodes with `blank_idx=0`, repairs geminate viramas, attaches Stage-A marks, and normalizes to `NFC`.
+4. **Stage-B Optional Contextual Restoration (`restore_tamil_punctuation`):** Applies Tamil finite-predicate, question-suffix, and quote-introducer rules to build `enhanced_text` cleanly separate from `original_text`.
 
-### E. Tamil Unicode Normalization, Line Assembly & Export (`src/ocr/full_page_ocr.py`, `app/unicode_converter.py`)
-1. **Word Repair & Line Assembly:** Each word runs through `repair_geminate_virama()` (`src/data/vocab.py`) and `unicodedata.normalize('NFC', ...)`. `assemble_line_words()` attaches any leading `TAMIL_COMBINING_MARKS` token directly onto the preceding token without inserting a space, joins remaining words with `' '`, and normalizes the line to `NFC`. Word re-fusion (`refuse_adjacent_word_segments`) exists as an explicit opt-in pass gated by `ENABLE_WORD_REFUSION` and is **disabled (`False`) by default** in production.
-2. **Advisory Sequence Validation:** `validate_tamil_unicode_sequence()` flags `LEADING_COMBINING_MARK`, `INVALID_VOWEL_COMBINATION`, `CONSECUTIVE_VIRAMA`, and `MULTIPLE_VOWEL_SIGNS` in the JSON `anomalies` array without altering recognized text.
-3. **Output Assembly:** Joins non-empty lines with `"\n"` in top-to-bottom, left-to-right reading order and embeds bounding boxes and inline `preflight` quality metadata.
-4. **Document Export (`app/unicode_converter.py`):**
-   - **`export_to_txt`:** Normalizes CRLF/CR to LF and encodes as UTF-8.
-   - **`export_to_docx`:** Creates `python-docx` paragraphs per logical line with `1.0 in` margins, `Nirmala UI` (`13 pt`, `1.3` line spacing), and explicit Word OpenXML `w:rFonts` (`w:cs`, `w:ascii`, `w:hAnsi`) and `w:szCs="26"` complex-script attributes.
-   - **`export_to_pdf`:** Synchronized via `_pdf_export_lock`, uses object-oriented Matplotlib `Figure` + `FigureCanvasAgg` (for margin-aware word wrapping) + `FigureCanvasPdf`/`PdfPages` (no `pyplot` global state), loads bundled `app/static/fonts/NotoSansTamil-Regular.ttf` (with OS font fallbacks), embeds TrueType outlines (`pdf.fonttype = 42`), and patches `CharacterTracker.subset_to_unicode` via `fontTools` (`_ensure_tamil_unicode_patch`) so copied/extracted Tamil ligatures keep valid `ToUnicode` mappings.
+### E. Paragraph Assembly & Document Export (`src/ocr/full_page_ocr.py`, `app/unicode_converter.py`)
+1. **Paragraph & Line Assembly:** Preserves logical line breaks (`\n`) inside paragraphs and joins paragraph boundaries (`starts_paragraph=True`) with `\n\n` across `original_text` and `enhanced_text`, while running non-destructive `validate_tamil_unicode_sequence()`.
+2. **Document Export (`app/unicode_converter.py`):**
+   - **Shared Normalization (`_prepare_export_paragraphs`):** Normalizes `NFC` and line endings, collapses repeated internal spaces safely without splitting Tamil graphemes or punctuation, and groups lines into logical paragraphs.
+   - **`export_to_txt`:** UTF-8 NFC plain text.
+   - **`export_to_docx`:** Paragraph-aware Word layout (`Nirmala UI` + OpenXML `w:cs`/`w:eastAsia`/`w:szCs`), `1.0 in` margins, `Pt(2)` intra-paragraph spacing, `Pt(10)` paragraph-end spacing.
+   - **`export_to_pdf`:** Thread-safe (`_pdf_export_lock`) object-oriented Matplotlib vector rendering (`NotoSansTamil-Regular.ttf`, `pdf.fonttype = 42`, `ToUnicode` CMap repair), height-accurate multi-page pagination skipping leading blank spacers at page tops.

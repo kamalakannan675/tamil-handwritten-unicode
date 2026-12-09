@@ -1,0 +1,177 @@
+"""
+test_punctuation_and_layout.py - Regression tests for two-stage Tamil punctuation,
+full-page line/word/paragraph segmentation, and DOCX/PDF formatting/rendering.
+"""
+
+import io
+import os
+import sys
+import unittest
+import unicodedata
+import zipfile
+
+import docx
+import numpy as np
+import pypdfium2 as pdfium
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from app.main import _decode_and_prepare_image_with_meta
+from app.unicode_converter import (
+    export_to_docx,
+    export_to_pdf,
+    export_to_txt,
+    reorder_tamil_visual_to_logical,
+)
+from src.ocr.full_page_ocr import TamilFullPageOCR
+from src.ocr.page_segmentation import PageSegmenter, segment_lines, segment_words_in_line
+from src.ocr.punctuation import analyze_word_crop_punctuation, restore_tamil_punctuation
+from PIL import Image
+
+
+class TestStageAHandwrittenPunctuation(unittest.TestCase):
+    def test_colon_detection_and_stem_trimming(self):
+        # Word stem [10..70], clean gap, stacked colon dots at x=78..83
+        mask = np.zeros((70, 92), dtype=np.uint8)
+        mask[15:58, 10:70] = 1
+        mask[22:28, 78:83] = 1
+        mask[42:48, 78:83] = 1
+        info = analyze_word_crop_punctuation(mask, line_h=70)
+        self.assertEqual(info['trailing_punct'], ':')
+        self.assertLess(info['stem_x2'], 78)
+        self.assertEqual(info['detected_marks'][0]['type'], 'COLON')
+
+    def test_ellipsis_detection_and_stem_trimming(self):
+        mask = np.zeros((70, 115), dtype=np.uint8)
+        mask[15:58, 10:72] = 1
+        for x in (80, 92, 104):
+            mask[46:51, x:x + 5] = 1
+        info = analyze_word_crop_punctuation(mask, line_h=70)
+        self.assertEqual(info['trailing_punct'], '...')
+        self.assertLess(info['stem_x2'], 80)
+
+    def test_period_and_comma_vs_pulli_safety(self):
+        # Trailing baseline dot -> FULL_STOP
+        dot_mask = np.zeros((70, 90), dtype=np.uint8)
+        dot_mask[15:58, 8:68] = 1
+        dot_mask[48:53, 76:81] = 1
+        dot_info = analyze_word_crop_punctuation(dot_mask, line_h=70)
+        self.assertEqual(dot_info['trailing_punct'], '.')
+
+        # Trailing baseline tall comma -> COMMA
+        comma_mask = np.zeros((70, 90), dtype=np.uint8)
+        comma_mask[15:58, 8:68] = 1
+        comma_mask[44:60, 76:81] = 1  # h=16 >= 1.45*w (w=5)
+        comma_info = analyze_word_crop_punctuation(comma_mask, line_h=70)
+        self.assertEqual(comma_info['trailing_punct'], ',')
+
+        # Negative control: Tamil pulli above consonant at right edge must NOT trigger '.' or '"'
+        pulli_mask = np.zeros((70, 80), dtype=np.uint8)
+        pulli_mask[24:60, 10:72] = 1
+        pulli_mask[10:15, 64:69] = 1  # pulli directly above rightmost consonant columns
+        pulli_info = analyze_word_crop_punctuation(pulli_mask, line_h=70)
+        self.assertEqual(pulli_info['trailing_punct'], '')
+        self.assertEqual(pulli_info['leading_punct'], '')
+
+    def test_leading_quote_and_standalone_hyphen(self):
+        # Leading paired quote marks followed by word stem
+        q_mask = np.zeros((80, 110), dtype=np.uint8)
+        q_mask[12:24, 6:10] = 1
+        q_mask[12:24, 15:19] = 1
+        q_mask[24:68, 30:102] = 1
+        q_info = analyze_word_crop_punctuation(q_mask, line_h=80)
+        self.assertEqual(q_info['leading_punct'], '"')
+        self.assertGreater(q_info['stem_x1'], 18)
+
+        # Standalone hyphen '-'
+        dash_mask = np.zeros((50, 22), dtype=np.uint8)
+        dash_mask[21:25, 4:18] = 1
+        dash_info = analyze_word_crop_punctuation(dash_mask, line_h=50)
+        self.assertEqual(dash_info['standalone_punct'], '-')
+
+
+class TestStageBRestorationAndOriginalPreservation(unittest.TestCase):
+    def test_restoration_preserves_existing_and_never_duplicates(self):
+        original = (
+            "சிறிய கதை\n\n"
+            "ஒரு கிராமத்தில் ஒரு விவசாயி வாழ்ந்தான். அவன்\n"
+            "அந்த நிலத்தில் உழைத்து விதைகள் விதைப்பான்\n\n"
+            "இந்தக் கதை கூறுவது \"உழைப்பும் பொறுமையும் வெற்றி தரும்\"\n\n"
+            "நீ எப்போது வந்தாயா\n\n"
+            "- கமலகண்ணன்"
+        )
+        res = restore_tamil_punctuation(original)
+        self.assertEqual(res['original_text'], original)
+        enh = res['enhanced_text']
+        # Existing period preserved without '..'
+        self.assertIn('வாழ்ந்தான்.', enh)
+        self.assertNotIn('..', enh)
+        # Missing finite verb sentence-end period restored cleanly
+        self.assertIn('விதைப்பான்.', enh)
+        # Comma restored before quote introducer
+        self.assertIn('கூறுவது, "உழைப்பும்', enh)
+        # Question mark restored on Tamil interrogative
+        self.assertIn('வந்தாயா?', enh)
+        # Short heading and signature remain untouched
+        self.assertTrue(enh.startswith('சிறிய கதை\n\n'))
+        self.assertTrue(enh.endswith('- கமலகண்ணன்'))
+
+
+class TestSegmentationAndExportFidelity(unittest.TestCase):
+    def test_distant_edge_noise_not_merged_across_whitespace(self):
+        line_h = 60
+        line_bin = np.zeros((line_h, 1500), dtype=np.uint8)
+        # Genuine word at left
+        line_bin[10:50, 40:260] = 1
+        # Tiny 10px edge speck 1100px away at x=1470..1480
+        line_bin[48:51, 1470:1480] = 1
+        boxes = segment_words_in_line(line_bin, line_h=line_h, space_gap=15)
+        self.assertEqual(len(boxes), 1)
+        self.assertLess(boxes[0][1], 300)
+
+    def test_tightly_spaced_full_page_lines_split_cleanly(self):
+        # Simulate 2200px tall page where two dark text lines have a 24px touching-valley overlap
+        page_bin = np.zeros((2200, 1556), dtype=np.uint8)
+        page_bin[350:415, 80:1450] = 1
+        page_bin[415:438, 200:220] = 1  # thin descender overlap in valley (20px < 58% of peak)
+        page_bin[438:500, 80:1450] = 1
+        lines = segment_lines(page_bin, min_line_height=12)
+        self.assertEqual(len(lines), 2, f"Expected 2 split lines, got {lines}")
+
+    def test_docx_and_pdf_preserve_paragraphs_lines_and_unicode(self):
+        sample_doc = (
+            "சிறிய கதை\n\n"
+            "ஒரு கிராமத்தில் ஒரு விவசாயி   வாழ்ந்தான்.\n"
+            "அவன் மிகவும் உழைப்பாளி.\n\n"
+            "பாடல்: உனக்கே நிழலானேன்...\n"
+            "ஆனால் ஏனோ உன்னிடம் ஒப்படைக்கிறேன்."
+        )
+        txt_out = export_to_txt(sample_doc).getvalue().decode('utf-8')
+        self.assertEqual(txt_out, unicodedata.normalize('NFC', sample_doc))
+
+        docx_buf = export_to_docx(sample_doc)
+        doc = docx.Document(docx_buf)
+        non_empty_paras = [p.text for p in doc.paragraphs if p.text.strip()]
+        # Heading + subtitle + 5 logical lines (no blank spacer paragraphs injected)
+        self.assertEqual(len(non_empty_paras), 7)
+        joined = "\n".join(non_empty_paras)
+        self.assertIn("ஒரு கிராமத்தில் ஒரு விவசாயி வாழ்ந்தான்.", joined)
+        self.assertIn("பாடல்: உனக்கே நிழலானேன்...", joined)
+
+        # Verify multi-page PDF rendering, ToUnicode extraction, and rendered page pixels
+        long_doc = (sample_doc + "\n\n") * 8
+        pdf_bytes = export_to_pdf(long_doc).getvalue()
+        self.assertTrue(pdf_bytes.startswith(b'%PDF'))
+        pdoc = pdfium.PdfDocument(pdf_bytes)
+        self.assertGreaterEqual(len(pdoc), 2)
+        extracted_p1 = reorder_tamil_visual_to_logical(pdoc[0].get_textpage().get_text_bounded())
+        self.assertIn("வாழ்ந்தான்.", extracted_p1)
+        self.assertIn("பாடல்:", extracted_p1)
+        rendered_p1 = pdoc[0].render(scale=1.2).to_pil().convert('L')
+        lo, hi = rendered_p1.getextrema()
+        self.assertLess(lo, hi)
+
+
+if __name__ == '__main__':
+    unittest.main()

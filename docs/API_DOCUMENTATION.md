@@ -101,6 +101,8 @@ All routes documented below were inspected directly in `app/main.py`.
   {
     "success": true,
     "full_text": "தமிழ் ...",
+    "original_text": "தமிழ் ...",
+    "enhanced_text": "தமிழ் ...",
     "total_lines": 3,
     "total_words": 11,
     "image_size": [1556, 2200],
@@ -121,6 +123,8 @@ All routes documented below were inspected directly in `app/main.py`.
         "line_idx": 0,
         "bbox": [120, 340, 810, 62],
         "line_text": "தமிழ் ...",
+        "starts_paragraph": true,
+        "paragraph_idx": 0,
         "words": [
           {
             "word_idx": 0,
@@ -138,6 +142,13 @@ All routes documented below were inspected directly in `app/main.py`.
       "quality_status": "good",
       "warning": null,
       "can_proceed": true
+    },
+    "recognized_punctuation": [],
+    "punctuation_restoration": {
+      "handwritten_count": 0,
+      "handwritten_marks": [],
+      "restored_count": 0,
+      "restored_marks": []
     },
     "anomalies": []
   }

@@ -23,9 +23,8 @@
                     <span class="panel-hint">Max 10 MB</span>
                 </div>
 
-                <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop handwritten Tamil image here or click to browse">
-                    <input type="file" id="file-input" accept="image/png,image/jpeg,image/bmp,.png,.jpg,.jpeg,.bmp" hidden>
-                    <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+                <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop handwritten Tamil image here or click Upload Image">
+                    <input type="file" id="file-input" accept="image/*,.png,.jpg,.jpeg,.bmp" hidden>
                     
                     <div class="dropzone-body" id="dropzone-prompt">
                         <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -33,11 +32,10 @@
                             <polyline points="17 8 12 3 7 8"/>
                             <line x1="12" y1="3" x2="12" y2="15"/>
                         </svg>
-                        <p class="drop-primary"><strong>Drop handwritten image here</strong> or select from phone</p>
+                        <p class="drop-primary"><strong>Drop handwritten image here</strong> or select from device</p>
                         <p class="drop-meta">Supports PNG, JPG, JPEG, BMP (up to 10 MB)</p>
                         <div class="drop-buttons">
-                            <button type="button" class="btn btn-secondary btn-sm" id="browse-btn">Gallery / Files</button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="camera-btn">Take Photo</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="upload-btn">Upload Image</button>
                         </div>
                     </div>
 
@@ -45,8 +43,7 @@
                         <img id="image-preview" alt="Handwritten Document Preview">
                         <p class="file-meta hidden" id="file-meta"></p>
                         <div class="preview-actions">
-                            <button type="button" class="btn btn-secondary btn-xs" id="replace-img-btn">Gallery</button>
-                            <button type="button" class="btn btn-secondary btn-xs" id="retake-photo-btn">Camera</button>
+                            <button type="button" class="btn btn-secondary btn-xs" id="replace-upload-btn">Upload Image</button>
                             <button type="button" class="btn btn-ghost btn-xs" id="remove-img-btn">Remove</button>
                         </div>
                     </div>
@@ -107,6 +104,13 @@
 
                 <!-- Output Area -->
                 <div class="output-wrapper hidden" id="result-display">
+                    <div class="version-bar" id="version-bar">
+                        <div class="version-toggle" role="tablist" aria-label="OCR Text Version">
+                            <button type="button" class="version-btn active" id="mode-original-btn" role="tab" aria-selected="true">Original OCR Text</button>
+                            <button type="button" class="version-btn" id="mode-enhanced-btn" role="tab" aria-selected="false">Punctuation-Enhanced Text</button>
+                        </div>
+                        <p class="version-caption" id="version-caption">Closest OCR transcription including detected handwritten punctuation.</p>
+                    </div>
                     <textarea id="tamil-editor" class="tamil-text-editor" lang="ta" rows="12" spellcheck="false" placeholder="Extracted Tamil text will appear here..."></textarea>
                     
                     <div class="output-actions">

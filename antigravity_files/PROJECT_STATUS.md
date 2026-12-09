@@ -15,9 +15,9 @@
    - Legacy `uTHCDNet` (`model/`, `app/inference.py`, `154 MB` LFS checkpoint) and temporary `isolated_files/` archive have been permanently removed from `main`.
    - `POST /api/predict` is retired (`400`/`413`/`415` on invalid input, HTTP `503 LEGACY_MODEL_REMOVED` otherwise).
 2. **Runtime & Security Hardening Applied:**
-   - `app/main.py` & `app/static/js/app.js`: Pre-decompression pixel/dimension/format checks (`413`/`415`), memory-aware JPEG `Image.draft()` DCT downsampling for 600 DPI scans up to `100 MP` raw pixels within `25 MP` decoded budget (PNG/BMP strictly capped at `25 MP`), verified `image_optimization` UI feedback, strict base64 validation, thread-safe lazy M1 initialization with cooldown, `/api/health` readiness `503`, diagnostic gating on `/api/ocr/test_sample`, export JSON/text bounds (`400`/`413`), and resilient environment parsing.
-   - `src/ocr/full_page_ocr.py`: Enforced `torch.load(..., weights_only=True)`.
-   - `app/unicode_converter.py`: Retired `format_prediction_result()` without legacy `model.*` imports; wrapped PDF matplotlib figures in `try/finally` cleanup.
+   - `app/main.py`, `app/templates/index.html`, `app/static/js/app.js`: Single `Upload Image` picker, memory-aware JPEG `Image.draft()` DCT downsampling for 600 DPI scans, `Original OCR Text` vs `Punctuation-Enhanced Text` non-destructive version toggle, pre-decompression security bounds (`413`/`415`), strict base64 validation, thread-safe lazy M1 initialization, `/api/health` readiness `503`, diagnostic gating, export validation, and resilient env parsing.
+   - `src/ocr/page_segmentation.py` & `src/ocr/punctuation.py` & `src/ocr/full_page_ocr.py`: Bounded line-projection smoothing (`3..9 px`), isolated stray edge smudge filtering, paragraph boundary detection (`starts_paragraph` / `paragraph_idx`), Stage-A geometric handwritten punctuation (`.`, `,`, `:`, `-`, `...`, `"`), Stage-B optional Tamil contextual punctuation restoration, and `weights_only=True`.
+   - `app/unicode_converter.py`: `_prepare_export_paragraphs` normalization, paragraph-aware DOCX/PDF spacing, and continuation-page top spacing cleanup.
    - `android_server.sh` & `gunicorn.conf.py`: Verified PID process identity (`app/main.py`) before stop/status checks and validated `PORT` bounds.
    - `requirements-dev.txt`: Separated training/desktop test dependencies (`pdfplumber`, `sympy`, `pytest`, etc.) from core runtime `requirements.txt`.
 3. **Storage & Git LFS:**

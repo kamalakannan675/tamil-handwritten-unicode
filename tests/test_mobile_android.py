@@ -173,15 +173,20 @@ class TestMobileFlaskAPIAndExports(unittest.TestCase):
         self.assertIn('Tamil Handwriting OCR', html)
         self.assertNotIn('fonts.googleapis.com', html)
         self.assertNotIn('fonts.gstatic.com', html)
-        self.assertIn('id="camera-input"', html)
-        self.assertIn('capture="environment"', html)
         self.assertIn('id="file-input"', html)
+        self.assertIn('id="upload-btn"', html)
+        self.assertIn('Upload Image', html)
+        self.assertNotIn('id="camera-input"', html)
+        self.assertNotIn('Take Photo', html)
+        self.assertNotIn('Gallery / Files', html)
 
-        # Phase 2 UI cleanup: yellow OCR quality advisory removed; preflight & result controls preserved
+        # Phase 2 UI cleanup preserved + Original vs Punctuation-Enhanced version toggle
         self.assertNotIn('ocr-quality-advisory', html)
         self.assertNotIn('ocr-advisory-title', html)
         self.assertNotIn('Review advised before exporting', html)
         self.assertIn('id="preflight-alert"', html)
+        self.assertIn('id="mode-original-btn"', html)
+        self.assertIn('id="mode-enhanced-btn"', html)
         self.assertIn('id="tamil-editor"', html)
         self.assertIn('id="stat-lines"', html)
         self.assertIn('id="stat-words"', html)
@@ -195,6 +200,8 @@ class TestMobileFlaskAPIAndExports(unittest.TestCase):
             js_src = f.read()
         self.assertNotIn('ocr-quality-advisory', js_src)
         self.assertNotIn('Review advised before exporting', js_src)
+        self.assertIn('modeOriginalBtn', js_src)
+        self.assertIn('modeEnhancedBtn', js_src)
 
     def test_oversized_mobile_camera_image_downscaled_safely(self):
         big = Image.new('RGBA', (3200, 2400), (255, 255, 255, 255))

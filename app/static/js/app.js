@@ -4,15 +4,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements - Input
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('file-input');
-    const cameraInput = document.getElementById('camera-input');
-    const browseBtn = document.getElementById('browse-btn');
-    const cameraBtn = document.getElementById('camera-btn');
+    const uploadBtn = document.getElementById('upload-btn');
     const dropzonePrompt = document.getElementById('dropzone-prompt');
     const previewContainer = document.getElementById('preview-container');
     const imagePreview = document.getElementById('image-preview');
     const fileMeta = document.getElementById('file-meta');
-    const replaceImgBtn = document.getElementById('replace-img-btn');
-    const retakePhotoBtn = document.getElementById('retake-photo-btn');
+    const replaceUploadBtn = document.getElementById('replace-upload-btn');
     const removeImgBtn = document.getElementById('remove-img-btn');
     const recognizeDocBtn = document.getElementById('recognize-doc-btn');
     const uploadSpinner = document.getElementById('upload-spinner');
@@ -30,6 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const statLines = document.getElementById('stat-lines');
     const statWords = document.getElementById('stat-words');
     const statChars = document.getElementById('stat-chars');
+    const modeOriginalBtn = document.getElementById('mode-original-btn');
+    const modeEnhancedBtn = document.getElementById('mode-enhanced-btn');
+    const versionCaption = document.getElementById('version-caption');
     const tamilEditor = document.getElementById('tamil-editor');
 
     // Action Buttons
@@ -40,36 +40,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const exportPdfBtn = document.getElementById('export-pdf-btn');
 
     let selectedFile = null;
+    let activeVersion = 'original';
+    let versionTexts = { original: '', enhanced: '' };
+    let punctCounts = { handwritten: 0, restored: 0 };
 
-    // Browse, Camera & Replace triggers
-    browseBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+    function openImagePicker(e) {
+        if (e) e.stopPropagation();
+        // Reset value so re-selecting a modified file or replacing always triggers 'change'
+        fileInput.value = '';
         fileInput.click();
-    });
-
-    if (cameraBtn && cameraInput) {
-        cameraBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            cameraInput.click();
-        });
     }
 
-    if (replaceImgBtn) {
-        replaceImgBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            fileInput.click();
-        });
+    if (uploadBtn) {
+        uploadBtn.addEventListener('click', openImagePicker);
     }
-
-    if (retakePhotoBtn && cameraInput) {
-        retakePhotoBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            cameraInput.click();
-        });
+    if (replaceUploadBtn) {
+        replaceUploadBtn.addEventListener('click', openImagePicker);
     }
 
     dropzone.addEventListener('click', () => {
-        if (!selectedFile) fileInput.click();
+        if (!selectedFile) openImagePicker();
+    });
+
+    dropzone.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !selectedFile) {
+            e.preventDefault();
+            openImagePicker();
+        }
     });
 
     // Drag and Drop
@@ -102,14 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    if (cameraInput) {
-        cameraInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files.length > 0) {
-                handleFileSelection(e.target.files[0]);
-            }
-        });
-    }
-
     removeImgBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         resetInput();
@@ -117,9 +106,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function isSupportedImageFile(file) {
         const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/bmp'];
-        const mimeOk = file.type && validTypes.includes(file.type.toLowerCase());
         const extOk = file.name && /\.(png|jpe?g|bmp)$/i.test(file.name);
-        return Boolean(mimeOk || (!file.type && extOk));
+        if (extOk) return true;
+        return Boolean(file.type && validTypes.includes(file.type.toLowerCase()));
     }
 
     function setStatusNote(msg) {
@@ -139,20 +128,23 @@ document.addEventListener('DOMContentLoaded', () => {
         setStatusNote('');
 
         if (!isSupportedImageFile(file)) {
-            showError('Please select a valid image file (PNG, JPG, JPEG, BMP).');
+            recognizeDocBtn.disabled = true;
+            showError('Unsupported image format. Please select a PNG, JPG, JPEG, or BMP file.');
             return;
         }
 
         const maxBytes = 10 * 1024 * 1024;
         if (file.size > maxBytes) {
+            recognizeDocBtn.disabled = true;
             showError('Selected image exceeds the 10 MB maximum limit.');
             return;
         }
 
         selectedFile = file;
+        recognizeDocBtn.disabled = false;
         if (fileMeta) {
             const sizeKb = Math.max(1, Math.round(file.size / 1024));
-            fileMeta.textContent = `${file.name || 'camera_capture.jpg'} (${sizeKb} KB)`;
+            fileMeta.textContent = `${file.name || 'handwritten_image.jpg'} (${sizeKb} KB)`;
             fileMeta.classList.remove('hidden');
         }
 
@@ -161,7 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
             imagePreview.src = e.target.result;
             dropzonePrompt.classList.add('hidden');
             previewContainer.classList.remove('hidden');
-            recognizeDocBtn.disabled = false;
         };
         reader.readAsDataURL(file);
 
@@ -217,7 +208,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 hidePreflight();
             }
         } catch (e) {
-            // Advisory pre-flight check should never block normal OCR execution
             console.debug('Pre-flight check skipped:', e);
         } finally {
             setStatusNote(keptStatusMsg);
@@ -239,7 +229,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetInput() {
         selectedFile = null;
         fileInput.value = '';
-        if (cameraInput) cameraInput.value = '';
         imagePreview.src = '';
         if (fileMeta) {
             fileMeta.textContent = '';
@@ -297,23 +286,76 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    function updateCharCount() {
+    function updateEditorStats() {
+        const val = tamilEditor.value || '';
         if (statChars) {
-            statChars.textContent = Array.from(tamilEditor.value || '').length;
+            statChars.textContent = Array.from(val).length;
+        }
+        if (statLines) {
+            const nonEmptyLines = val ? val.split('\n').filter(l => l.trim().length > 0).length : 0;
+            statLines.textContent = nonEmptyLines;
+        }
+        if (statWords) {
+            const trimmed = val.trim();
+            statWords.textContent = trimmed ? trimmed.split(/\s+/).length : 0;
         }
     }
 
-    tamilEditor.addEventListener('input', updateCharCount);
+    function updateVersionUI() {
+        const isEnhanced = activeVersion === 'enhanced';
+        if (modeOriginalBtn && modeEnhancedBtn) {
+            modeOriginalBtn.classList.toggle('active', !isEnhanced);
+            modeOriginalBtn.setAttribute('aria-selected', String(!isEnhanced));
+            modeEnhancedBtn.classList.toggle('active', isEnhanced);
+            modeEnhancedBtn.setAttribute('aria-selected', String(isEnhanced));
+        }
+        if (versionCaption) {
+            versionCaption.textContent = isEnhanced
+                ? `Contextual Tamil punctuation restored (${punctCounts.handwritten} handwritten + ${punctCounts.restored} restored marks).`
+                : `Closest OCR transcription including detected handwritten punctuation (${punctCounts.handwritten} handwritten mark(s)).`;
+        }
+    }
+
+    function switchVersion(targetMode) {
+        if (targetMode !== 'original' && targetMode !== 'enhanced') return;
+        versionTexts[activeVersion] = tamilEditor.value;
+        activeVersion = targetMode;
+        tamilEditor.value = versionTexts[activeVersion] || '';
+        updateVersionUI();
+        updateEditorStats();
+    }
+
+    if (modeOriginalBtn) {
+        modeOriginalBtn.addEventListener('click', () => switchVersion('original'));
+    }
+    if (modeEnhancedBtn) {
+        modeEnhancedBtn.addEventListener('click', () => switchVersion('enhanced'));
+    }
+
+    tamilEditor.addEventListener('input', () => {
+        versionTexts[activeVersion] = tamilEditor.value;
+        updateEditorStats();
+    });
 
     function displayResults(data) {
         emptyState.classList.add('hidden');
         resultDisplay.classList.remove('hidden');
         statsContainer.classList.remove('hidden');
 
-        statLines.textContent = data.total_lines || 0;
-        statWords.textContent = data.total_words || 0;
-        tamilEditor.value = data.full_text || '';
-        updateCharCount();
+        const orig = (typeof data.original_text === 'string') ? data.original_text : (data.full_text || '');
+        const enh = (typeof data.enhanced_text === 'string') ? data.enhanced_text : orig;
+        versionTexts = { original: orig, enhanced: enh };
+
+        const pr = data.punctuation_restoration || {};
+        punctCounts = {
+            handwritten: Number(pr.handwritten_count || 0),
+            restored: Number(pr.restored_count || 0),
+        };
+
+        activeVersion = 'original';
+        tamilEditor.value = versionTexts.original;
+        updateVersionUI();
+        updateEditorStats();
     }
 
     function setLoading(isLoading) {
