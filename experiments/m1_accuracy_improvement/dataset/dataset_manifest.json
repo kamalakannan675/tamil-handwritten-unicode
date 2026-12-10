@@ -1,0 +1,342 @@
+{
+  "experiment": "m1_accuracy_improvement",
+  "vocab_path": "reports/tamil_ctc_char_vocab.json",
+  "vocab_sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+  "vocab_num_classes": 73,
+  "full_training_archive_path": "datasets/raw/tamil_word_dataset.zip",
+  "full_training_archive_present": false,
+  "summary": {
+    "train_samples": 0,
+    "validation_samples": 10,
+    "held_out_test_pages": 4,
+    "held_out_test_words": 306,
+    "held_out_test_chars_nonspace": 2097,
+    "oov_characters_across_local_data": [
+      "\"",
+      ",",
+      ".",
+      ":",
+      "”"
+    ],
+    "fine_tuning_data_sufficient": false
+  },
+  "records": [
+    {
+      "sample_id": "iiit_val_rep_0",
+      "image_path": "outputs/verification/val_crops/val_incorrect_0_val_1.jpg",
+      "image_exists": true,
+      "image_sha256": "1d08d3d47632bca7738aadc73c52cbf49a59c1cec51220b33c00d180863d3d3a",
+      "image_size": [
+        1705,
+        246
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "ஆச்சரியமாய்ச்",
+      "char_count": 13,
+      "word_count": 1,
+      "in_vocab_unique_chars": 8,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_1",
+      "image_path": "outputs/verification/val_crops/val_incorrect_1_val_2.jpg",
+      "image_exists": true,
+      "image_sha256": "31d26ca01f85ca940e5206a62d0e0cfe0de1de803aedbca38acc04c9b5c582bc",
+      "image_size": [
+        1668,
+        294
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "கூட்டுகிறார்",
+      "char_count": 12,
+      "word_count": 1,
+      "in_vocab_unique_chars": 9,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_2",
+      "image_path": "outputs/verification/val_crops/val_correct_2_val_3.jpg",
+      "image_exists": true,
+      "image_sha256": "21fa007b120941117064274ab57e48f3d95c9b19d245fc0b36155c9ba6a27254",
+      "image_size": [
+        1604,
+        246
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "இஞ்சினியரிங்",
+      "char_count": 12,
+      "word_count": 1,
+      "in_vocab_unique_chars": 9,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_3",
+      "image_path": "outputs/verification/val_crops/val_incorrect_3_val_4.jpg",
+      "image_exists": true,
+      "image_sha256": "12851a4a38d198027213e5fd74be51831efd9892666d5d94b4794ce1f30f000b",
+      "image_size": [
+        1287,
+        294
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "யூனியன்",
+      "char_count": 7,
+      "word_count": 1,
+      "in_vocab_unique_chars": 5,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_4",
+      "image_path": "outputs/verification/val_crops/val_incorrect_4_val_5.jpg",
+      "image_exists": true,
+      "image_sha256": "50957ad4fd6f3f5bbef6fef6f198afc3d3fb3525685e8fd7aea974ebb7e929d6",
+      "image_size": [
+        1469,
+        294
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "வரப்போக",
+      "char_count": 7,
+      "word_count": 1,
+      "in_vocab_unique_chars": 6,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_5",
+      "image_path": "outputs/verification/val_crops/val_incorrect_5_val_6.jpg",
+      "image_exists": true,
+      "image_sha256": "15f41f422aa0f3fbda4d21a87474c753954f64f03fc700129bc5a5c2c7b60f62",
+      "image_size": [
+        1423,
+        293
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "தேடலுக்கு",
+      "char_count": 9,
+      "word_count": 1,
+      "in_vocab_unique_chars": 7,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_6",
+      "image_path": "outputs/verification/val_crops/val_correct_6_val_7.jpg",
+      "image_exists": true,
+      "image_sha256": "160907101d1beb7061942e8fb23babcb2bfda95c0331f851ce108b5e80908ab8",
+      "image_size": [
+        1174,
+        294
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "காய்ந்த",
+      "char_count": 7,
+      "word_count": 1,
+      "in_vocab_unique_chars": 6,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_7",
+      "image_path": "outputs/verification/val_crops/val_correct_7_val_8.jpg",
+      "image_exists": true,
+      "image_sha256": "dd11118727308651a93bcb5fc406640f8dd5c35ff095f2543f30fe4b1b910e95",
+      "image_size": [
+        1746,
+        244
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "நுழைகிறார்கள்",
+      "char_count": 13,
+      "word_count": 1,
+      "in_vocab_unique_chars": 11,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_9",
+      "image_path": "outputs/verification/val_crops/val_correct_9_val_10.jpg",
+      "image_exists": true,
+      "image_sha256": "7be9d36bdb81c9a7d834299aa1cd576afd728e25bf79de08b6ee8af0ecc6e63d",
+      "image_size": [
+        1906,
+        242
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "அறிந்ததுமில்லை",
+      "char_count": 14,
+      "word_count": 1,
+      "in_vocab_unique_chars": 10,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "iiit_val_rep_10",
+      "image_path": "outputs/verification/val_crops/val_correct_10_val_11.jpg",
+      "image_exists": true,
+      "image_sha256": "5bfec3bdc5ea6e3c27e9498f685f4cb4218e8a2a6e95d98f47eeb3d956123412",
+      "image_size": [
+        1287,
+        300
+      ],
+      "annotation_path": "outputs/verification/ocr_verification_report.json",
+      "writer_source": "iiit_indic_hw_val_split",
+      "transcription": "குண்டை",
+      "char_count": 6,
+      "word_count": 1,
+      "in_vocab_unique_chars": 6,
+      "oov_chars": [],
+      "punctuation_chars": [],
+      "verification_status": "verified_from_iiit_val_manifest",
+      "split": "validation_reference_only"
+    },
+    {
+      "sample_id": "real_world_600dpi_page_1",
+      "image_path": "tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip:Full_page_sample_1/Full_page_sample_1.jpg",
+      "image_exists": true,
+      "image_sha256": "b6dc4c761c79cb4d7094809f1e8cde7ea90bf77b23d5d51a41adbb810ab694d1",
+      "image_size": [
+        4960,
+        7014
+      ],
+      "annotation_path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_1.txt",
+      "writer_source": "held_out_600dpi_page_1",
+      "transcription_omitted_for_privacy": true,
+      "char_count": 490,
+      "word_count": 70,
+      "in_vocab_unique_chars": 32,
+      "oov_chars": [
+        "\"",
+        ",",
+        ".",
+        "”"
+      ],
+      "punctuation_chars": [
+        "\"",
+        ",",
+        ".",
+        "”"
+      ],
+      "verification_status": "manually_transcribed_ground_truth",
+      "split": "held_out_test"
+    },
+    {
+      "sample_id": "real_world_600dpi_page_2",
+      "image_path": "tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip:Full_page_sample_2/Full_page_sample_2.jpg",
+      "image_exists": true,
+      "image_sha256": "49f34d221e83281220813604e80cafba112eef66e3358fdc10a71d4a5f131426",
+      "image_size": [
+        4960,
+        7014
+      ],
+      "annotation_path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_2.txt",
+      "writer_source": "held_out_600dpi_page_2",
+      "transcription_omitted_for_privacy": true,
+      "char_count": 491,
+      "word_count": 69,
+      "in_vocab_unique_chars": 33,
+      "oov_chars": [
+        "\"",
+        ",",
+        ".",
+        "”"
+      ],
+      "punctuation_chars": [
+        "\"",
+        ",",
+        ".",
+        "”"
+      ],
+      "verification_status": "manually_transcribed_ground_truth",
+      "split": "held_out_test"
+    },
+    {
+      "sample_id": "real_world_600dpi_page_3",
+      "image_path": "tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip:Full_page_sample_3/Full_page_sample_3.jpg",
+      "image_exists": true,
+      "image_sha256": "1651895891acdf2ef94de3112414556f64422a76ab387471b78a1ed3aa75bd2b",
+      "image_size": [
+        4960,
+        7014
+      ],
+      "annotation_path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_3.txt",
+      "writer_source": "held_out_600dpi_page_3",
+      "transcription_omitted_for_privacy": true,
+      "char_count": 498,
+      "word_count": 69,
+      "in_vocab_unique_chars": 33,
+      "oov_chars": [
+        "\"",
+        ",",
+        ".",
+        "”"
+      ],
+      "punctuation_chars": [
+        "\"",
+        ",",
+        "-",
+        ".",
+        "”"
+      ],
+      "verification_status": "manually_transcribed_ground_truth",
+      "split": "held_out_test"
+    },
+    {
+      "sample_id": "real_world_600dpi_page_4",
+      "image_path": "tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip:Full_page_sample_4/Full_page_sample_4.jpg",
+      "image_exists": true,
+      "image_sha256": "e862b994f22af6e54e858c0a2f624dd4cd8ac68b7a4b12406fb7be317f7f6fdd",
+      "image_size": [
+        4960,
+        7014
+      ],
+      "annotation_path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_4.txt",
+      "writer_source": "held_out_600dpi_page_4",
+      "transcription_omitted_for_privacy": true,
+      "char_count": 618,
+      "word_count": 98,
+      "in_vocab_unique_chars": 35,
+      "oov_chars": [
+        ".",
+        ":"
+      ],
+      "punctuation_chars": [
+        ".",
+        ":"
+      ],
+      "verification_status": "manually_transcribed_ground_truth",
+      "split": "held_out_test"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "models_compared": [
+    {
+      "experiment_id": "baseline_m1_prod_epoch6",
+      "checkpoint_path": "checkpoints/crnn/best_model_finetuned_inference_only.pt",
+      "checkpoint_sha256": "04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392",
+      "vocab_sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+      "model_load_sec": 0.126,
+      "overall_real_world": {
+        "raw_nfc_cer": 0.05124,
+        "original_norm_cer": 0.053356,
+        "original_norm_wer": 0.339869,
+        "enhanced_norm_cer": 0.047937,
+        "enhanced_norm_wer": 0.310458,
+        "punct_insensitive_cer": 0.038165,
+        "punct_insensitive_wer": 0.264706,
+        "char_edits": 115,
+        "ref_chars": 2399,
+        "word_edits": 95,
+        "ref_words": 306
+      },
+      "overall_val_crops": {
+        "num_samples": 10,
+        "exact_match": 8,
+        "cer": 0.03,
+        "char_edits": 3,
+        "ref_chars": 100
+      },
+      "per_page": [
+        {
+          "sample_id": 1,
+          "total_lines": 15,
+          "total_words": 72,
+          "ocr_sec": 8.9,
+          "enhanced_cer": 0.039356,
+          "enhanced_wer": 0.342857
+        },
+        {
+          "sample_id": 2,
+          "total_lines": 15,
+          "total_words": 74,
+          "ocr_sec": 8.348,
+          "enhanced_cer": 0.050089,
+          "enhanced_wer": 0.333333
+        },
+        {
+          "sample_id": 3,
+          "total_lines": 16,
+          "total_words": 70,
+          "ocr_sec": 7.981,
+          "enhanced_cer": 0.067138,
+          "enhanced_wer": 0.391304
+        },
+        {
+          "sample_id": 4,
+          "total_lines": 19,
+          "total_words": 97,
+          "ocr_sec": 10.144,
+          "enhanced_cer": 0.037762,
+          "enhanced_wer": 0.214286
+        }
+      ]
+    },
+    {
+      "experiment_id": "reference_m1_base_epoch21",
+      "checkpoint_path": "checkpoints/crnn/best_model.pt",
+      "checkpoint_sha256": "cb7147047c86cdb256a927b9dac76b8dad91ad12751b2f76a4366dd3877c8eeb",
+      "vocab_sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+      "model_load_sec": 0.201,
+      "overall_real_world": {
+        "raw_nfc_cer": 0.06157,
+        "original_norm_cer": 0.06336,
+        "original_norm_wer": 0.382353,
+        "enhanced_norm_cer": 0.057941,
+        "enhanced_norm_wer": 0.362745,
+        "punct_insensitive_cer": 0.048456,
+        "punct_insensitive_wer": 0.316993,
+        "char_edits": 139,
+        "ref_chars": 2399,
+        "word_edits": 111,
+        "ref_words": 306
+      },
+      "overall_val_crops": {
+        "num_samples": 10,
+        "exact_match": 8,
+        "cer": 0.03,
+        "char_edits": 3,
+        "ref_chars": 100
+      },
+      "per_page": [
+        {
+          "sample_id": 1,
+          "total_lines": 15,
+          "total_words": 72,
+          "ocr_sec": 8.558,
+          "enhanced_cer": 0.048301,
+          "enhanced_wer": 0.4
+        },
+        {
+          "sample_id": 2,
+          "total_lines": 15,
+          "total_words": 74,
+          "ocr_sec": 8.212,
+          "enhanced_cer": 0.053667,
+          "enhanced_wer": 0.376812
+        },
+        {
+          "sample_id": 3,
+          "total_lines": 16,
+          "total_words": 70,
+          "ocr_sec": 8.098,
+          "enhanced_cer": 0.088339,
+          "enhanced_wer": 0.463768
+        },
+        {
+          "sample_id": 4,
+          "total_lines": 19,
+          "total_words": 97,
+          "ocr_sec": 10.288,
+          "enhanced_cer": 0.044755,
+          "enhanced_wer": 0.255102
+        }
+      ]
+    }
+  ],
+  "new_finetune_experiments": {
+    "status": "BLOCKED_ON_ANDROID",
+    "reasons": [
+      "Primary training dataset (datasets/raw/tamil_word_dataset.zip, 75,736 train words) is absent on Android device; only 10 validation word crops exist locally outside the 4 held-out pages.",
+      "PyTorch 2.15.0 Termux runtime lacks sympy required by torch.optim.Adam/SGD (ModuleNotFoundError: No module named sympy)."
+    ]
+  }
+}

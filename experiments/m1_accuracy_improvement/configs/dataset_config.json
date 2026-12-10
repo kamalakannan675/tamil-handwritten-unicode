@@ -1,0 +1,12 @@
+{
+  "experiment_name": "m1_accuracy_improvement",
+  "vocab_path": "reports/tamil_ctc_char_vocab.json",
+  "expected_num_classes": 73,
+  "seed": 42,
+  "local_val_crops_report": "outputs/verification/ocr_verification_report.json",
+  "local_val_crops_dir": "outputs/verification/val_crops",
+  "held_out_real_world_zip": "tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip",
+  "held_out_ground_truth_dir": "tests/fixtures/real_world_600dpi/ground_truth",
+  "full_training_zip_expected": "datasets/raw/tamil_word_dataset.zip",
+  "leakage_policy": "The 4 real-world 600 DPI evaluation pages must NEVER be included in train or val splits."
+}

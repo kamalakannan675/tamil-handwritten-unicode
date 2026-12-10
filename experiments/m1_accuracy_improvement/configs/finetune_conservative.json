@@ -1,0 +1,27 @@
+{
+  "experiment_id": "exp_01_conservative_m1_ft",
+  "seed": 42,
+  "base_checkpoint_path": "checkpoints/crnn/best_model_finetuned_inference_only.pt",
+  "vocab_path": "reports/tamil_ctc_char_vocab.json",
+  "num_classes": 73,
+  "hidden_size": 256,
+  "learning_rate": 2e-05,
+  "weight_decay": 1e-05,
+  "batch_size": 16,
+  "max_epochs": 10,
+  "early_stopping_patience": 3,
+  "grad_clip_norm": 5.0,
+  "lr_scheduler": {
+    "type": "ReduceLROnPlateau",
+    "factor": 0.5,
+    "patience": 2
+  },
+  "min_verified_train_words_required": 500,
+  "min_verified_val_words_required": 100,
+  "excluded_held_out_sources": [
+    "Full_page_sample_1",
+    "Full_page_sample_2",
+    "Full_page_sample_3",
+    "Full_page_sample_4"
+  ]
+}

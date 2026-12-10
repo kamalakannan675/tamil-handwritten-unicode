@@ -1,0 +1,45 @@
+{
+  "health_init_s": 0.334,
+  "samples": [
+    {
+      "sample": 1,
+      "pre_s": 1.46,
+      "ocr_s": 9.08,
+      "txt_s": 0.01,
+      "docx_s": 0.25,
+      "pdf_s": 3.28,
+      "VmHWM": 376.61,
+      "VmRSS": 336.4
+    },
+    {
+      "sample": 2,
+      "pre_s": 1.16,
+      "ocr_s": 9.22,
+      "txt_s": 0.01,
+      "docx_s": 0.12,
+      "pdf_s": 1.26,
+      "VmHWM": 424.57,
+      "VmRSS": 336.49
+    },
+    {
+      "sample": 3,
+      "pre_s": 1.11,
+      "ocr_s": 8.75,
+      "txt_s": 0.01,
+      "docx_s": 0.12,
+      "pdf_s": 1.16,
+      "VmHWM": 424.57,
+      "VmRSS": 337.84
+    },
+    {
+      "sample": 4,
+      "pre_s": 1.1,
+      "ocr_s": 10.75,
+      "txt_s": 0.01,
+      "docx_s": 0.13,
+      "pdf_s": 1.34,
+      "VmHWM": 426.73,
+      "VmRSS": 338.85
+    }
+  ]
+}
