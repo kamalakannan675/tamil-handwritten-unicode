@@ -51,13 +51,20 @@ class TestExportConcurrency(unittest.TestCase):
             self.assertTrue(pdf_bytes.startswith(b'%PDF'), f"Invalid PDF header for {keyword}")
             with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
                 self.assertEqual(len(pdf.pages), 1)
-                text = reorder_tamil_visual_to_logical(pdf.pages[0].extract_text())
-                # Must contain its own keyword
-                self.assertIn(keyword, text, f"Expected '{keyword}' in PDF text")
-                # Must NOT contain other thread keywords
+                raw_text = pdf.pages[0].extract_text()
+                candidates = (raw_text, reorder_tamil_visual_to_logical(raw_text))
+                # Must contain its own keyword in logical (3.10.x) or visual-reordered (3.11.2) form
+                self.assertTrue(
+                    any(keyword in cand for cand in candidates),
+                    f"Expected '{keyword}' in PDF text (raw={raw_text!r})",
+                )
+                # Must NOT contain other thread keywords in either representation
                 for other_full, other_kw in test_inputs:
                     if other_kw != keyword:
-                        self.assertNotIn(other_kw, text, f"Cross-contamination: '{other_kw}' found in '{keyword}' PDF")
+                        self.assertFalse(
+                            any(other_kw in cand for cand in candidates),
+                            f"Cross-contamination: '{other_kw}' found in '{keyword}' PDF",
+                        )
 
     def test_zero_pyplot_figure_leaks(self):
         """Verify that object-oriented export_to_pdf leaves zero figures in pyplot global state."""

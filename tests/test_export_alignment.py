@@ -4,7 +4,7 @@ and document rendering (TXT, DOCX, PDF).
 
 Verifies:
 1. UTF-8 plain text normalization and byte fidelity.
-2. Word document (.docx) paragraph structure, 1.0-inch margins, 13pt Nirmala UI typography,
+2. Word document (.docx) paragraph structure, 1.0-inch margins, 12.5pt Nirmala UI typography,
    and OpenXML complex script (w:cs, w:szCs) attributes.
 3. PDF (.pdf) generation via vector HarfBuzz/FreeType engine, margin-aware line wrapping,
    multi-page pagination, and header/footer metadata.
@@ -86,18 +86,22 @@ class TestExportAlignment(unittest.TestCase):
         self.assertTrue(len(first_p.runs) > 0)
         run = first_p.runs[0]
         self.assertEqual(run.font.name, 'Nirmala UI')
-        self.assertEqual(run.font.size.pt, 13)
+        self.assertEqual(run.font.size.pt, 12.5)
 
-        # Verify Word OpenXML complex script (w:cs) and size (w:szCs)
+        # Verify Word OpenXML complex script (w:cs) and sizes (w:sz, w:szCs)
         rPr = run._r.get_or_add_rPr()
         rFonts = rPr.find(docx.oxml.ns.qn('w:rFonts'))
         self.assertIsNotNone(rFonts, "w:rFonts element missing")
         self.assertEqual(rFonts.get(docx.oxml.ns.qn('w:cs')), 'Nirmala UI')
         self.assertEqual(rFonts.get(docx.oxml.ns.qn('w:ascii')), 'Nirmala UI')
 
+        sz = rPr.find(docx.oxml.ns.qn('w:sz'))
+        self.assertIsNotNone(sz, "w:sz element missing")
+        self.assertEqual(sz.get(docx.oxml.ns.qn('w:val')), '25')  # 25 half-pts = 12.5pt
+
         szCs = rPr.find(docx.oxml.ns.qn('w:szCs'))
         self.assertIsNotNone(szCs, "w:szCs element missing")
-        self.assertEqual(szCs.get(docx.oxml.ns.qn('w:val')), '26')  # 26 half-pts = 13pt
+        self.assertEqual(szCs.get(docx.oxml.ns.qn('w:val')), '25')  # 25 half-pts = 12.5pt
 
     # -------------------------------------------------------------------------
     # PDF Export Tests

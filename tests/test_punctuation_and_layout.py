@@ -171,9 +171,13 @@ class TestSegmentationAndExportFidelity(unittest.TestCase):
         pw_pt, ph_pt = pdoc[0].get_size()
         self.assertAlmostEqual(pw_pt / 72.0, 210.0 / 25.4, places=2)
         self.assertAlmostEqual(ph_pt / 72.0, 297.0 / 25.4, places=2)
-        extracted_p1 = reorder_tamil_visual_to_logical(pdoc[0].get_textpage().get_text_bounded())
-        self.assertIn("வாழ்ந்தான்.", extracted_p1)
-        self.assertIn("பாடல்:", extracted_p1)
+        raw_p1 = pdoc[0].get_textpage().get_text_bounded()
+        p1_candidates = (raw_p1, reorder_tamil_visual_to_logical(raw_p1))
+        expected_p1_phrases = ("வாழ்ந்தான்.", "பாடல்:")
+        self.assertTrue(
+            any(all(phrase in cand for phrase in expected_p1_phrases) for cand in p1_candidates),
+            f"Expected {expected_p1_phrases} in consistent extracted PDF text (raw={raw_p1!r})",
+        )
         rendered_p1 = pdoc[0].render(scale=1.2).to_pil().convert('L')
         lo, hi = rendered_p1.getextrema()
         self.assertLess(lo, hi)

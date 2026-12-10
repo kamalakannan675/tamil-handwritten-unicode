@@ -8,6 +8,7 @@ Provides:
 - Export utilities for Plain Text (.txt), Word Document (.docx), and PDF (.pdf)
 """
 
+import contextlib
 import os
 import io
 import re
@@ -36,6 +37,81 @@ _font_lock = threading.RLock()
 _tamil_glyph_to_unicode = {}
 _tamil_font_path = None
 _unicode_patch_applied = False
+_style_flags_compat_lock = threading.Lock()
+_style_flags_compat_depth = 0
+_style_flags_orig_entry = None
+_style_flags_prev_bound = None
+_style_flags_local = threading.local()
+_STYLE_FLAGS_SENTINEL = object()
+
+
+@contextlib.contextmanager
+def _pdf_style_flags_compat():
+    """
+    Scope-limited compatibility guard for Matplotlib 3.10.x PDF embedding.
+
+    FreeType encodes variable-font named-instance metadata in bits 16..30 of
+    FT_FaceRec_.style_flags (e.g. 589824 == 9 << 16 for NotoSansTamil-Regular.ttf).
+    Matplotlib 3.10.0 passes those unmasked bits into enum.IntFlag StyleFlags,
+    raising ValueError because only ITALIC (bit 0) and BOLD (bit 1) are defined.
+    This context manager strips only high-order bits >= 0x10000 for threads actively
+    inside the compat scope, preserves ITALIC/BOLD bits, leaves unrelated threads
+    unaffected via threading.local(), and restores StyleFlags cleanly upon exit.
+    """
+    global _style_flags_compat_depth, _style_flags_orig_entry, _style_flags_prev_bound
+    try:
+        from matplotlib import ft2font
+        style_flags_cls = getattr(ft2font, 'StyleFlags', None)
+    except Exception:
+        style_flags_cls = None
+
+    if style_flags_cls is None:
+        yield
+        return
+
+    with _style_flags_compat_lock:
+        if _style_flags_compat_depth == 0:
+            orig_entry = style_flags_cls.__dict__.get('_missing_', _STYLE_FLAGS_SENTINEL)
+            prev_bound = style_flags_cls._missing_
+            _style_flags_orig_entry = orig_entry
+            _style_flags_prev_bound = prev_bound
+            italic_val = getattr(getattr(style_flags_cls, 'ITALIC', None), 'value', 1)
+            bold_val = getattr(getattr(style_flags_cls, 'BOLD', None), 'value', 2)
+            valid_low_mask = italic_val | bold_val
+
+            @classmethod
+            def _compat_missing(cls, value):
+                if getattr(_style_flags_local, 'active', 0) > 0:
+                    if isinstance(value, int) and not isinstance(value, bool) and value >= 0x10000:
+                        low_bits = value & 0xFFFF
+                        if (low_bits & ~valid_low_mask) == 0:
+                            return cls(low_bits)
+                if orig_entry is not _STYLE_FLAGS_SENTINEL:
+                    if hasattr(orig_entry, '__func__'):
+                        return orig_entry.__func__(cls, value)
+                    return orig_entry(value)
+                if hasattr(prev_bound, '__func__'):
+                    return prev_bound.__func__(cls, value)
+                return prev_bound(value)
+
+            style_flags_cls._missing_ = _compat_missing
+        _style_flags_compat_depth += 1
+
+    _style_flags_local.active = getattr(_style_flags_local, 'active', 0) + 1
+    try:
+        yield
+    finally:
+        _style_flags_local.active = max(0, getattr(_style_flags_local, 'active', 1) - 1)
+        with _style_flags_compat_lock:
+            _style_flags_compat_depth -= 1
+            if _style_flags_compat_depth == 0:
+                if _style_flags_orig_entry is _STYLE_FLAGS_SENTINEL:
+                    if '_missing_' in style_flags_cls.__dict__:
+                        delattr(style_flags_cls, '_missing_')
+                else:
+                    style_flags_cls._missing_ = _style_flags_orig_entry
+                _style_flags_orig_entry = None
+                _style_flags_prev_bound = None
 
 def _ensure_tamil_unicode_patch(font_path: Optional[str]) -> None:
     """
@@ -124,7 +200,8 @@ def _get_tamil_font_properties() -> fm.FontProperties:
         for p in candidate_paths:
             if os.path.exists(p):
                 try:
-                    fm.fontManager.addfont(p)
+                    with _pdf_style_flags_compat():
+                        fm.fontManager.addfont(p)
                     _tamil_font_prop = fm.FontProperties(fname=p)
                     _ensure_tamil_unicode_patch(p)
                     break
@@ -319,7 +396,7 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
     _ensure_tamil_unicode_patch(tamil_prop.get_file())
     matplotlib.rcParams['pdf.fonttype'] = 42
 
-    with _pdf_export_lock:
+    with _pdf_export_lock, _pdf_style_flags_compat():
         # 1. A4 Page Geometry (210mm x 297mm) & Typography Metrics
         page_width_in, page_height_in = 210.0 / 25.4, 297.0 / 25.4
         margin_x_in = 0.85

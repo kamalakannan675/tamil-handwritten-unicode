@@ -310,10 +310,13 @@ class TestMobileFlaskAPIAndExports(unittest.TestCase):
         pdoc = pdfium.PdfDocument(pdf_bytes)
         self.assertEqual(len(pdoc), 1)
         page = pdoc[0]
-        extracted = reorder_tamil_visual_to_logical(page.get_textpage().get_text_bounded())
-        self.assertIn("தமிழ் வாழ்க", extracted)
-        self.assertIn("அம்மா அப்பா தம்பி", extracted)
-        self.assertIn("ஸ்ரீ ராம ஜெயம்", extracted)
+        raw_extracted = page.get_textpage().get_text_bounded()
+        candidates = (raw_extracted, reorder_tamil_visual_to_logical(raw_extracted))
+        expected_phrases = ("தமிழ் வாழ்க", "அம்மா அப்பா தம்பி", "ஸ்ரீ ராம ஜெயம்")
+        self.assertTrue(
+            any(all(phrase in cand for phrase in expected_phrases) for cand in candidates),
+            f"Expected {expected_phrases} in consistent extracted PDF text (raw={raw_extracted!r})",
+        )
         rendered = page.render(scale=1.5).to_pil()
         lo, hi = rendered.convert('L').getextrema()
         self.assertLess(lo, hi)
