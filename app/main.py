@@ -20,6 +20,8 @@ import io
 import re
 import time
 import uuid
+import hashlib
+import logging
 import base64
 import binascii
 import gc
@@ -108,14 +110,32 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from app.unicode_converter import export_to_txt, export_to_docx, export_to_pdf
 
 app = Flask(__name__)
+app.logger.setLevel(logging.INFO)
+if not app.logger.handlers:
+    _stream_handler = logging.StreamHandler(sys.stderr)
+    _stream_handler.setLevel(logging.INFO)
+    app.logger.addHandler(_stream_handler)
+app.logger.propagate = False
+
 _max_upload_mb = _parse_int_env('MAX_CONTENT_LENGTH_MB', 10, 1, 50)
 app.config['MAX_CONTENT_LENGTH'] = _max_upload_mb * 1024 * 1024
 app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'static', 'uploads')
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 _secret_key = os.environ.get('SECRET_KEY') or os.environ.get('FLASK_SECRET_KEY')
 if _secret_key:
     app.secret_key = _secret_key
+
+
+@app.after_request
+def _apply_no_store_cache_headers(response):
+    """Prevent mobile browsers or WebViews from caching dynamic HTML/JS/API responses."""
+    path = request.path or ''
+    if path == '/' or path.startswith('/api/') or path.startswith('/static/js/'):
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+    return response
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'bmp'}
 ALLOWED_IMAGE_FORMATS = {'PNG', 'JPEG', 'BMP'}
@@ -595,6 +615,16 @@ def test_sample():
         release_system_memory()
 
 
+def _extract_upload_label() -> str:
+    """Return a sanitized filename label without filesystem paths for request logs."""
+    if 'image' in request.files:
+        raw_name = request.files['image'].filename or 'unnamed'
+        return os.path.basename(raw_name.replace('\\', '/')) or 'unnamed'
+    if request.is_json:
+        return 'json_base64'
+    return 'unknown'
+
+
 @app.route('/api/ocr/preflight', methods=['POST'])
 def ocr_preflight():
     """
@@ -606,12 +636,14 @@ def ocr_preflight():
     t0 = time.time()
     stage = 'init'
     pil_img = None
-    app.logger.info(f"[{req_id}] Start /api/ocr/preflight POST")
+    upload_name = _extract_upload_label()
+    app.logger.info(f"[{req_id}] Start /api/ocr/preflight POST file={upload_name}")
     try:
         stage = 'request_parsing'
         image_bytes, err_resp = _extract_image_bytes()
         if err_resp is not None:
             return err_resp
+        img_sha256 = hashlib.sha256(image_bytes).hexdigest()
 
         stage = 'image_decode'
         try:
@@ -629,7 +661,7 @@ def ocr_preflight():
                 'can_proceed': False,
             }), 415
         except _BadImageError as e:
-            app.logger.warning(f"[{req_id}] Preflight unreadable image: {e}")
+            app.logger.warning(f"[{req_id}] Preflight unreadable image file={upload_name} img_sha256={img_sha256}: {e}")
             return jsonify({
                 'success': False,
                 'error': f'Preflight analysis error: {_sanitize_public_error(e)}',
@@ -637,9 +669,9 @@ def ocr_preflight():
             }), 200
 
         app.logger.info(
-            f"[{req_id}] Image decoded: format={img_format}, orig_size={orig_size}, "
-            f"decoded_size={tuple(opt_meta['decoded_size'])}, draft_div=1/{opt_meta['jpeg_draft_divisor']}, "
-            f"prepared_size={pil_img.size}, bytes={len(image_bytes)}"
+            f"[{req_id}] Preflight decoded: file={upload_name}, img_sha256={img_sha256}, format={img_format}, "
+            f"orig_size={orig_size}, decoded_size={tuple(opt_meta['decoded_size'])}, "
+            f"draft_div=1/{opt_meta['jpeg_draft_divisor']}, prepared_size={pil_img.size}, bytes={len(image_bytes)}"
         )
 
         stage = 'engine_lookup'
@@ -656,11 +688,14 @@ def ocr_preflight():
             assessment = segmenter.assess_image_quality(pil_img)
         dt_assess = time.time() - t_assess
         assessment['success'] = True
+        assessment['request_id'] = req_id
+        assessment['image_sha256'] = img_sha256
         assessment['image_optimization'] = opt_meta
 
         dt_total = time.time() - t0
         app.logger.info(
-            f"[{req_id}] Preflight completed: duration={dt_total:.2f}s (assess={dt_assess:.2f}s), "
+            f"[{req_id}] Preflight completed: file={upload_name}, img_sha256={img_sha256}, "
+            f"duration={dt_total:.2f}s (assess={dt_assess:.2f}s), "
             f"lines={assessment.get('line_count')}, status={assessment.get('quality_status')}"
         )
         return jsonify(assessment), 200
@@ -695,12 +730,14 @@ def ocr_document():
     t0 = time.time()
     stage = 'init'
     pil_img = None
-    app.logger.info(f"[{req_id}] Start /api/ocr/document POST")
+    upload_name = _extract_upload_label()
+    app.logger.info(f"[{req_id}] Start /api/ocr/document POST file={upload_name}")
     try:
         stage = 'request_parsing'
         image_bytes, err_resp = _extract_image_bytes()
         if err_resp is not None:
             return err_resp
+        img_sha256 = hashlib.sha256(image_bytes).hexdigest()
 
         stage = 'image_decode'
         try:
@@ -713,9 +750,9 @@ def ocr_document():
             return jsonify({'success': False, 'error': _sanitize_public_error(e)}), 400
 
         app.logger.info(
-            f"[{req_id}] Image decoded: format={img_format}, orig_size={orig_size}, "
-            f"decoded_size={tuple(opt_meta['decoded_size'])}, draft_div=1/{opt_meta['jpeg_draft_divisor']}, "
-            f"prepared_size={pil_img.size}, bytes={len(image_bytes)}"
+            f"[{req_id}] OCR decoded: file={upload_name}, img_sha256={img_sha256}, format={img_format}, "
+            f"orig_size={orig_size}, decoded_size={tuple(opt_meta['decoded_size'])}, "
+            f"draft_div=1/{opt_meta['jpeg_draft_divisor']}, prepared_size={pil_img.size}, bytes={len(image_bytes)}"
         )
 
         stage = 'engine_lookup'
@@ -728,17 +765,29 @@ def ocr_document():
             }), 503
 
         stage = 'ocr_processing'
+        app.logger.info(f"[{req_id}] OCR execution start: file={upload_name}, img_sha256={img_sha256}")
         t_ocr = time.time()
         with _ocr_processing_lock:
             result = engine.process_document(pil_img)
         dt_ocr = time.time() - t_ocr
+        orig_text = result.get('original_text', result.get('full_text', '')) or ''
+        enh_text = result.get('enhanced_text', orig_text) or ''
+        orig_sha256 = hashlib.sha256(orig_text.encode('utf-8')).hexdigest()
+        enh_sha256 = hashlib.sha256(enh_text.encode('utf-8')).hexdigest()
+
         result['success'] = True
+        result['request_id'] = req_id
+        result['image_sha256'] = img_sha256
+        result['original_text_sha256'] = orig_sha256
+        result['enhanced_text_sha256'] = enh_sha256
         result['image_optimization'] = opt_meta
 
         dt_total = time.time() - t0
         app.logger.info(
-            f"[{req_id}] Document OCR completed: duration={dt_total:.2f}s (inference={dt_ocr:.2f}s), "
-            f"lines={result.get('total_lines')}, words={result.get('total_words')}"
+            f"[{req_id}] OCR execution completed: file={upload_name}, img_sha256={img_sha256}, "
+            f"duration={dt_total:.2f}s (inference={dt_ocr:.2f}s), "
+            f"lines={result.get('total_lines')}, words={result.get('total_words')}, "
+            f"ocr_sha256={orig_sha256}, enhanced_sha256={enh_sha256}"
         )
         return jsonify(result), 200
 
@@ -779,13 +828,24 @@ def _extract_export_text():
     return text, None
 
 
+def _log_export_hashes(req_id: str, fmt: str, text: str, buf: io.BytesIO) -> None:
+    text_sha256 = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    raw = buf.getvalue()
+    out_sha256 = hashlib.sha256(raw).hexdigest()
+    app.logger.info(
+        f"[{req_id}] Export {fmt}: input_text_sha256={text_sha256}, output_sha256={out_sha256}, bytes={len(raw)}"
+    )
+
+
 @app.route('/api/export/txt', methods=['POST'])
 def export_txt():
+    req_id = uuid.uuid4().hex[:8]
     text, err_resp = _extract_export_text()
     if err_resp is not None:
         return err_resp
 
     buf = export_to_txt(text)
+    _log_export_hashes(req_id, 'TXT', text, buf)
     return send_file(
         buf,
         as_attachment=True,
@@ -796,11 +856,13 @@ def export_txt():
 
 @app.route('/api/export/docx', methods=['POST'])
 def export_docx_route():
+    req_id = uuid.uuid4().hex[:8]
     text, err_resp = _extract_export_text()
     if err_resp is not None:
         return err_resp
 
     buf = export_to_docx(text)
+    _log_export_hashes(req_id, 'DOCX', text, buf)
     return send_file(
         buf,
         as_attachment=True,
@@ -811,11 +873,13 @@ def export_docx_route():
 
 @app.route('/api/export/pdf', methods=['POST'])
 def export_pdf_route():
+    req_id = uuid.uuid4().hex[:8]
     text, err_resp = _extract_export_text()
     if err_resp is not None:
         return err_resp
 
     buf = export_to_pdf(text)
+    _log_export_hashes(req_id, 'PDF', text, buf)
     return send_file(
         buf,
         as_attachment=True,

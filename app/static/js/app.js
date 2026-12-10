@@ -37,6 +37,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const exportPdfBtn = document.getElementById('export-pdf-btn');
 
     let selectedFile = null;
+    let selectionToken = 0;
+    let isRecognizing = false;
+    let preflightAbortController = null;
+    let ocrAbortController = null;
+
+    function setExportButtonsEnabled(enabled) {
+        [copyBtn, exportTxtBtn, exportDocxBtn, exportPdfBtn].forEach(btn => {
+            if (btn) btn.disabled = !enabled;
+        });
+    }
+
+    function clearResults() {
+        tamilEditor.value = '';
+        if (statLines) statLines.textContent = '0';
+        if (statWords) statWords.textContent = '0';
+        if (statChars) statChars.textContent = '0';
+        if (copyLabel) copyLabel.textContent = 'Copy Text';
+        setExportButtonsEnabled(false);
+        resultDisplay.classList.add('hidden');
+        statsContainer.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+    }
 
     function openImagePicker(e) {
         if (e) e.stopPropagation();
@@ -117,11 +139,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handleFileSelection(file) {
+        selectionToken += 1;
+        const activeToken = selectionToken;
+        if (preflightAbortController) {
+            preflightAbortController.abort();
+            preflightAbortController = null;
+        }
+        if (ocrAbortController) {
+            ocrAbortController.abort();
+            ocrAbortController = null;
+        }
+        setLoading(false);
+        clearResults();
         hideError();
         hidePreflight();
         setStatusNote('');
 
         if (!isSupportedImageFile(file)) {
+            selectedFile = null;
             recognizeDocBtn.disabled = true;
             showError('Unsupported image format. Please select a PNG, JPG, JPEG, or BMP file.');
             return;
@@ -129,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const maxBytes = 10 * 1024 * 1024;
         if (file.size > maxBytes) {
+            selectedFile = null;
             recognizeDocBtn.disabled = true;
             showError('Selected image exceeds the 10 MB maximum limit.');
             return;
@@ -147,34 +183,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const reader = new FileReader();
         reader.onload = (e) => {
+            if (activeToken !== selectionToken || selectedFile !== file) return;
             imagePreview.src = e.target.result;
             dropzonePrompt.classList.add('hidden');
             previewContainer.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
 
-        // Run non-blocking pre-flight image quality check
-        runPreflightCheck(file);
+        // Run non-blocking pre-flight image quality check scoped to this selection token
+        runPreflightCheck(file, activeToken);
     }
 
-    async function runPreflightCheck(file) {
-        setStatusNote('Checking image readability and optimizing resolution if needed...');
-        let keptStatusMsg = '';
+    async function runPreflightCheck(file, token) {
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        preflightAbortController = controller;
+        if (!isRecognizing) {
+            setStatusNote('Checking image readability and optimizing resolution if needed...');
+        }
+        let keptStatusMsg = 'Image ready. Click "Recognize Text" to process this image.';
         try {
             const formData = new FormData();
             formData.append('image', file);
-            const response = await fetch('/api/ocr/preflight', {
-                method: 'POST',
-                body: formData
-            });
+            const fetchOpts = { method: 'POST', body: formData };
+            if (controller) fetchOpts.signal = controller.signal;
+            const response = await fetch('/api/ocr/preflight', fetchOpts);
+            if (token !== selectionToken || selectedFile !== file) return;
+
             let data = null;
             try {
                 data = await response.json();
             } catch (_) {
                 data = null;
             }
+            if (token !== selectionToken || selectedFile !== file) return;
+
             if (!response.ok) {
                 if ((response.status === 413 || response.status === 415) && data && data.error) {
+                    selectedFile = null;
+                    recognizeDocBtn.disabled = true;
+                    clearResults();
+                    keptStatusMsg = '';
                     showError(data.error);
                 }
                 return;
@@ -183,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const opt = data.image_optimization;
             if (opt && opt.optimized && Array.isArray(opt.original_size) && Array.isArray(opt.prepared_size)) {
-                keptStatusMsg = `High-resolution ${opt.format || 'image'} optimized safely (${opt.original_size[0]}×${opt.original_size[1]} → ${opt.prepared_size[0]}×${opt.prepared_size[1]}).`;
+                keptStatusMsg = `High-resolution ${opt.format || 'image'} optimized safely (${opt.original_size[0]}×${opt.original_size[1]} → ${opt.prepared_size[0]}×${opt.prepared_size[1]}). Click "Recognize Text".`;
             }
 
             if (data.quality_status === 'severe_low_res') {
@@ -205,9 +253,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 hidePreflight();
             }
         } catch (e) {
+            if (e && e.name === 'AbortError') return;
             console.debug('Pre-flight check skipped:', e);
         } finally {
-            setStatusNote(keptStatusMsg);
+            if (preflightAbortController === controller) {
+                preflightAbortController = null;
+            }
+            if (token === selectionToken && selectedFile === file && !isRecognizing) {
+                setStatusNote(keptStatusMsg);
+            }
         }
     }
 
@@ -224,6 +278,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function resetInput() {
+        selectionToken += 1;
+        if (preflightAbortController) {
+            preflightAbortController.abort();
+            preflightAbortController = null;
+        }
+        if (ocrAbortController) {
+            ocrAbortController.abort();
+            ocrAbortController = null;
+        }
+        setLoading(false);
+        clearResults();
         selectedFile = null;
         fileInput.value = '';
         imagePreview.src = '';
@@ -241,22 +306,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Recognize Text Execution
     recognizeDocBtn.addEventListener('click', async () => {
-        if (!selectedFile) return;
+        if (!selectedFile || isRecognizing) return;
 
+        const requestToken = selectionToken;
+        const fileForRequest = selectedFile;
+        if (ocrAbortController) {
+            ocrAbortController.abort();
+        }
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        ocrAbortController = controller;
+
+        clearResults();
         setLoading(true);
         hideError();
         setStatusNote('Optimizing image, segmenting lines, and recognizing Tamil handwriting...');
 
         const formData = new FormData();
-        formData.append('image', selectedFile);
+        formData.append('image', fileForRequest);
 
         try {
-            const response = await fetch('/api/ocr/document', {
-                method: 'POST',
-                body: formData
-            });
+            const fetchOpts = { method: 'POST', body: formData };
+            if (controller) fetchOpts.signal = controller.signal;
+            const response = await fetch('/api/ocr/document', fetchOpts);
+            if (requestToken !== selectionToken || selectedFile !== fileForRequest) return;
 
             const resText = await response.text();
+            if (requestToken !== selectionToken || selectedFile !== fileForRequest) return;
+
             let data;
             try {
                 data = JSON.parse(resText);
@@ -276,10 +352,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '';
             setStatusNote(`Done: ${data.total_lines || 0} line(s), ${data.total_words || 0} word(s)${optSuffix}.`);
         } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            if (requestToken !== selectionToken || selectedFile !== fileForRequest) return;
             setStatusNote('');
             showError(err.message || 'An error occurred during recognition.');
         } finally {
-            setLoading(false);
+            if (ocrAbortController === controller) {
+                ocrAbortController = null;
+            }
+            if (requestToken === selectionToken && selectedFile === fileForRequest) {
+                setLoading(false);
+            }
         }
     });
 
@@ -300,6 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tamilEditor.addEventListener('input', () => {
         updateEditorStats();
+        setExportButtonsEnabled(Boolean(tamilEditor.value && tamilEditor.value.trim()));
     });
 
     function displayResults(data) {
@@ -313,10 +397,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         tamilEditor.value = finalText;
         updateEditorStats();
+        setExportButtonsEnabled(Boolean(finalText && finalText.trim()));
     }
 
     function setLoading(isLoading) {
-        recognizeDocBtn.disabled = isLoading;
+        isRecognizing = Boolean(isLoading);
+        recognizeDocBtn.disabled = isRecognizing || !selectedFile;
         if (isLoading) {
             uploadSpinner.classList.remove('hidden');
             recognizeDocBtn.querySelector('.btn-text').textContent = 'Recognizing Text...';

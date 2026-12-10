@@ -208,6 +208,15 @@ class TestMobileFlaskAPIAndExports(unittest.TestCase):
         self.assertNotIn('switchVersion', js_src)
         self.assertIn('data.enhanced_text', js_src)
         self.assertIn("replaceUploadBtn.textContent = 'Replace Image'", js_src)
+        # Prevent stale results from lingering or leaking across image replacements
+        self.assertIn('clearResults()', js_src)
+        self.assertIn('selectionToken', js_src)
+        self.assertIn('AbortController', js_src)
+        self.assertIn('setExportButtonsEnabled', js_src)
+        self.assertIn('no-store', res.headers.get('Cache-Control', ''))
+        js_res = self.client.get('/static/js/app.js')
+        self.assertEqual(js_res.status_code, 200)
+        self.assertIn('no-store', js_res.headers.get('Cache-Control', ''))
 
     def test_oversized_mobile_camera_image_downscaled_safely(self):
         big = Image.new('RGBA', (3200, 2400), (255, 255, 255, 255))
@@ -221,22 +230,45 @@ class TestMobileFlaskAPIAndExports(unittest.TestCase):
         prepared.close()
 
     def test_sequential_ocr_requests_without_restart(self):
+        import hashlib
         samples = [
+            os.path.join(ROOT, 'outputs', 'verification', 'val_crops', 'val_correct_2_val_3.jpg'),
             os.path.join(ROOT, 'outputs', 'verification', 'val_crops', 'val_correct_6_val_7.jpg'),
             os.path.join(ROOT, 'outputs', 'verification', 'val_crops', 'val_correct_10_val_11.jpg'),
         ]
+        seen_req_ids = set()
+        seen_img_hashes = set()
+        seen_text_hashes = set()
         for idx, path in enumerate(samples):
             with Image.open(path) as im:
                 canvas = Image.new('RGB', (im.width + 60, im.height + 60), (255, 255, 255))
                 canvas.paste(im.convert('RGB'), (30, 30))
                 buf = io.BytesIO()
                 canvas.save(buf, format='JPEG')
-                buf.seek(0)
-            resp = self.client.post('/api/ocr/document', data={'image': (buf, f'seq_{idx}.jpg')})
+                img_bytes = buf.getvalue()
+            expected_img_sha = hashlib.sha256(img_bytes).hexdigest()
+            pre = self.client.post('/api/ocr/preflight', data={'image': (io.BytesIO(img_bytes), f'seq_{idx}.jpg')})
+            self.assertEqual(pre.status_code, 200)
+            self.assertEqual(pre.get_json()['image_sha256'], expected_img_sha)
+
+            resp = self.client.post('/api/ocr/document', data={'image': (io.BytesIO(img_bytes), f'seq_{idx}.jpg')})
             self.assertEqual(resp.status_code, 200)
+            self.assertIn('no-store', resp.headers.get('Cache-Control', ''))
             data = resp.get_json()
             self.assertTrue(data['success'])
-            self.assertTrue(len(data['full_text'].strip()) > 0)
+            self.assertEqual(data['image_sha256'], expected_img_sha)
+            self.assertTrue(len(data['enhanced_text'].strip()) > 0)
+            seen_req_ids.add(data['request_id'])
+            seen_img_hashes.add(data['image_sha256'])
+            seen_text_hashes.add(data['enhanced_text_sha256'])
+
+            txt_resp = self.client.post('/api/export/txt', json={'text': data['enhanced_text']})
+            self.assertEqual(txt_resp.status_code, 200)
+            self.assertEqual(txt_resp.data.decode('utf-8'), data['enhanced_text'])
+
+        self.assertEqual(len(seen_req_ids), len(samples))
+        self.assertEqual(len(seen_img_hashes), len(samples))
+        self.assertEqual(len(seen_text_hashes), len(samples))
 
     def test_predict_validates_bad_inputs_before_legacy_model_check(self):
         # Unsupported extension -> 400
