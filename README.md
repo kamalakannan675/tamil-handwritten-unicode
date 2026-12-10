@@ -185,7 +185,7 @@ Tamil-Handwritten-OCR/
 ├── research/                    # Reference IEEE Access uTHCD paper PDF
 ├── src/                         # Active M1 CRNN architecture, page/line/word segmentation & training/data modules
 ├── tests/                       # Active M1 OCR, segmentation, API, export, and Android integration tests
-├── antigravity_files/           # Project governance, lock rules, and audit/verification reports
+├── training/kaggle/             # Kaggle GPU M1 training and evaluation infrastructure
 ├── android_server.sh            # Android / Termux Flask lifecycle script (127.0.0.1:8000)
 ├── gunicorn.conf.py             # Single-worker Gunicorn settings
 ├── Procfile                     # WSGI process command

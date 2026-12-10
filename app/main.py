@@ -107,7 +107,7 @@ except Exception:
 
 # Ensure project root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from app.unicode_converter import export_to_txt, export_to_docx, export_to_pdf
+from app.unicode_converter import export_to_txt, export_to_docx, export_to_pdf, sanitize_export_text
 
 app = Flask(__name__)
 app.logger.setLevel(logging.INFO)
@@ -130,7 +130,10 @@ if _secret_key:
 
 @app.after_request
 def _apply_no_store_cache_headers(response):
-    """Prevent mobile browsers or WebViews from caching dynamic HTML/JS/API responses."""
+    """Apply baseline security headers and prevent mobile WebViews from caching dynamic endpoints."""
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'same-origin')
     path = request.path or ''
     if path == '/' or path.startswith('/api/') or path.startswith('/static/js/'):
         response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
@@ -810,7 +813,7 @@ def ocr_document():
 
 
 def _extract_export_text():
-    """Validate export payload (`text` field as non-empty bounded string)."""
+    """Validate export payload (`text` field as non-empty bounded sanitized string)."""
     if request.is_json:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
@@ -821,11 +824,12 @@ def _extract_export_text():
 
     if not isinstance(text, str):
         return None, (jsonify({'success': False, 'error': 'Invalid text field; expected string'}), 400)
-    if not text or not text.strip():
-        return None, (jsonify({'success': False, 'error': 'No text provided for export'}), 400)
     if len(text) > MAX_EXPORT_TEXT_CHARS:
         return None, (jsonify({'success': False, 'error': f'Export text exceeds maximum limit of {MAX_EXPORT_TEXT_CHARS} characters'}), 413)
-    return text, None
+    clean_text = sanitize_export_text(text)
+    if not clean_text or not clean_text.strip():
+        return None, (jsonify({'success': False, 'error': 'No text provided for export'}), 400)
+    return clean_text, None
 
 
 def _log_export_hashes(req_id: str, fmt: str, text: str, buf: io.BytesIO) -> None:

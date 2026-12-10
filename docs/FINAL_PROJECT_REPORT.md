@@ -155,5 +155,5 @@ The system fulfills its objective of delivering an inspectable, reproducible, an
 *(References verified from existing repository artifacts; no external unverified citations added.)*
 
 1. **Shaffi, N., & Hajamohideen, F.** (2021). *"uTHCD: A New Benchmarking for Tamil Handwritten OCR"*. *IEEE Access*, Vol. 9, pp. 101469–101493. DOI: `10.1109/ACCESS.2021.3096823`.
-2. **IIIT-INDIC-HW Tamil Word Dataset**. Audited internally in `reports/dataset_audit.md` and `antigravity_files/DATASET_INVENTORY.md`.
+2. **IIIT-INDIC-HW Tamil Word Dataset**. Audited internally in `reports/dataset_audit.md` and external workspace record `../antigravity_files/DATASET_INVENTORY.md`.
 3. **Internal Project Technical & Verification Records:** `reports/phase_u13_render_ocr_production_verification_report.md`, `docs/PRODUCTION_M1_BACKUP.md`, and `docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md`.

@@ -19,7 +19,7 @@ The M1 **IIIT-INDIC-HW Tamil Word Dataset** (`datasets/raw/tamil_word_dataset.zi
 
 ### Archive Structure & Verified Split Counts
 
-Programmatic inspection of `datasets/raw/tamil_word_dataset.zip` (recorded in `reports/dataset_audit.md` and `antigravity_files/DATASET_INVENTORY.md`):
+Programmatic inspection of `datasets/raw/tamil_word_dataset.zip` (recorded in `reports/dataset_audit.md` and external workspace record `../antigravity_files/DATASET_INVENTORY.md`):
 
 | Entry Inside Master ZIP | Uncompressed Size | CRC-32 | Count / Role |
 |---|---:|---|---|

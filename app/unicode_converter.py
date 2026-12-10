@@ -10,11 +10,24 @@ Provides:
 
 import os
 import io
+import re
 import threading
+import unicodedata
 from typing import Dict, Any, Optional
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.font_manager as fm
+
+# Strips C0 control chars forbidden by XML 1.0 (preserves \t, \n, \r and all Unicode text).
+_XML_INVALID_CONTROL_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
+
+
+def sanitize_export_text(text: str) -> str:
+    """Remove XML-incompatible control characters without modifying Tamil Unicode or newlines."""
+    if not text:
+        return ''
+    return _XML_INVALID_CONTROL_RE.sub('', text)
+
 
 # Concurrency locks and cached font properties for PDF export
 _pdf_export_lock = threading.Lock()
@@ -39,34 +52,34 @@ def _ensure_tamil_unicode_patch(font_path: Optional[str]) -> None:
             return
         try:
             from fontTools.ttLib import TTFont
-            tt = TTFont(font_path)
-            cmap = tt.getBestCmap()
-            names = tt.getGlyphOrder()
-            rev_cmap = {g: chr(cp) for cp, g in cmap.items()}
-            glyph_to_unicode = dict(rev_cmap)
+            with TTFont(font_path) as tt:
+                cmap = tt.getBestCmap()
+                names = tt.getGlyphOrder()
+                rev_cmap = {g: chr(cp) for cp, g in cmap.items()}
+                glyph_to_unicode = dict(rev_cmap)
 
-            # Explicitly map complex Tamil ligatures
-            glyph_to_unicode['shritamil'] = 'ஸ்ரீ'
+                # Explicitly map complex Tamil ligatures
+                glyph_to_unicode['shritamil'] = 'ஸ்ரீ'
 
-            # Inspect GSUB substitutions and ligatures
-            if 'GSUB' in tt and hasattr(tt['GSUB'], 'table'):
-                gsub = tt['GSUB'].table
-                for _ in range(2):
-                    for lookup in getattr(gsub.LookupList, 'Lookup', []):
-                        for subtable in getattr(lookup, 'SubTable', []):
-                            if hasattr(subtable, 'mapping'):
-                                for inp, out in subtable.mapping.items():
-                                    if inp in glyph_to_unicode and out not in glyph_to_unicode:
-                                        glyph_to_unicode[out] = glyph_to_unicode[inp]
-                            elif hasattr(subtable, 'ligatures'):
-                                for first_g, lig_list in subtable.ligatures.items():
-                                    for lig in lig_list:
-                                        comps = [first_g] + getattr(lig, 'Component', [])
-                                        u = ''.join(glyph_to_unicode.get(c, '') for c in comps)
-                                        if u and lig.LigGlyph not in glyph_to_unicode:
-                                            glyph_to_unicode[lig.LigGlyph] = u
+                # Inspect GSUB substitutions and ligatures
+                if 'GSUB' in tt and hasattr(tt['GSUB'], 'table'):
+                    gsub = tt['GSUB'].table
+                    for _ in range(2):
+                        for lookup in getattr(gsub.LookupList, 'Lookup', []):
+                            for subtable in getattr(lookup, 'SubTable', []):
+                                if hasattr(subtable, 'mapping'):
+                                    for inp, out in subtable.mapping.items():
+                                        if inp in glyph_to_unicode and out not in glyph_to_unicode:
+                                            glyph_to_unicode[out] = glyph_to_unicode[inp]
+                                elif hasattr(subtable, 'ligatures'):
+                                    for first_g, lig_list in subtable.ligatures.items():
+                                        for lig in lig_list:
+                                            comps = [first_g] + getattr(lig, 'Component', [])
+                                            u = ''.join(glyph_to_unicode.get(c, '') for c in comps)
+                                            if u and lig.LigGlyph not in glyph_to_unicode:
+                                                glyph_to_unicode[lig.LigGlyph] = u
 
-            _tamil_glyph_to_unicode = {idx: glyph_to_unicode[name] for idx, name in enumerate(names) if name in glyph_to_unicode}
+                _tamil_glyph_to_unicode = {idx: glyph_to_unicode[name] for idx, name in enumerate(names) if name in glyph_to_unicode}
             _tamil_font_path = os.path.abspath(font_path)
 
             import matplotlib.backends._backend_pdf_ps as bpps
@@ -131,16 +144,14 @@ def format_prediction_result(class_id: int, confidence: float) -> Dict[str, Any]
 
 def _prepare_export_paragraphs(text: str) -> list:
     """
-    Normalize Unicode to NFC and line endings to LF, collapse accidental repeated
-    inline spaces without disturbing Tamil grapheme clusters or punctuation
-    attachment, and group lines into logical paragraphs separated by blank lines.
+    Normalize Unicode to NFC and line endings to LF, strip XML-invalid control bytes,
+    collapse accidental repeated inline spaces without disturbing Tamil grapheme clusters or
+    punctuation attachment, and group lines into logical paragraphs separated by blank lines.
     """
-    import re
-    import unicodedata
-
-    if not text:
+    clean_text = sanitize_export_text(text)
+    if not clean_text:
         return []
-    normalized = unicodedata.normalize('NFC', text.replace('\r\n', '\n').replace('\r', '\n'))
+    normalized = unicodedata.normalize('NFC', clean_text.replace('\r\n', '\n').replace('\r', '\n'))
     paragraphs = []
     current = []
     for raw_line in normalized.split('\n'):
@@ -161,9 +172,9 @@ def export_to_txt(text: str) -> io.BytesIO:
     Exports Tamil Unicode string to a clean UTF-8 plain text file buffer.
     Normalizes Unicode NFC and line endings (CRLF / CR -> LF).
     """
-    import unicodedata
     buf = io.BytesIO()
-    normalized = unicodedata.normalize('NFC', text.replace('\r\n', '\n').replace('\r', '\n'))
+    clean_text = sanitize_export_text(text)
+    normalized = unicodedata.normalize('NFC', clean_text.replace('\r\n', '\n').replace('\r', '\n'))
     buf.write(normalized.encode('utf-8'))
     buf.seek(0)
     return buf
@@ -227,7 +238,7 @@ def export_to_docx(text: str, title: str = "Tamil Handwritten OCR Output") -> io
 
     # 2. Document Title
     heading = doc.add_heading(level=1)
-    run_title = heading.add_run(title)
+    run_title = heading.add_run(sanitize_export_text(title))
     _apply_tamil_docx_font(run_title, docx, 17, RGBColor(15, 23, 42), bold=True)
     heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
     heading.paragraph_format.space_before = Pt(0)
@@ -354,6 +365,7 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
                             fontproperties=tamil_prop,
                             fontsize=fs,
                             fontweight='bold' if is_heading_like else 'normal',
+                            parse_math=False,
                         )
                         bbox = t.get_window_extent(renderer=renderer)
                         w_pt = bbox.width * 72.0 / 100.0
@@ -415,6 +427,7 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
 
         # 4. Render Pages to PDF Buffer (using isolated Figure & PdfCanvas)
         buf = io.BytesIO()
+        safe_title = sanitize_export_text(title)
         with PdfPages(buf) as pdf:
             for p_idx, page_content in enumerate(pages_entries):
                 fig = Figure(figsize=(page_width_in, page_height_in), dpi=150)
@@ -428,15 +441,15 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
                     y_cursor = page_height_in - margin_top_in
 
                     if p_idx == 0:
-                        ax.text(page_width_in / 2.0, y_cursor, title,
+                        ax.text(page_width_in / 2.0, y_cursor, safe_title,
                                 ha='center', va='top', fontsize=title_fontsize, fontweight='bold',
-                                color='#0f172a', fontproperties=tamil_prop)
+                                color='#0f172a', fontproperties=tamil_prop, parse_math=False)
                         y_cursor -= (title_fontsize * 1.35 / 72.0)
 
                         ax.text(page_width_in / 2.0, y_cursor,
                                 'Generated by Tamil Handwritten Character Recognition and Unicode Conversion System',
                                 ha='center', va='top', fontsize=sub_fontsize, fontstyle='italic',
-                                color='#64748b', family='sans-serif')
+                                color='#64748b', family='sans-serif', parse_math=False)
                         y_cursor -= (sub_fontsize * 1.65 / 72.0)
 
                         ax.plot([margin_x_in, page_width_in - margin_x_in], [y_cursor, y_cursor],
@@ -450,7 +463,7 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
                                 ha='left', va='top', fontproperties=tamil_prop,
                                 fontsize=heading_fontsize if is_hdg else body_fontsize,
                                 fontweight='bold' if is_hdg else 'normal',
-                                color='#0f172a',
+                                color='#0f172a', parse_math=False,
                             )
                         y_cursor -= step_h
 

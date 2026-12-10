@@ -8,7 +8,7 @@
 
 ## 1. Latest Verified Active Test Suite Results
 
-The test counts below reflect the **historical reported results** from the post-cleanup verification run across all **22 active test modules** (`antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md`). *(These suites were not re-executed during this documentation consistency audit.)*
+The test counts below reflect the **historical reported results** from the post-cleanup verification run across all **22 active test modules** (`../antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md`). *(These suites were not re-executed during this documentation consistency audit.)*
 
 | Test Command / Scope | Reported Result | Duration | Notes |
 |---|---|---:|---|
@@ -52,7 +52,7 @@ During post-cleanup verification (`profile_preflight_passes.py`), `/api/ocr/pref
 
 ## 4. Production Model Lock Verification
 
-Executed `python -u antigravity_files/reports/verification/verify_production_lock.py` (Exit Code `0`, **ALL DIRECT PRODUCTION LOCK CHECKS PASSED**):
+Executed `python -u ../antigravity_files/reports/verification/verify_production_lock.py` (Exit Code `0`, **ALL DIRECT PRODUCTION LOCK CHECKS PASSED**):
 - Confirmed `checkpoints/crnn/best_model.pt` size = `17,421,557 bytes`, SHA-256 = `CB7147047C86CDB256A927B9DAC76B8DAD91AD12751B2F76A4366DD3877C8EEB`.
 - Verified `TamilCRNN` architecture (`4,350,153` trainable params, `4,352,077` state_dict elements) and epoch `21` checkpoint metadata.
 - Confirmed `reports/tamil_ctc_char_vocab.json` & `checkpoints/crnn/tamil_ctc_char_vocab.json` (`73` classes, blank `0`).
@@ -64,7 +64,7 @@ Executed `python -u antigravity_files/reports/verification/verify_production_loc
 
 ```bash
 # Run M1 production lock checks
-python antigravity_files/reports/verification/verify_production_lock.py
+python ../antigravity_files/reports/verification/verify_production_lock.py
 
 # Run active unit & integration suites
 pytest tests/ --ignore=tests/test_render_ocr_production.py -v

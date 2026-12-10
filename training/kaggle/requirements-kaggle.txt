@@ -1,0 +1,12 @@
+# Kaggle GPU Training Environment Requirements
+# Do NOT install this file into the Android/Termux runtime environment.
+# Kaggle's standard PyTorch GPU runtime pre-installs torch, numpy, Pillow, and matplotlib;
+# this file pins the minimum compatible libraries for standalone Kaggle/desktop runs.
+
+torch>=2.1.0
+numpy>=1.24.0
+Pillow>=10.0.0
+matplotlib>=3.7.0
+scipy>=1.10.0
+sympy>=1.12
+python-docx>=1.0.0

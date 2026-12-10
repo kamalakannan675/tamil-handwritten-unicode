@@ -39,13 +39,28 @@ document.addEventListener('DOMContentLoaded', () => {
     let selectedFile = null;
     let selectionToken = 0;
     let isRecognizing = false;
+    let isExporting = false;
     let preflightAbortController = null;
     let ocrAbortController = null;
 
     function setExportButtonsEnabled(enabled) {
+        const allow = Boolean(enabled) && !isExporting;
         [copyBtn, exportTxtBtn, exportDocxBtn, exportPdfBtn].forEach(btn => {
-            if (btn) btn.disabled = !enabled;
+            if (btn) btn.disabled = !allow;
         });
+    }
+
+    function clearPreviewState() {
+        selectedFile = null;
+        fileInput.value = '';
+        imagePreview.src = '';
+        if (fileMeta) {
+            fileMeta.textContent = '';
+            fileMeta.classList.add('hidden');
+        }
+        previewContainer.classList.add('hidden');
+        dropzonePrompt.classList.remove('hidden');
+        recognizeDocBtn.disabled = true;
     }
 
     function clearResults() {
@@ -156,16 +171,14 @@ document.addEventListener('DOMContentLoaded', () => {
         setStatusNote('');
 
         if (!isSupportedImageFile(file)) {
-            selectedFile = null;
-            recognizeDocBtn.disabled = true;
+            clearPreviewState();
             showError('Unsupported image format. Please select a PNG, JPG, JPEG, or BMP file.');
             return;
         }
 
         const maxBytes = 10 * 1024 * 1024;
         if (file.size > maxBytes) {
-            selectedFile = null;
-            recognizeDocBtn.disabled = true;
+            clearPreviewState();
             showError('Selected image exceeds the 10 MB maximum limit.');
             return;
         }
@@ -219,8 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!response.ok) {
                 if ((response.status === 413 || response.status === 415) && data && data.error) {
-                    selectedFile = null;
-                    recognizeDocBtn.disabled = true;
+                    clearPreviewState();
                     clearResults();
                     keptStatusMsg = '';
                     showError(data.error);
@@ -289,16 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         setLoading(false);
         clearResults();
-        selectedFile = null;
-        fileInput.value = '';
-        imagePreview.src = '';
-        if (fileMeta) {
-            fileMeta.textContent = '';
-            fileMeta.classList.add('hidden');
-        }
-        previewContainer.classList.add('hidden');
-        dropzonePrompt.classList.remove('hidden');
-        recognizeDocBtn.disabled = true;
+        clearPreviewState();
         setStatusNote('');
         hideError();
         hidePreflight();
@@ -403,6 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function setLoading(isLoading) {
         isRecognizing = Boolean(isLoading);
         recognizeDocBtn.disabled = isRecognizing || !selectedFile;
+        recognizeDocBtn.setAttribute('aria-busy', isRecognizing ? 'true' : 'false');
         if (isLoading) {
             uploadSpinner.classList.remove('hidden');
             recognizeDocBtn.querySelector('.btn-text').textContent = 'Recognizing Text...';
@@ -415,6 +419,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function showError(msg) {
         errorMessage.textContent = msg;
         errorAlert.classList.remove('hidden');
+        if (typeof errorAlert.scrollIntoView === 'function') {
+            errorAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 
     function hideError() {
@@ -444,17 +451,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // File Exports (TXT, DOCX, PDF)
     async function triggerExport(url, defaultFilename, buttonEl) {
+        if (isExporting) return;
         const text = tamilEditor.value;
-        if (!text) {
+        if (!text || !text.trim()) {
             showError('No recognized text available for export.');
             return;
         }
 
         const origText = buttonEl ? buttonEl.textContent : '';
+        isExporting = true;
+        setExportButtonsEnabled(false);
         if (buttonEl) {
-            buttonEl.disabled = true;
             buttonEl.textContent = 'Preparing...';
+            buttonEl.setAttribute('aria-busy', 'true');
         }
+        hideError();
+        setStatusNote(`Preparing ${defaultFilename}...`);
 
         try {
             const resp = await fetch(url, {
@@ -478,13 +490,17 @@ document.addEventListener('DOMContentLoaded', () => {
             a.click();
             setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1500);
             a.remove();
+            setStatusNote(`Exported ${defaultFilename}.`);
         } catch (e) {
+            setStatusNote('');
             showError(e.message || 'File export failed.');
         } finally {
+            isExporting = false;
             if (buttonEl) {
-                buttonEl.disabled = false;
                 buttonEl.textContent = origText;
+                buttonEl.setAttribute('aria-busy', 'false');
             }
+            setExportButtonsEnabled(Boolean(tamilEditor.value && tamilEditor.value.trim()));
         }
     }
 
