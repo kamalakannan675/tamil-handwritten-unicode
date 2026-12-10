@@ -192,20 +192,34 @@ def _apply_tamil_docx_font(run, docx_mod, font_size_pt: float, color_rgb, bold: 
     szCs.set(docx_mod.oxml.ns.qn('w:val'), str(int(round(font_size_pt * 2))))
 
 
+def _is_heading_paragraph(para_idx: int, para_lines: list) -> bool:
+    """Detect standalone short title/header blocks without changing wording."""
+    if len(para_lines) != 1:
+        return False
+    line = para_lines[0].strip()
+    if not line or line.startswith('-'):
+        return False
+    if para_idx == 0 and len(line.split()) <= 6:
+        return True
+    return len(line.split()) <= 3 and not line.endswith(('.', '?', '!', ',', ';', '"'))
+
+
 def export_to_docx(text: str, title: str = "Tamil Handwritten OCR Output") -> io.BytesIO:
     """
     Exports Tamil Unicode string to a Microsoft Word (.docx) document buffer.
-    Preserves line boundaries and blank-line paragraph groupings with 1-inch
-    margins, 12.5pt Tamil typography, and Word OpenXML complex-script metadata.
+    Uses A4 page size (210x297 mm) with 1.0-inch margins, left alignment,
+    12.5pt Nirmala UI Tamil typography, and OpenXML complex-script metadata.
     """
     import docx
-    from docx.shared import Pt, Inches, RGBColor
+    from docx.shared import Pt, Inches, Mm, RGBColor
     from docx.enum.text import WD_ALIGN_PARAGRAPH
 
     doc = docx.Document()
 
-    # 1. Page Margins (1.0 inch all around)
+    # 1. A4 Page Layout & 1.0-inch Margins
     for section in doc.sections:
+        section.page_width = Mm(210)
+        section.page_height = Mm(297)
         section.top_margin = Inches(1.0)
         section.bottom_margin = Inches(1.0)
         section.left_margin = Inches(1.0)
@@ -238,7 +252,7 @@ def export_to_docx(text: str, title: str = "Tamil Handwritten OCR Output") -> io
         paragraphs = [['']]
 
     for para_idx, para_lines in enumerate(paragraphs):
-        is_heading_like = (para_idx == 0 and len(para_lines) == 1 and len(para_lines[0].split()) <= 4)
+        is_heading_like = _is_heading_paragraph(para_idx, para_lines)
         for line_pos, line in enumerate(para_lines):
             is_last_in_para = (line_pos == len(para_lines) - 1)
             p = doc.add_paragraph()
@@ -246,6 +260,7 @@ def export_to_docx(text: str, title: str = "Tamil Handwritten OCR Output") -> io
             p.paragraph_format.line_spacing = 1.28
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(10 if is_last_in_para else 2)
+            p.paragraph_format.widow_control = True
             if is_heading_like:
                 p.paragraph_format.keep_with_next = True
 
@@ -281,9 +296,9 @@ def reorder_tamil_visual_to_logical(text: str) -> str:
 
 def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.BytesIO:
     """
-    Exports Tamil Unicode text to a clean, paginated PDF buffer.
+    Exports Tamil Unicode text to a clean, A4-paginated vector PDF buffer.
     Uses Matplotlib's FreeType/HarfBuzz vector renderer with bundled NotoSansTamil-Regular,
-    clean paragraph spacing, and OpenType ToUnicode CMap repair.
+    left-aligned paragraph structure, anti-orphan heading pagination, and OpenType ToUnicode CMap repair.
     """
     from matplotlib.figure import Figure
     from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -294,8 +309,8 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
     matplotlib.rcParams['pdf.fonttype'] = 42
 
     with _pdf_export_lock:
-        # 1. Page Geometry & Typography Metrics
-        page_width_in, page_height_in = 8.5, 11.0
+        # 1. A4 Page Geometry (210mm x 297mm) & Typography Metrics
+        page_width_in, page_height_in = 210.0 / 25.4, 297.0 / 25.4
         margin_x_in = 0.85
         margin_top_in = 0.80
         margin_bot_in = 0.80
@@ -304,14 +319,16 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
 
         title_fontsize = 16
         sub_fontsize = 9.5
+        heading_fontsize = 13.5
         body_fontsize = 12.5
         line_height_pt = body_fontsize * 1.50
         line_height_in = line_height_pt / 72.0
+        heading_height_in = (heading_fontsize * 1.50) / 72.0
         para_gap_in = line_height_in * 0.55
 
         # 2. Margin-Aware Word Wrapping preserving paragraph groups & line boundaries
         paragraphs = _prepare_export_paragraphs(text)
-        entries = []  # tuples of (text_str, height_in)
+        entries = []  # tuples of (text_str, height_in, is_heading, keep_with_next)
 
         fig_temp = Figure(figsize=(page_width_in, page_height_in), dpi=100)
         try:
@@ -321,30 +338,45 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
 
             for p_idx, para_lines in enumerate(paragraphs):
                 if p_idx > 0:
-                    entries.append(('', para_gap_in))
+                    entries.append(('', para_gap_in, False, False))
+                is_heading_like = _is_heading_paragraph(p_idx, para_lines)
+                fs = heading_fontsize if is_heading_like else body_fontsize
+                lh_in = heading_height_in if is_heading_like else line_height_in
+
                 for raw_l in para_lines:
                     words = raw_l.split(' ')
                     current_line = []
+                    wrapped_lines = []
                     for word in words:
                         test_line = ' '.join(current_line + [word])
-                        t = ax_temp.text(0, 0, test_line, fontproperties=tamil_prop, fontsize=body_fontsize)
+                        t = ax_temp.text(
+                            0, 0, test_line,
+                            fontproperties=tamil_prop,
+                            fontsize=fs,
+                            fontweight='bold' if is_heading_like else 'normal',
+                        )
                         bbox = t.get_window_extent(renderer=renderer)
                         w_pt = bbox.width * 72.0 / 100.0
                         t.remove()
                         if w_pt <= usable_width_pt or not current_line:
                             current_line.append(word)
                         else:
-                            entries.append((' '.join(current_line), line_height_in))
+                            wrapped_lines.append(' '.join(current_line))
                             current_line = [word]
                     if current_line:
-                        entries.append((' '.join(current_line), line_height_in))
+                        wrapped_lines.append(' '.join(current_line))
+
+                    for wl_idx, wl_txt in enumerate(wrapped_lines):
+                        # Keep heading blocks paired with the following content line
+                        kwn = is_heading_like or (wl_idx < len(wrapped_lines) - 1)
+                        entries.append((wl_txt, lh_in, is_heading_like, kwn))
         finally:
             fig_temp.clear()
 
         if not entries:
-            entries = [('', line_height_in)]
+            entries = [('', line_height_in, False, False)]
 
-        # 3. Height-Accurate Multi-Page Pagination (skipping leading paragraph spacers at page top)
+        # 3. Height-Accurate Multi-Page Pagination (anti-orphan headings + skip top blank spacers)
         header_height_in = 0.85
         first_page_budget = page_height_in - margin_top_in - margin_bot_in - header_height_in
         other_page_budget = page_height_in - margin_top_in - margin_bot_in
@@ -354,18 +386,26 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
         used_h = 0.0
         cur_budget = first_page_budget
 
-        for txt, step_h in entries:
+        def _next_nonempty_step_height(start_idx: int) -> float:
+            total = 0.0
+            for j in range(start_idx, len(entries)):
+                total += entries[j][1]
+                if entries[j][0]:
+                    return total
+            return 0.0
+
+        for idx, (txt, step_h, is_hdg, keep_next) in enumerate(entries):
             if not cur_page and not txt:
-                # Never start a continuation page with an empty paragraph spacer
                 continue
-            if cur_page and (used_h + step_h) > cur_budget:
+            needs_next_h = _next_nonempty_step_height(idx + 1) if (keep_next and cur_page) else 0.0
+            if cur_page and (used_h + step_h + needs_next_h) > cur_budget:
                 pages_entries.append(cur_page)
                 cur_page = []
                 used_h = 0.0
                 cur_budget = other_page_budget
                 if not txt:
                     continue
-            cur_page.append((txt, step_h))
+            cur_page.append((txt, step_h, is_hdg))
             used_h += step_h
 
         if cur_page or not pages_entries:
@@ -403,11 +443,15 @@ def export_to_pdf(text: str, title: str = "Tamil Handwritten OCR Output") -> io.
                                 color='#cbd5e1', lw=0.75)
                         y_cursor -= 0.28
 
-                    for line_txt, step_h in page_content:
+                    for line_txt, step_h, is_hdg in page_content:
                         if line_txt:
-                            ax.text(margin_x_in, y_cursor, line_txt,
-                                    ha='left', va='top', fontproperties=tamil_prop,
-                                    fontsize=body_fontsize, color='#0f172a')
+                            ax.text(
+                                margin_x_in, y_cursor, line_txt,
+                                ha='left', va='top', fontproperties=tamil_prop,
+                                fontsize=heading_fontsize if is_hdg else body_fontsize,
+                                fontweight='bold' if is_hdg else 'normal',
+                                color='#0f172a',
+                            )
                         y_cursor -= step_h
 
                     ax.text(page_width_in / 2.0, margin_bot_in / 2.0,

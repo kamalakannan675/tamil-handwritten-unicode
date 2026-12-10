@@ -725,16 +725,24 @@ class PageSegmenter:
         rule_rows = detect_interline_rule_rows(raw_binary, line_bounds)
         del raw_binary
 
+        rhs = [y2 - y1 for (y1, y2) in line_bounds]
+        med_line_h = float(np.median([lh for lh in rhs if lh >= 25] or rhs)) if rhs else 40.0
+
         result_lines = []
         for line_idx, (y1, y2) in enumerate(line_bounds):
             line_binary = binary[y1:y2, :]
             line_h = y2 - y1
 
-            # Dynamic adaptive space gap and minimum word width based on line height
+            # Dynamic adaptive space gap and minimum word width based on line height.
+            # Guard very short trailing/shallow lines (e.g. words lacking ascenders) against
+            # collapsing adaptive_gap below normal inter-word spacing on the same page.
+            eff_h = line_h
+            if self.enhanced_segmentation and len(line_bounds) > 1:
+                eff_h = max(line_h, min(int(round(med_line_h * 0.78)), int(round(line_h * 1.35))))
             gap_ratio = 0.25 if self.enhanced_segmentation else 0.18
-            adaptive_gap = max(7, int(round(line_h * gap_ratio)))
-            if self.enhanced_segmentation and line_h >= 120:
-                adaptive_gap = max(adaptive_gap, int(round(line_h * 0.30)))
+            adaptive_gap = max(7, int(round(eff_h * gap_ratio)))
+            if self.enhanced_segmentation and eff_h >= 120:
+                adaptive_gap = max(adaptive_gap, int(round(eff_h * 0.30)))
             adaptive_word_w = max(12, int(round(line_h * 0.22)))
 
             word_bounds = segment_words_in_line(
@@ -743,6 +751,28 @@ class PageSegmenter:
                 min_word_width=adaptive_word_w,
                 space_gap=adaptive_gap
             )
+
+            # Filter tiny phantom word boxes caused purely by an adjacent touching line's
+            # descending tail or ascending loop protruding across the horizontal cut boundary.
+            if self.enhanced_segmentation and len(word_bounds) > 1 and line_h >= 24:
+                touch_top = (line_idx > 0 and line_bounds[line_idx - 1][1] >= y1)
+                touch_bot = (line_idx + 1 < len(line_bounds) and line_bounds[line_idx + 1][0] <= y2)
+                if touch_top or touch_bot:
+                    mean_fg = float(np.mean([np.sum(line_binary[:, ax1:ax2]) for ax1, ax2 in word_bounds]))
+                    kept_bounds = []
+                    for (wx1, wx2) in word_bounds:
+                        sub = line_binary[:, wx1:wx2]
+                        sy = np.where(np.sum(sub, axis=1) > 0)[0]
+                        if len(sy) == 0:
+                            continue
+                        wt, wb = int(sy[0]), int(sy[-1])
+                        wfg = int(np.sum(sub))
+                        top_intrusion = (touch_top and wt <= 1 and wb < int(line_h * 0.45) and wfg < 0.45 * mean_fg)
+                        bot_intrusion = (touch_bot and wb >= line_h - 2 and wt > int(line_h * 0.65) and wfg < 0.45 * mean_fg)
+                        if not (top_intrusion or bot_intrusion):
+                            kept_bounds.append((wx1, wx2))
+                    if kept_bounds:
+                        word_bounds = kept_bounds
 
             # Bounded vertical crop coordinates avoiding adjacent line stroke intrusion
             crop_y1, crop_y2 = compute_bounded_line_crop_y(line_bounds, line_idx, pil_image.height, rule_rows=rule_rows)

@@ -55,11 +55,11 @@ flowchart TD
 ## 3. Component-by-Component Breakdown
 
 ### A. Frontend (`app/templates/`, `app/static/`)
-- **`app/templates/index.html` & `app/static/css/style.css`:** Single-page mobile-friendly workspace with one unified **Upload Image** control (`<input type="file" accept="image/*,.png,.jpg,.jpeg,.bmp">`), preview/replace/remove controls, `#preflight-alert` banner, **Original OCR Text** vs **Punctuation-Enhanced Text** toggle above `#tamil-editor`, line/word/character stat counters, Copy/TXT/DOCX/PDF actions, and offline bundled `NotoSansTamil-Regular.ttf`.
+- **`app/templates/index.html` & `app/static/css/style.css`:** Single-page mobile-friendly workspace with one unified **Upload Image** control (`<input type="file" accept="image/*,.png,.jpg,.jpeg,.bmp">`, switching to **Replace Image** after selection), preview/replace/remove controls, `#preflight-alert` banner, single editable `#tamil-editor` under **Recognized Text**, line/word/character stat counters, Copy/TXT/DOCX/PDF actions, and offline bundled `NotoSansTamil-Regular.ttf`.
 - **`app/static/js/app.js`:**
-  - Enforces client-side extension/MIME (`PNG`, `JPG`, `JPEG`, `BMP`) and `10 MB` size limits before previewing and safely replacing selected images.
+  - Enforces client-side extension/MIME (`PNG`, `JPG`, `JPEG`, `BMP`) and `10 MB` size limits before previewing and safely replacing selected images (retaining the active image if replacement selection is cancelled).
   - Automatically triggers non-blocking `POST /api/ocr/preflight` upon file selection to display verified scan optimization stats, surface `413`/`415` rejections cleanly, or warn on low-resolution/empty captures.
-  - Submits `FormData` to `POST /api/ocr/document`, maintains separate edit buffers for `original` and `enhanced` versions so toggling never discards manual edits, updates counters dynamically, and exports `#tamil-editor.value` via `/api/export/{txt,docx,pdf}`.
+  - Submits `FormData` to `POST /api/ocr/document`, renders `data.enhanced_text` directly inside `#tamil-editor`, updates counters dynamically on edits, and exports `#tamil-editor.value` consistently via `/api/export/{txt,docx,pdf}`.
 
 ### B. Backend Runtime, Security & Concurrency (`app/main.py`, `gunicorn.conf.py`, `android_server.sh`)
 - **Local, Android & WSGI Server Configuration:** Local Flask runs (`python app/main.py` and `bash android_server.sh start`) default to `127.0.0.1:8000` (overridable via `HOST` / `PORT`). Production containers launch `gunicorn app.main:app --config gunicorn.conf.py` (`0.0.0.0:$PORT`, `PORT` defaults to `10000`, `workers = 1`, `threads = 2`, `timeout = 120`, `keepalive = 5`, `max_requests = 0`).

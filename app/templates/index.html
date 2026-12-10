@@ -43,7 +43,7 @@
                         <img id="image-preview" alt="Handwritten Document Preview">
                         <p class="file-meta hidden" id="file-meta"></p>
                         <div class="preview-actions">
-                            <button type="button" class="btn btn-secondary btn-xs" id="replace-upload-btn">Upload Image</button>
+                            <button type="button" class="btn btn-secondary btn-xs" id="replace-upload-btn">Replace Image</button>
                             <button type="button" class="btn btn-ghost btn-xs" id="remove-img-btn">Remove</button>
                         </div>
                     </div>
@@ -104,13 +104,6 @@
 
                 <!-- Output Area -->
                 <div class="output-wrapper hidden" id="result-display">
-                    <div class="version-bar" id="version-bar">
-                        <div class="version-toggle" role="tablist" aria-label="OCR Text Version">
-                            <button type="button" class="version-btn active" id="mode-original-btn" role="tab" aria-selected="true">Original OCR Text</button>
-                            <button type="button" class="version-btn" id="mode-enhanced-btn" role="tab" aria-selected="false">Punctuation-Enhanced Text</button>
-                        </div>
-                        <p class="version-caption" id="version-caption">Closest OCR transcription including detected handwritten punctuation.</p>
-                    </div>
                     <textarea id="tamil-editor" class="tamil-text-editor" lang="ta" rows="12" spellcheck="false" placeholder="Extracted Tamil text will appear here..."></textarea>
                     
                     <div class="output-actions">

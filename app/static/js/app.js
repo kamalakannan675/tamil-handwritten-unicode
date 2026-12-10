@@ -27,9 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const statLines = document.getElementById('stat-lines');
     const statWords = document.getElementById('stat-words');
     const statChars = document.getElementById('stat-chars');
-    const modeOriginalBtn = document.getElementById('mode-original-btn');
-    const modeEnhancedBtn = document.getElementById('mode-enhanced-btn');
-    const versionCaption = document.getElementById('version-caption');
     const tamilEditor = document.getElementById('tamil-editor');
 
     // Action Buttons
@@ -40,9 +37,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const exportPdfBtn = document.getElementById('export-pdf-btn');
 
     let selectedFile = null;
-    let activeVersion = 'original';
-    let versionTexts = { original: '', enhanced: '' };
-    let punctCounts = { handwritten: 0, restored: 0 };
 
     function openImagePicker(e) {
         if (e) e.stopPropagation();
@@ -142,6 +136,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         selectedFile = file;
         recognizeDocBtn.disabled = false;
+        if (replaceUploadBtn) {
+            replaceUploadBtn.textContent = 'Replace Image';
+        }
         if (fileMeta) {
             const sizeKb = Math.max(1, Math.round(file.size / 1024));
             fileMeta.textContent = `${file.name || 'handwritten_image.jpg'} (${sizeKb} KB)`;
@@ -301,39 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function updateVersionUI() {
-        const isEnhanced = activeVersion === 'enhanced';
-        if (modeOriginalBtn && modeEnhancedBtn) {
-            modeOriginalBtn.classList.toggle('active', !isEnhanced);
-            modeOriginalBtn.setAttribute('aria-selected', String(!isEnhanced));
-            modeEnhancedBtn.classList.toggle('active', isEnhanced);
-            modeEnhancedBtn.setAttribute('aria-selected', String(isEnhanced));
-        }
-        if (versionCaption) {
-            versionCaption.textContent = isEnhanced
-                ? `Contextual Tamil punctuation restored (${punctCounts.handwritten} handwritten + ${punctCounts.restored} restored marks).`
-                : `Closest OCR transcription including detected handwritten punctuation (${punctCounts.handwritten} handwritten mark(s)).`;
-        }
-    }
-
-    function switchVersion(targetMode) {
-        if (targetMode !== 'original' && targetMode !== 'enhanced') return;
-        versionTexts[activeVersion] = tamilEditor.value;
-        activeVersion = targetMode;
-        tamilEditor.value = versionTexts[activeVersion] || '';
-        updateVersionUI();
-        updateEditorStats();
-    }
-
-    if (modeOriginalBtn) {
-        modeOriginalBtn.addEventListener('click', () => switchVersion('original'));
-    }
-    if (modeEnhancedBtn) {
-        modeEnhancedBtn.addEventListener('click', () => switchVersion('enhanced'));
-    }
-
     tamilEditor.addEventListener('input', () => {
-        versionTexts[activeVersion] = tamilEditor.value;
         updateEditorStats();
     });
 
@@ -342,19 +307,11 @@ document.addEventListener('DOMContentLoaded', () => {
         resultDisplay.classList.remove('hidden');
         statsContainer.classList.remove('hidden');
 
-        const orig = (typeof data.original_text === 'string') ? data.original_text : (data.full_text || '');
-        const enh = (typeof data.enhanced_text === 'string') ? data.enhanced_text : orig;
-        versionTexts = { original: orig, enhanced: enh };
+        const finalText = (typeof data.enhanced_text === 'string')
+            ? data.enhanced_text
+            : (typeof data.original_text === 'string' ? data.original_text : (data.full_text || ''));
 
-        const pr = data.punctuation_restoration || {};
-        punctCounts = {
-            handwritten: Number(pr.handwritten_count || 0),
-            restored: Number(pr.restored_count || 0),
-        };
-
-        activeVersion = 'original';
-        tamilEditor.value = versionTexts.original;
-        updateVersionUI();
+        tamilEditor.value = finalText;
         updateEditorStats();
     }
 

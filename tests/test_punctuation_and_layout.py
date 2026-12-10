@@ -152,6 +152,9 @@ class TestSegmentationAndExportFidelity(unittest.TestCase):
 
         docx_buf = export_to_docx(sample_doc)
         doc = docx.Document(docx_buf)
+        sec = doc.sections[0]
+        self.assertAlmostEqual(sec.page_width.inches, 210.0 / 25.4, places=2)
+        self.assertAlmostEqual(sec.page_height.inches, 297.0 / 25.4, places=2)
         non_empty_paras = [p.text for p in doc.paragraphs if p.text.strip()]
         # Heading + subtitle + 5 logical lines (no blank spacer paragraphs injected)
         self.assertEqual(len(non_empty_paras), 7)
@@ -159,18 +162,74 @@ class TestSegmentationAndExportFidelity(unittest.TestCase):
         self.assertIn("ஒரு கிராமத்தில் ஒரு விவசாயி வாழ்ந்தான்.", joined)
         self.assertIn("பாடல்: உனக்கே நிழலானேன்...", joined)
 
-        # Verify multi-page PDF rendering, ToUnicode extraction, and rendered page pixels
+        # Verify A4 PDF dimensions, multi-page rendering, ToUnicode extraction, and rendered page pixels
         long_doc = (sample_doc + "\n\n") * 8
         pdf_bytes = export_to_pdf(long_doc).getvalue()
         self.assertTrue(pdf_bytes.startswith(b'%PDF'))
         pdoc = pdfium.PdfDocument(pdf_bytes)
         self.assertGreaterEqual(len(pdoc), 2)
+        pw_pt, ph_pt = pdoc[0].get_size()
+        self.assertAlmostEqual(pw_pt / 72.0, 210.0 / 25.4, places=2)
+        self.assertAlmostEqual(ph_pt / 72.0, 297.0 / 25.4, places=2)
         extracted_p1 = reorder_tamil_visual_to_logical(pdoc[0].get_textpage().get_text_bounded())
         self.assertIn("வாழ்ந்தான்.", extracted_p1)
         self.assertIn("பாடல்:", extracted_p1)
         rendered_p1 = pdoc[0].render(scale=1.2).to_pil().convert('L')
         lo, hi = rendered_p1.getextrema()
         self.assertLess(lo, hi)
+
+    def test_touching_line_overhang_sliver_filtered(self):
+        # Line 1 descender protrudes 10px into top edge of Line 2 on far right
+        img = np.full((220, 500), 255, dtype=np.uint8)
+        # Line 1 (y=20..90) with low descender extending down to y=110 at x=420..460
+        img[25:85, 40:180] = 20
+        img[25:85, 220:380] = 20
+        img[25:110, 420:460] = 20
+        # Gap valley around y=92..100 across most of page; Line 2 core at y=102..170 on left
+        img[105:165, 40:200] = 20
+        img[105:165, 240:370] = 20
+        pil = Image.fromarray(img).convert('RGB')
+        seg = PageSegmenter(min_line_height=12, filter_boundaries=False, enhanced_segmentation=True)
+        lines = seg.process_page(pil)
+        self.assertEqual(len(lines), 2)
+        # Line 2 should have only its two genuine words (x<400), not the overhanging tail at x=420..460
+        line2_right_edges = [w['bbox'][0] + w['bbox'][2] for w in lines[1]['words']]
+        self.assertTrue(all(rx < 410 for rx in line2_right_edges), f"Overhang leaked into line 2: {line2_right_edges}")
+
+
+class TestRealWorldEvaluationMetrics(unittest.TestCase):
+    def test_cer_wer_determinism_and_missing_handling(self):
+        import tempfile
+        from tests.evaluate_real_world_ocr import (
+            compute_cer,
+            compute_wer,
+            evaluate_real_world_ocr,
+            evaluate_sample_pair,
+        )
+
+        # Exact math verification
+        self.assertEqual(compute_cer('abcd', 'abxd')['cer'], 0.25)
+        self.assertEqual(compute_wer('one two three', 'one four three')['wer'], round(1 / 3, 6))
+        self.assertIsNone(compute_cer('', 'abc')['cer'])
+        self.assertEqual(compute_cer('', 'abc')['status'], 'empty_reference')
+
+        # NFC normalization parity (precomposed vs decomposed Tamil vowel sign)
+        pair_a = evaluate_sample_pair('S1', 'கதை.', 'கதை.')
+        self.assertEqual(pair_a['normalized']['cer'], 0.0)
+        self.assertEqual(pair_a['normalized']['wer'], 0.0)
+
+        # Missing GT / results reporting
+        with tempfile.TemporaryDirectory() as tmp_gt, tempfile.TemporaryDirectory() as tmp_res:
+            with open(os.path.join(tmp_gt, 'gt_sample_1.txt'), 'w', encoding='utf-8') as f:
+                f.write('விதைகள்')
+            with open(os.path.join(tmp_res, 'Full_page_sample_1.txt'), 'w', encoding='utf-8') as f:
+                f.write('விதைகள்')
+            rep1 = evaluate_real_world_ocr(gt_dir=tmp_gt, results_dir=tmp_res, output_dir=None, sample_ids=[1, 2])
+            rep2 = evaluate_real_world_ocr(gt_dir=tmp_gt, results_dir=tmp_res, output_dir=None, sample_ids=[1, 2])
+            self.assertEqual(rep1['samples'][0]['normalized']['cer'], 0.0)
+            self.assertEqual(rep1['samples'][1]['status'], 'missing_ground_truth')
+            self.assertEqual(rep1['overall']['evaluated_count'], 1)
+            self.assertEqual(rep1['samples'], rep2['samples'])
 
 
 if __name__ == '__main__':

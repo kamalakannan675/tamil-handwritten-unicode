@@ -61,6 +61,7 @@ checkpoints/crnn/*.bak*
 scratch/
 temp_*
 *.zip
+tests/fixtures/real_world_600dpi/*.zip
 
 # Experimental diagnostic notebooks & tests
 notebooks/kaggle_m1_phase07_line_training.ipynb

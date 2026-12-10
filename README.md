@@ -25,18 +25,18 @@ This repository ships the **TamilCRNN M1** full-page handwritten OCR pipeline (`
 
 ## 2. Key Features
 
-- **Single `Upload Image` Mobile & Desktop Picker:** Accessible dropzone and `Upload Image` button opening the device's system file/gallery/photo picker for `.png`, `.jpg`, `.jpeg`, and `.bmp` images up to `10 MB`.
+- **Single `Upload Image` / `Replace Image` Mobile & Desktop Picker:** Accessible dropzone and `Upload Image` button (switching to `Replace Image` after selection) opening the device's system file/gallery/photo picker for `.png`, `.jpg`, `.jpeg`, and `.bmp` images up to `10 MB`.
 - **Memory-Aware 600 DPI JPEG Decoding (`app/main.py`):** Uses libjpeg `Image.draft()` DCT downsampling (`1/2`, `1/4`, `1/8`) for high-resolution scanned JPEGs (up to `100 MP` raw pixels down into a `25 MP` decoded budget) before `LANCZOS` resizing to `2200 px`, while keeping strict pre-decompression pixel caps on PNG/BMP and decompression-bomb safeguards.
 - **Pre-Flight Quality Advisory (`POST /api/ocr/preflight`):** Non-blocking line-height check warning users on low-resolution (`< 30 px` median height) or empty captures and reporting verified scan optimization stats.
-- **Ruled-Paper, Tight-Line & Boundary Segmentation (`src/ocr/page_segmentation.py`):** Otsu binarization, horizontal ruling-line suppression, border shadow/finger filtering, bounded projection line splitting (`3..9 px` smoothing cap), bounded non-overlapping vertical line crops, paragraph boundary detection, and stray-speck-safe adaptive word segmentation.
+- **Ruled-Paper, Tight-Line & Boundary Segmentation (`src/ocr/page_segmentation.py`):** Otsu binarization, horizontal ruling-line suppression, border shadow/finger filtering, bounded projection line splitting (`3..9 px` smoothing cap), adjacent-line stroke overhang filtering, bounded non-overlapping vertical line crops, paragraph boundary detection, and stray-speck-safe adaptive word segmentation.
 - **Two-Stage Tamil Punctuation (`src/ocr/punctuation.py`):**
   - *Stage A (Handwritten Recognition):* Geometric analysis detects isolated handwritten punctuation marks (`.`, `,`, `:`, `-`, `...`, paired `"`) cleanly from word crops while keeping Tamil *pulli* (`்`) and vowel marks protected.
-  - *Stage B (Optional Contextual Restoration):* Tamil predicate/interrogative rules optionally restore missing punctuation into `enhanced_text` while keeping `original_text` strictly separate and recoverable in the UI toggle (**Original OCR Text** vs **Punctuation-Enhanced Text**).
+  - *Stage B (Optional Contextual Restoration):* Tamil predicate/interrogative rules restore missing sentence-ending punctuation into `enhanced_text` while keeping `original_text` preserved in API responses for evaluation/debugging.
 - **Tamil Unicode Normalization & Validation (`src/ocr/full_page_ocr.py`):** Attaches orphaned leading combining marks during line assembly, repairs geminate virama edge cases, enforces canonical Unicode `NFC`, and flags structural anomalies non-destructively.
-- **Interactive Browser Editing & Multi-Format Export:** Edit either text version directly in the web UI, copy to clipboard, or export cleanly formatted paragraphs to:
+- **Interactive Browser Editing & Multi-Format A4 Export:** Displays the final punctuation-enhanced result directly in an editable Tamil Unicode text area, copies to clipboard, and exports cleanly formatted A4 paragraphs consistently across:
   - **TXT:** Clean UTF-8 plain text (`/api/export/txt`)
-  - **DOCX:** Paragraph-aware Word document with `Nirmala UI` & OpenXML complex-script (`w:cs`) formatting (`/api/export/docx`)
-  - **PDF:** Paginated vector PDF using bundled `NotoSansTamil-Regular.ttf` and `ToUnicode` CMap repair (`/api/export/pdf`)
+  - **DOCX:** A4 (`210 × 297 mm`), left-aligned paragraph Word document with `Nirmala UI` & OpenXML complex-script (`w:cs`) formatting (`/api/export/docx`)
+  - **PDF:** A4-paginated vector PDF using bundled `NotoSansTamil-Regular.ttf`, anti-orphan heading pagination, and `ToUnicode` CMap repair (`/api/export/pdf`)
 
 ---
 
