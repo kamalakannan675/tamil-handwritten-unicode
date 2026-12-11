@@ -14,12 +14,18 @@ Verifies:
 import os
 import sys
 import unittest
+import torch
 from PIL import Image
 
 # Ensure project root is on sys.path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.ocr.full_page_ocr import validate_tamil_unicode_sequence, TamilFullPageOCR
+from src.ocr.full_page_ocr import (
+    validate_tamil_unicode_sequence,
+    guard_consecutive_virama_with_logits,
+    TamilFullPageOCR,
+)
+from src.data.vocab import TamilCTCCharacterVocabulary
 
 class TestTamilUnicodeValidator(unittest.TestCase):
     def test_01_valid_tamil_words_zero_anomalies(self):
@@ -135,6 +141,45 @@ class TestTamilUnicodeValidator(unittest.TestCase):
         for line in res['lines']:
             self.assertIn('anomalies', line)
             self.assertIsInstance(line['anomalies'], list)
+
+    def test_09_evidence_gated_consecutive_virama_guard_positive_and_negative(self):
+        """9. Verifies evidence-gated post-CTC consecutive virama guard without altering unrelated text."""
+        vocab = TamilCTCCharacterVocabulary("reports/tamil_ctc_char_vocab.json")
+        na_id = vocab.char2idx['ன']
+        pulli_id = vocab.char2idx['\u0bcd']
+        num_classes = len(vocab)
+
+        # Positive case: strong 'ன' + strong '்', blank, then weak ambiguous trailing '்' (p~0.40)
+        logits_weak = torch.full((4, 1, num_classes), -10.0)
+        logits_weak[0, 0, na_id] = 10.0
+        logits_weak[1, 0, pulli_id] = 6.0
+        logits_weak[2, 0, vocab.blank_id] = 8.0
+        # Nearly tied scores between pulli and blank -> softmax(pulli) ~ 0.40, margin < 0.15
+        logits_weak[3, 0, pulli_id] = 0.2
+        logits_weak[3, 0, vocab.blank_id] = 0.0
+        logits_weak[3, 0, na_id] = -0.5
+
+        out_text, applied = guard_consecutive_virama_with_logits("ன்்", logits_weak, vocab)
+        self.assertTrue(applied)
+        self.assertEqual(out_text, "ன்")
+        self.assertEqual(validate_tamil_unicode_sequence(out_text), [])
+
+        # Negative control 1: confident duplicate virama emissions must NOT be silently stripped
+        logits_strong = torch.full((4, 1, num_classes), -10.0)
+        logits_strong[0, 0, na_id] = 10.0
+        logits_strong[1, 0, pulli_id] = 10.0
+        logits_strong[2, 0, vocab.blank_id] = 10.0
+        logits_strong[3, 0, pulli_id] = 10.0  # p ~ 1.0, margin ~ 1.0
+        unchanged_strong, applied_strong = guard_consecutive_virama_with_logits("ன்்", logits_strong, vocab)
+        self.assertFalse(applied_strong)
+        self.assertEqual(unchanged_strong, "ன்்")
+
+        # Negative control 2: valid Tamil words & unverified invalid sequences ('ைெ', 'ஒு') stay untouched
+        for seq in ("தமிழ்", "நிற்க", "பகவன்", "திருக்குறள்", "பழைெய்ககு", "ஒு"):
+            res_seq, res_applied = guard_consecutive_virama_with_logits(seq, logits_weak, vocab)
+            self.assertFalse(res_applied)
+            self.assertEqual(res_seq, seq)
+
 
 if __name__ == '__main__':
     unittest.main()

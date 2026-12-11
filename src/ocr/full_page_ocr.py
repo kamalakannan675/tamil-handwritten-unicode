@@ -140,6 +140,90 @@ def validate_tamil_unicode_sequence(text: str) -> List[Dict[str, Any]]:
             
     return anomalies
 
+
+def guard_consecutive_virama_with_logits(
+    text: str,
+    logits: torch.Tensor,
+    vocab: TamilCTCCharacterVocabulary,
+    blank_idx: int = 0,
+    max_uncertain_prob: float = 0.85,
+    max_uncertain_margin: float = 0.50,
+) -> Tuple[str, bool]:
+    """
+    Evidence-gated P0 post-CTC guard for strictly illegal consecutive virama marks ('\\u0bcd\\u0bcd').
+
+    Consecutive virama marks cannot occur in valid Tamil orthography and trigger OpenType dotted
+    circles (U+25CC). When '\\u0bcd\\u0bcd' appears in greedy CTC output, checks per-character
+    softmax confidence and suppresses duplicate viramas only when backed by low CTC emission
+    evidence (peak softmax < max_uncertain_prob or margin < max_uncertain_margin).
+    """
+    if not text or '\u0bcd\u0bcd' not in text or logits is None or logits.numel() == 0:
+        return text, False
+
+    if logits.dim() == 3:
+        seq_logits = logits[:, 0, :] if logits.size(1) == 1 else logits[0, :, :]
+    elif logits.dim() == 2:
+        seq_logits = logits
+    else:
+        return text, False
+
+    probs = torch.softmax(seq_logits.float(), dim=-1)
+    k = min(2, probs.size(-1))
+    top_p, top_i = torch.topk(probs, k=k, dim=-1)
+
+    char_entries: List[Tuple[str, float, float]] = []
+    prev_tok = None
+    run_tok = None
+    run_probs: List[float] = []
+    run_margins: List[float] = []
+
+    def _flush_run():
+        if run_tok is None or run_tok == blank_idx or not run_probs:
+            return
+        tok_str = vocab.idx2char.get(run_tok, '')
+        peak_p = max(run_probs)
+        peak_m = max(run_margins)
+        for ch in tok_str:
+            char_entries.append((ch, peak_p, peak_m))
+
+    for t in range(seq_logits.size(0)):
+        tok = int(top_i[t, 0].item())
+        p1 = float(top_p[t, 0].item())
+        p2 = float(top_p[t, 1].item()) if k > 1 else 0.0
+        margin = p1 - p2
+        if tok != prev_tok:
+            _flush_run()
+            prev_tok = tok
+            run_tok = tok
+            run_probs, run_margins = [], []
+        if tok != blank_idx:
+            run_probs.append(p1)
+            run_margins.append(margin)
+    _flush_run()
+
+    # Align character stream conservatively when trimmed/normalized strings match collapsed stream
+    collapsed_str = unicodedata.normalize('NFC', ''.join(c for c, _, _ in char_entries)).strip()
+    if collapsed_str != unicodedata.normalize('NFC', text).strip():
+        return text, False
+
+    out_chars: List[str] = []
+    suppressed = False
+    for ch, peak_p, peak_m in char_entries:
+        if (
+            ch == '\u0bcd'
+            and out_chars
+            and out_chars[-1] == '\u0bcd'
+            and (peak_p < max_uncertain_prob or peak_m < max_uncertain_margin)
+        ):
+            suppressed = True
+            continue
+        out_chars.append(ch)
+
+    if not suppressed:
+        return text, False
+    return unicodedata.normalize('NFC', ''.join(out_chars)).strip(), True
+
+
 class TamilFullPageOCR:
     def __init__(self,
                  checkpoint_path: str = "checkpoints/crnn/best_model.pt",
@@ -243,15 +327,19 @@ class TamilFullPageOCR:
             logits = self.model(tensor)  # (T, 1, num_classes)
             decoded = ctc_greedy_decode(logits, self.vocab, blank_idx=0)
             conf = compute_ctc_word_confidence(logits, blank_idx=0)
+            raw_word = (decoded[0] if decoded else "").strip()
+            guarded_word, virama_guard_applied = guard_consecutive_virama_with_logits(
+                raw_word, logits, self.vocab, blank_idx=0
+            )
         del tensor, logits
-        raw_word = (decoded[0] if decoded else "").strip()
-        repaired_word = repair_geminate_virama(raw_word)
+        repaired_word = repair_geminate_virama(guarded_word)
         final_word = unicodedata.normalize('NFC', repaired_word)
         return {
             'raw_ctc_text': raw_word,
             'repaired_text': repaired_word,
             'text': final_word,
             'repair_applied': bool(repaired_word != raw_word),
+            'virama_guard_applied': bool(virama_guard_applied),
             'confidence': conf,
             'uncertain': bool(conf['uncertain']),
             'anomalies': validate_tamil_unicode_sequence(final_word),

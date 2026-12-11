@@ -90,6 +90,56 @@ class TestStageAHandwrittenPunctuation(unittest.TestCase):
         dash_info = analyze_word_crop_punctuation(dash_mask, line_h=50)
         self.assertEqual(dash_info['standalone_punct'], '-')
 
+    def test_ellipsis_with_initial_dot_overlapping_stem_and_preserves_glyph(self):
+        # Stem consonant extends to x=268; Dot 1 (263..268) overlaps stem bbox overhang,
+        # while trailing Dots 2..5 (273..305) form a clean isolated ellipsis cluster.
+        mask = np.zeros((78, 311), dtype=np.uint8)
+        mask[32:64, 20:268] = 1
+        mask[51:57, 263:268] = 1  # Dot 1 overlapping x2=268
+        for x1, x2 in ((273, 278), (280, 284), (288, 293), (301, 305)):
+            mask[54:60, x1:x2] = 1
+        info = analyze_word_crop_punctuation(mask, line_h=60)
+        self.assertEqual(info['trailing_punct'], '...')
+        self.assertEqual(info['detected_marks'][0]['type'], 'ELLIPSIS')
+        # Must trim only the isolated ellipsis dots without slicing into the consonant at x=268
+        self.assertGreaterEqual(info['stem_x2'], 268)
+        self.assertLess(info['stem_x2'], 273)
+
+    def test_colon_detection_with_tall_padded_crop_and_interior_sliver(self):
+        # Mimics Sample 4 Line 1: line_h=72, padded h=98, main stem 80..152 + detached thin
+        # interior stem sliver 137..141, followed by stacked colon dots at 164..170.
+        mask = np.zeros((98, 177), dtype=np.uint8)
+        mask[28:82, 7:72] = 1
+        mask[40:76, 80:152] = 1
+        mask[55:72, 137:141] = 1  # sliver inside 0.35*h window
+        mask[53:63, 164:169] = 1
+        mask[64:73, 164:170] = 1
+        info = analyze_word_crop_punctuation(mask, line_h=72)
+        self.assertEqual(info['trailing_punct'], ':')
+        self.assertEqual(info['detected_marks'][0]['type'], 'COLON')
+        self.assertGreaterEqual(info['stem_x2'], 152)
+        self.assertLess(info['stem_x2'], 164)
+
+    def test_tiny_noise_speck_rejected_vs_genuine_period(self):
+        # Negative control: tiny 3x2 (area=5) edge noise speck must NOT become a period
+        noise_mask = np.zeros((105, 251), dtype=np.uint8)
+        noise_mask[34:70, 20:242] = 1
+        noise_mask[67:69, 248:251] = 1
+        noise_mask[67, 250] = 0  # 3x2 bbox with area=5
+        noise_info = analyze_word_crop_punctuation(noise_mask, line_h=88)
+        self.assertEqual(noise_info['trailing_punct'], '')
+
+        # Positive control: genuine compact 3x3 (area=6) baseline period must remain detected
+        dot_mask = np.zeros((105, 251), dtype=np.uint8)
+        dot_mask[34:70, 20:230] = 1
+        dot_mask[66:69, 244:247] = 1
+        dot_mask[66, 244] = 0
+        dot_mask[66, 246] = 0
+        dot_mask[68, 246] = 0  # 3x3 bbox with area=6
+        dot_info = analyze_word_crop_punctuation(dot_mask, line_h=88)
+        self.assertEqual(dot_info['trailing_punct'], '.')
+        self.assertEqual(dot_info['detected_marks'][0]['type'], 'FULL_STOP')
+
 
 class TestStageBRestorationAndOriginalPreservation(unittest.TestCase):
     def test_restoration_preserves_existing_and_never_duplicates(self):

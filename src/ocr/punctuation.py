@@ -223,15 +223,19 @@ def analyze_word_crop_punctuation(
         and c['w'] <= max(12, int(round(0.20 * ref_h)))
         and c['h'] <= max(16, int(round(0.24 * ref_h)))
     ]
-    if len(right_small) == 2:
-        c_top, c_bot = sorted(right_small, key=lambda c: c['cy'])
+    colon_edge_dots = [
+        c for c in right_small
+        if c['x2'] >= total_x2 - max(10, int(round(0.16 * ref_h)))
+    ]
+    if len(colon_edge_dots) == 2:
+        c_top, c_bot = sorted(colon_edge_dots, key=lambda c: c['cy'])
         x_overlap_or_close = abs(c_top['cx'] - c_bot['cx']) <= max(6, int(round(0.14 * ref_h)))
         y_gap = c_bot['y1'] - c_top['y2']
         col_x1 = min(c_top['x1'], c_bot['x1'])
         col_x2 = max(c_top['x2'], c_bot['x2'])
         other_in_cols = [
             c for c in remaining_comps
-            if c not in right_small and c['x2'] > col_x1 and c['x1'] < col_x2
+            if c not in colon_edge_dots and c['x2'] > col_x1 and c['x1'] < col_x2
         ]
         prev_x2 = _preceding_body_end(col_x1)
         if (
@@ -247,8 +251,8 @@ def analyze_word_crop_punctuation(
             stem_x2 = min(w, prev_x2 + max(2, int(round(0.04 * ref_h))))
             detected_marks.append({'mark': ':', 'position': 'trailing', 'type': 'COLON'})
 
-    # 3b. Trailing Ellipsis '...' (2..4 horizontally aligned tiny baseline dots)
-    if not trailing_punct and len(right_small) >= 2:
+    # 3b. Trailing Ellipsis '...' (2..N horizontally aligned tiny baseline dots)
+    if not trailing_punct and len(right_small) >= 1:
         cand_dots = sorted(
             [
                 c for c in remaining_comps
@@ -270,7 +274,9 @@ def analyze_word_crop_punctuation(
                     cluster.append(c)
                 else:
                     break
-        if len(cluster) >= 2:
+        # Peel leftmost dot(s) if the first dot overlaps or touches the preceding consonant overhang,
+        # while retaining at least 2 cleanly isolated baseline dots at the trailing edge.
+        while len(cluster) >= 2:
             cl_x1 = min(c['x1'] for c in cluster)
             prev_x2 = _preceding_body_end(cl_x1)
             no_tall_above = not any(
@@ -280,6 +286,8 @@ def analyze_word_crop_punctuation(
                 trailing_punct = '...'
                 stem_x2 = min(w, prev_x2 + max(2, int(round(0.04 * ref_h))))
                 detected_marks.append({'mark': '...', 'position': 'trailing', 'type': 'ELLIPSIS'})
+                break
+            cluster.pop()
 
     # 3c. Trailing closing double quote '"' (requires 2 paired upper strokes, never trims single dots/hooks)
     if not trailing_punct:
@@ -338,7 +346,13 @@ def analyze_word_crop_punctuation(
                 if rc['h'] >= max(7, int(round(0.13 * ref_h))) and rc['h'] >= 1.45 * rc['w'] and rc['h'] <= int(round(0.36 * ref_h)):
                     trailing_punct = ','
                     mtype = 'COMMA'
-                elif rc['h'] <= max(12, int(round(0.18 * ref_h))) and rc['w'] <= max(12, int(round(0.18 * ref_h))):
+                elif (
+                    rc['w'] >= 3
+                    and rc['h'] >= 3
+                    and rc['area'] >= 6
+                    and rc['h'] <= max(12, int(round(0.18 * ref_h)))
+                    and rc['w'] <= max(12, int(round(0.18 * ref_h)))
+                ):
                     trailing_punct = '.'
                     mtype = 'FULL_STOP'
                 else:
