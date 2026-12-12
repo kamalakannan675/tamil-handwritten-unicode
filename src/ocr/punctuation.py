@@ -162,6 +162,13 @@ def analyze_word_crop_punctuation(
     upper_cols = np.sum(word_binary[:split_y, :], axis=0)
     lower_cols = np.sum(word_binary[split_y:, :], axis=0)
 
+    # Active-ink vertical bounds prevent excessive top/bottom padding from shifting the baseline
+    act_rows = np.where(np.sum(word_binary > 0, axis=1) > 0)[0]
+    act_top = int(act_rows[0]) if len(act_rows) > 0 else 0
+    act_bot = int(act_rows[-1]) + 1 if len(act_rows) > 0 else h
+    split_act_y = act_top + max(1, int(round(0.45 * max(1, act_bot - act_top))))
+    upper_act_cols = np.sum(word_binary[act_top:split_act_y, :], axis=0)
+
     stem_x1 = 0
     stem_x2 = w
     leading_punct = ''
@@ -324,26 +331,34 @@ def analyze_word_crop_punctuation(
                 stem_x2 = min(w, prev_x2 + max(2, int(round(0.04 * ref_h))))
                 detected_marks.append({'mark': '"', 'position': 'trailing', 'type': 'QUOTE'})
 
-    if not trailing_punct:
-        # Check single trailing baseline dot '.' or comma ','
-        rightmost = [c for c in remaining_comps if c['x2'] >= total_x2 - max(6, int(round(0.08 * ref_h)))]
-        if len(rightmost) == 1:
-            rc = rightmost[0]
+    if not trailing_punct and remaining_comps:
+        # Check single trailing baseline dot '.' or comma ',' isolated horizontally from preceding stem
+        rc = max(remaining_comps, key=lambda c: (c['x2'], c['x1']))
+        if rc['x2'] >= total_x2 - max(6, int(round(0.08 * ref_h))):
             rc_x1 = rc['x1']
             prev_x2 = _preceding_body_end(rc_x1)
             no_other_in_cols = not any(
                 c for c in remaining_comps if c is not rc and c['x2'] > rc_x1 and c['x1'] < rc['x2']
             )
-            top_clear = int(np.sum(upper_cols[rc['x1']:rc['x2']])) == 0
+            top_clear_pad = int(np.sum(upper_cols[rc['x1']:rc['x2']])) == 0
+            top_clear_act = int(np.sum(upper_act_cols[rc['x1']:rc['x2']])) == 0
+            rel_cy_pad = rc['cy'] / max(1.0, float(h))
+            comma_act_ok = top_clear_act and rc['y1'] >= max(1, int(round(0.55 * act_bot)))
+            period_act_ok = top_clear_act and rc['y1'] >= max(1, int(round(0.52 * act_bot)))
+            pad_ok = top_clear_pad and rel_cy_pad >= 0.55
             if (
                 no_other_in_cols
-                and top_clear
+                and (pad_ok or period_act_ok)
                 and (rc_x1 - prev_x2) >= min_gap
                 and (prev_x2 - stem_x1) >= min_stem_w
-                and (rc['cy'] / max(1.0, float(h))) >= 0.55
                 and rc['w'] <= max(14, int(round(0.22 * ref_h)))
             ):
-                if rc['h'] >= max(7, int(round(0.13 * ref_h))) and rc['h'] >= 1.45 * rc['w'] and rc['h'] <= int(round(0.36 * ref_h)):
+                if (
+                    (pad_ok or comma_act_ok)
+                    and rc['h'] >= max(7, int(round(0.13 * ref_h)))
+                    and rc['h'] >= 1.45 * rc['w']
+                    and rc['h'] <= int(round(0.36 * ref_h))
+                ):
                     trailing_punct = ','
                     mtype = 'COMMA'
                 elif (

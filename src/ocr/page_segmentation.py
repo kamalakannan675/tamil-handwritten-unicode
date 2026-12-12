@@ -739,10 +739,8 @@ class PageSegmenter:
             eff_h = line_h
             if self.enhanced_segmentation and len(line_bounds) > 1:
                 eff_h = max(line_h, min(int(round(med_line_h * 0.78)), int(round(line_h * 1.35))))
-            gap_ratio = 0.25 if self.enhanced_segmentation else 0.18
+            gap_ratio = 0.28 if self.enhanced_segmentation else 0.18
             adaptive_gap = max(7, int(round(eff_h * gap_ratio)))
-            if self.enhanced_segmentation and eff_h >= 120:
-                adaptive_gap = max(adaptive_gap, int(round(eff_h * 0.30)))
             adaptive_word_w = max(12, int(round(line_h * 0.22)))
 
             word_bounds = segment_words_in_line(
@@ -790,6 +788,7 @@ class PageSegmenter:
                 line_words.append({
                     'word_idx': word_idx,
                     'bbox': [int(crop_x1), int(crop_y1), int(crop_x2 - crop_x1), int(crop_y2 - crop_y1)],
+                    'unpadded_span': [int(x1), int(x2)],
                     'crop': word_crop,
                     'binary_mask': word_bin,
                 })

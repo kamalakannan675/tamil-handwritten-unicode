@@ -561,6 +561,7 @@ def get_full_page_ocr_engine(respect_cooldown: bool = False):
 
             enh_seg = is_enhanced_segmentation_enabled() if 'ENABLE_ENHANCED_SEGMENTATION' in os.environ else True
             enh_prep = is_enhanced_preprocessing_enabled() if 'ENABLE_ENHANCED_PREPROCESSING' in os.environ else True
+            word_ref = is_word_refusion_enabled() if 'ENABLE_WORD_REFUSION' in os.environ else True
 
             _full_page_ocr_engine = TamilFullPageOCR(
                 checkpoint_path=os.path.abspath(ckpt_path),
@@ -568,6 +569,7 @@ def get_full_page_ocr_engine(respect_cooldown: bool = False):
                 device='cpu',
                 enhanced_segmentation=enh_seg,
                 enhanced_preprocessing=enh_prep,
+                enable_word_refusion=word_ref,
             )
             _ocr_load_error = None
             _ocr_last_failure_monotonic = 0.0

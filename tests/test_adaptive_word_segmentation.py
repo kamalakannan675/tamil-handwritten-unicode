@@ -11,8 +11,9 @@ Verifies:
 
 import unittest
 import numpy as np
+from PIL import Image, ImageDraw
 
-from src.ocr.page_segmentation import segment_words_in_line
+from src.ocr.page_segmentation import PageSegmenter, segment_words_in_line
 
 class TestAdaptiveWordSegmentation(unittest.TestCase):
     def test_01_short_word_nee_and_than_remain_separate(self):
@@ -112,6 +113,61 @@ class TestAdaptiveWordSegmentation(unittest.TestCase):
             if i > 0:
                 prev_x1, prev_x2 = boxes[i - 1]
                 self.assertLessEqual(prev_x2, x1, "Word boxes must be strictly ordered without overlap")
+
+    def test_06_enhanced_segmentation_028_intra_vs_inter_word_gaps(self):
+        """6. PageSegmenter(enhanced_segmentation=True) bridges ~20px intra-word pen lifts on 80px lines while preserving >=28px true spaces."""
+        img = Image.new("L", (400, 140), color=250)
+        draw = ImageDraw.Draw(img)
+        # Single line height ~80px -> adaptive_gap = round(80 * 0.28) = 22px
+        # Word 1 has an intra-word gap of 20px (< 22px -> must merge into 1 word)
+        draw.rectangle([20, 30, 80, 110], fill=15)
+        draw.rectangle([100, 30, 170, 110], fill=15)
+        # True inter-word gap of 34px (>= 22px -> must remain separate from Word 2)
+        draw.rectangle([204, 30, 340, 110], fill=15)
+
+        seg = PageSegmenter(enhanced_segmentation=True)
+        lines = seg.process_page(img)
+        self.assertEqual(len(lines), 1)
+        words = lines[0]["words"]
+        self.assertEqual(len(words), 2, f"Expected 2 words (20px intra merged, 34px inter kept), got {[w.get('unpadded_span') for w in words]}")
+        self.assertEqual(words[0]["unpadded_span"], [20, 171])
+        self.assertEqual(words[1]["unpadded_span"], [204, 341])
+
+    def test_07_short_trailing_line_uses_eff_h_clamping(self):
+        """7. A shallower trailing line clamps eff_h toward 0.78*med_line_h so narrow intra-word lifts do not split."""
+        img = Image.new("L", (420, 260), color=250)
+        draw = ImageDraw.Draw(img)
+        # Line 0: tall 80px line
+        draw.rectangle([20, 20, 160, 100], fill=15)
+        draw.rectangle([220, 20, 380, 100], fill=15)
+        # Line 1: 80px line so med_line_h == 80
+        draw.rectangle([20, 120, 160, 200], fill=15)
+        # Line 2 (trailing shallower line): height 50px, eff_h = min(round(80*0.78)=62, round(50*1.35)=68) = 62 -> gap=round(62*0.28)=17px
+        # Draw 2 parts separated by 15px (intra-word at eff_h=62, though 0.28*50=14 would split!)
+        draw.rectangle([20, 208, 70, 258], fill=15)
+        draw.rectangle([85, 208, 160, 258], fill=15)
+
+        seg = PageSegmenter(enhanced_segmentation=True)
+        lines = seg.process_page(img)
+        self.assertGreaterEqual(len(lines), 2)
+        last_words = lines[-1]["words"]
+        self.assertEqual(len(last_words), 1, f"Expected shallower line intra-word 15px gap to merge via eff_h*0.28, got {len(last_words)}")
+
+    def test_08_tall_ascender_line_does_not_apply_unconditional_030_boost(self):
+        """8. Tall line (h=125px) uses uniform 0.28 (35px) rather than unconditional 0.30 (38px), keeping a 36px true space separate."""
+        img = Image.new("L", (420, 180), color=250)
+        draw = ImageDraw.Draw(img)
+        # Tall ascender stretches line height to 125px (y=20..145)
+        draw.rectangle([30, 85, 130, 145], fill=15)
+        draw.rectangle([75, 20, 82, 85], fill=15)   # narrow top ascender -> line_h=125
+        # True inter-word gap of 36px (>= round(125*0.28)=35px, < round(125*0.30)=38px)
+        draw.rectangle([166, 85, 290, 145], fill=15)
+
+        seg = PageSegmenter(enhanced_segmentation=True)
+        lines = seg.process_page(img)
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(len(lines[0]["words"]), 2, f"Expected 36px gap to remain split at 0.28 (35px), got {len(lines[0]['words'])}")
+
 
 if __name__ == "__main__":
     unittest.main()

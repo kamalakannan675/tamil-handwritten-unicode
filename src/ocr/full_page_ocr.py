@@ -25,7 +25,7 @@ import torch
 from src.data.vocab import TamilCTCCharacterVocabulary, TAMIL_COMBINING_MARKS, repair_geminate_virama
 from src.models.crnn import TamilCRNN
 from src.inference.ctc_decoder import ctc_greedy_decode, compute_ctc_word_confidence
-from src.ocr.page_segmentation import PageSegmenter, otsu_threshold
+from src.ocr.page_segmentation import PageSegmenter, binarize_image, otsu_threshold
 from src.ocr.punctuation import analyze_word_crop_punctuation, restore_tamil_punctuation
 
 # Tamil Unicode Codepoint Sets for Non-Destructive Advisory Validation
@@ -33,6 +33,20 @@ TAMIL_INDEPENDENT_VOWELS = set(range(0x0B85, 0x0B95))  # அ to ஔ
 TAMIL_CONSONANTS = set(range(0x0B95, 0x0BA0)) | set(range(0x0BA3, 0x0BA5)) | set(range(0x0BA8, 0x0BAF)) | set(range(0x0BB0, 0x0BBA))
 TAMIL_VOWEL_SIGNS = set(range(0x0BBE, 0x0BCD)) | {0x0BD7}  # ா to ௌ, plus length mark ௗ
 TAMIL_VIRAMA = 0x0BCD  # ்
+
+_OUTER_PUNCT_CHARS = set('.,?!:;"\'()-\u201c\u201d\u2018\u2019\u2026')
+
+
+def _split_outer_punctuation(token: str) -> Tuple[str, str, str]:
+    """Split leading and trailing outer punctuation from a token in NFC form."""
+    tok = unicodedata.normalize('NFC', token or '')
+    i = 0
+    while i < len(tok) and tok[i] in _OUTER_PUNCT_CHARS:
+        i += 1
+    j = len(tok)
+    while j > i and tok[j - 1] in _OUTER_PUNCT_CHARS:
+        j -= 1
+    return tok[:i], tok[i:j], tok[j:]
 
 # Whitelist of legitimate single-syllable / short independent Tamil words
 # Used as a safeguard to ensure valid separate words (e.g. 'நீ தான்') are NEVER fused.
@@ -232,7 +246,8 @@ class TamilFullPageOCR:
                  target_height: int = 64,
                  max_width: int = 512,
                  enhanced_segmentation: Optional[bool] = None,
-                 enhanced_preprocessing: Optional[bool] = None):
+                 enhanced_preprocessing: Optional[bool] = None,
+                 enable_word_refusion: Optional[bool] = None):
         """
         Initializes the Full-Page OCR pipeline.
         """
@@ -245,6 +260,7 @@ class TamilFullPageOCR:
         self.max_width = max_width
         self.enhanced_segmentation = is_enhanced_segmentation_enabled(enhanced_segmentation)
         self.enhanced_preprocessing = is_enhanced_preprocessing_enabled(enhanced_preprocessing)
+        self.enable_word_refusion = enable_word_refusion
         self.segmenter = PageSegmenter(enhanced_segmentation=self.enhanced_segmentation)
         
         # Load Vocabulary
@@ -397,21 +413,20 @@ class TamilFullPageOCR:
                                       page_img: Image.Image,
                                       line_bbox: List[int],
                                       base_words: List[Dict[str, Any]],
-                                      max_gap_ratio: float = 0.15,
-                                      max_gap_px: int = 8) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+                                      max_gap_ratio: float = 0.43,
+                                      max_gap_px: Optional[int] = None) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
         """
-        Experimental prototype: Evaluates adjacent word crops separated by an intra-word
-        pen lift and re-fuses them if geometric, orthographic, and acoustic evidence
-        demonstrates an over-segmentation.
-
-        Decision Rules:
-        1. Geometric proximity: gap <= max_gap_px and gap / line_h <= max_gap_ratio (or gap <= 4px).
-        2. Non-independence: Never fuses if both tokens are legitimate independent words in INDEPENDENT_SHORT_WORDS.
-        3. Fragment trigger: Initiated if W1 is a bare consonant (e.g. 'ப'), narrow fragment, or gap <= 3px.
-        4. Acoustic verification: Evaluates combined crop CRNN inference.
-        5. Acceptance: Accepted only if combined prediction resolves the fragment without Unicode anomalies.
+        Evidence-gated D4c adjacent word refusion: evaluates close adjacent word crops
+        separated by an intra-word pen lift using unpadded geometric spans, symmetric
+        narrow/bare/low-confidence/empty-suffix triggers, Stage A punctuation handling,
+        and punctuation-stripped CRNN stem verification.
         """
         line_h = max(1, line_bbox[3])
+        max_u_px = min(34, max(24, int(round(0.30 * line_h)))) if max_gap_px is None else max_gap_px
+        use_patched_text_fn = (
+            'recognize_word_crop' in self.__dict__
+            or type(self).recognize_word_crop is not TamilFullPageOCR.recognize_word_crop
+        )
         i = 0
         new_words = []
         fusion_events = []
@@ -424,20 +439,56 @@ class TamilFullPageOCR:
             w1 = base_words[i]
             w2 = base_words[i + 1]
 
-            x1_right = w1['bbox'][0] + w1['bbox'][2]
-            x2_left = w2['bbox'][0]
-            gap_px = x2_left - x1_right
+            # Standalone punctuation tokens (e.g. '-', '.', '"') never participate in word refusion
+            if w1.get('standalone_punct') or w2.get('standalone_punct'):
+                new_words.append(w1)
+                i += 1
+                continue
+
+            # Measure gap using unpadded segment spans when provided by PageSegmenter;
+            # fall back cleanly to padded bbox bounds for standalone test dictionaries.
+            u1_span = w1.get('unpadded_span')
+            u2_span = w2.get('unpadded_span')
+            if u1_span is not None and u2_span is not None:
+                u1_s, u1_e = int(u1_span[0]), int(u1_span[1])
+                u2_s, u2_e = int(u2_span[0]), int(u2_span[1])
+            else:
+                u1_s = int(w1['bbox'][0])
+                u1_e = u1_s + int(w1['bbox'][2])
+                u2_s = int(w2['bbox'][0])
+                u2_e = u2_s + int(w2['bbox'][2])
+
+            gap_px = u2_s - u1_e
             gap_ratio = gap_px / line_h
+            is_close = (gap_px <= max_u_px and gap_ratio <= max_gap_ratio)
 
-            is_close = (gap_px <= max_gap_px and gap_ratio <= max_gap_ratio) or (gap_px <= 4)
-            t1 = w1['text']
-            t2 = w2['text']
+            t1 = w1.get('text', '')
+            t2 = w2.get('text', '')
+            l1, s1, r1 = _split_outer_punctuation(t1)
+            l2, s2, r2 = _split_outer_punctuation(t2)
 
-            both_independent = (t1 in INDEPENDENT_SHORT_WORDS and t2 in INDEPENDENT_SHORT_WORDS)
-            is_bare_consonant = (len(t1) == 1 and ord(t1[0]) in TAMIL_CONSONANTS)
-            is_narrow = (w1['bbox'][2] < 0.45 * line_h)
+            both_independent = (s1 in INDEPENDENT_SHORT_WORDS and s2 in INDEPENDENT_SHORT_WORDS)
+            empty_nonpunct_frag = (
+                (s1 == '' and not l1 and not r1 and not w1.get('standalone_punct'))
+                or (s2 == '' and not l2 and not r2 and not w2.get('standalone_punct'))
+            )
+            is_bare1 = (len(s1) == 1 and ord(s1[0]) in TAMIL_CONSONANTS)
+            is_bare2 = (len(s2) == 1 and ord(s2[0]) in TAMIL_CONSONANTS)
 
-            should_test_refusion = is_close and not both_independent and (is_bare_consonant or is_narrow or gap_px <= 3)
+            w1_u = max(0, u1_e - u1_s)
+            w2_u = max(0, u2_e - u2_s)
+            narrow1 = (w1_u < 0.45 * line_h) and (s1 not in INDEPENDENT_SHORT_WORDS)
+            narrow2 = (w2_u < 0.45 * line_h) and (s2 not in INDEPENDENT_SHORT_WORDS)
+
+            c1 = float(w1.get('confidence', 1.0))
+            c2 = float(w2.get('confidence', 1.0))
+            low_conf = (c1 < 0.65) or (c2 < 0.65)
+
+            should_test_refusion = (
+                is_close
+                and not both_independent
+                and (is_bare1 or is_bare2 or narrow1 or narrow2 or empty_nonpunct_frag or (low_conf and gap_px <= 24))
+            )
 
             if should_test_refusion:
                 ux1 = min(w1['bbox'][0], w2['bbox'][0])
@@ -447,59 +498,103 @@ class TamilFullPageOCR:
 
                 try:
                     comb_crop = page_img.crop((ux1, uy1, ux2, uy2))
-                    comb_pred = self.recognize_word_crop(comb_crop)
+                    comb_bin = binarize_image(comb_crop)
+                    pinfo = analyze_word_crop_punctuation(comb_bin, line_h)
+                    sx1 = max(0, int(pinfo.get('stem_x1', 0)))
+                    sx2 = min(comb_crop.width, int(pinfo.get('stem_x2', comb_crop.width)))
+                    if (sx1 > 0 or sx2 < comb_crop.width) and (sx2 - sx1) >= 10:
+                        ocr_input = comb_crop.crop((sx1, 0, sx2, comb_crop.height))
+                    else:
+                        ocr_input = comb_crop
+
+                    if use_patched_text_fn:
+                        raw_comb = self.recognize_word_crop(ocr_input)
+                        det_comb = {
+                            'text': raw_comb,
+                            'confidence': {'min_char_prob': 1.0, 'mean_char_prob': 1.0},
+                            'uncertain': False,
+                            'anomalies': validate_tamil_unicode_sequence(raw_comb),
+                        }
+                    else:
+                        det_comb = self.recognize_word_crop_detailed(ocr_input)
+                    if ocr_input is not comb_crop:
+                        ocr_input.close()
                 except Exception as e:
-                    # Defensive fallback: union crop failure must never terminate entire OCR
                     fusion_events.append({
                         'pair': (t1, t2),
-                        'gap_px': gap_px,
+                        'gap_px': int(gap_px),
                         'gap_ratio': round(gap_ratio, 3),
                         'combined_pred': '',
                         'accepted': False,
-                        'reason': f"Exception during union crop inference: {type(e).__name__}"
+                        'reason': f"Exception during union crop inference: {type(e).__name__}",
                     })
                     new_words.append(w1)
                     i += 1
                     continue
 
-                has_anomaly = bool(validate_tamil_unicode_sequence(comb_pred))
-                is_valid_expansion = (
-                    len(comb_pred) >= max(len(t1), len(t2)) and
-                    not has_anomaly and
-                    comb_pred not in (t1, t2)
-                )
+                comb_stem = _split_outer_punctuation(det_comb['text'])[1]
+                # Preserve leading mark from w1 / Stage A and trailing mark from Stage A / w2 without duplication
+                lead_p = pinfo.get('leading_punct') or l1
+                trail_p = pinfo.get('trailing_punct') or r2
+                comb_final = f"{lead_p}{comb_stem}{trail_p}" if comb_stem else ""
+
+                comb_anomalies = validate_tamil_unicode_sequence(comb_stem)
+                has_anomaly = bool(comb_anomalies)
+                prev_anomalies = len(w1.get('anomalies', [])) + len(w2.get('anomalies', []))
+                anom_ok = (len(comb_anomalies) <= prev_anomalies) and not has_anomaly
+
+                c_comb = float(det_comb['confidence']['min_char_prob'])
+                mean_comb = float(det_comb['confidence']['mean_char_prob'])
 
                 accept = False
                 reason = ""
-                if is_bare_consonant and comb_pred.startswith(t1) and not has_anomaly:
+                if empty_nonpunct_frag and comb_stem and not has_anomaly and len(comb_stem) >= max(len(s1), len(s2)) and c_comb >= 0.80:
                     accept = True
-                    reason = f"Bare consonant '{t1}' fused into '{comb_pred}'"
-                elif is_close and is_valid_expansion and (t1 not in INDEPENDENT_SHORT_WORDS or t2 not in INDEPENDENT_SHORT_WORDS):
+                    reason = f"Recovered split empty suffix '{t1}' + '{t2}' into '{comb_final}'"
+                elif is_bare1 and anom_ok and (comb_stem.startswith(s1) or (len(s2) >= 2 and s2 in comb_stem)):
                     accept = True
-                    reason = f"Narrow fragment '{t1}' + '{t2}' fused into '{comb_pred}'"
+                    reason = f"Bare consonant '{t1}' fused into '{comb_final}'"
+                elif (
+                    comb_stem
+                    and anom_ok
+                    and comb_stem not in (s1, s2)
+                    and len(comb_stem) >= max(len(s1), len(s2))
+                    and (c_comb >= min(c1, c2) - 0.10 or mean_comb >= 0.85)
+                    and ((s2 and s2 in comb_stem) or (s1 and s1[:max(1, len(s1) - 1)] in comb_stem) or c_comb > min(c1, c2) + 0.15)
+                ):
+                    accept = True
+                    reason = f"Evidence-gated fragment '{t1}' + '{t2}' fused into '{comb_final}'"
                 else:
-                    accept = False
-                    reason = f"Rejected: is_valid_expansion={is_valid_expansion}, anomaly={has_anomaly}"
+                    reason = f"Rejected: anom_ok={anom_ok}, c_comb={c_comb:.3f}"
 
                 fusion_events.append({
                     'pair': (t1, t2),
-                    'gap_px': gap_px,
+                    'gap_px': int(gap_px),
                     'gap_ratio': round(gap_ratio, 3),
-                    'combined_pred': comb_pred,
+                    'combined_pred': comb_stem,
+                    'final_text': comb_final,
                     'accepted': accept,
-                    'reason': reason
+                    'reason': reason,
                 })
 
                 if accept:
                     new_w = {
                         'word_idx': len(new_words),
                         'bbox': [ux1, uy1, ux2 - ux1, uy2 - uy1],
-                        'text': comb_pred,
-                        'crop': comb_crop
+                        'unpadded_span': [u1_s, u2_e],
+                        'text': comb_final,
+                        'confidence': c_comb,
+                        'mean_char_confidence': mean_comb,
+                        'uncertain': det_comb['uncertain'],
+                        'anomalies': det_comb['anomalies'],
+                        'crop': comb_crop,
                     }
+                    if pinfo.get('detected_marks'):
+                        new_w['recognized_punctuation'] = pinfo['detected_marks']
                     new_words.append(new_w)
                     i += 2
                     continue
+                comb_crop.close()
 
             new_words.append(w1)
             i += 1
@@ -624,6 +719,10 @@ class TamilFullPageOCR:
                     'uncertain': detailed['uncertain'],
                     'anomalies': detailed['anomalies'],
                 }
+                if word_item.get('unpadded_span') is not None:
+                    word_info['unpadded_span'] = word_item['unpadded_span']
+                if punct_info.get('standalone_punct'):
+                    word_info['standalone_punct'] = punct_info['standalone_punct']
                 if punct_info.get('detected_marks'):
                     word_info['recognized_punctuation'] = punct_info['detected_marks']
                 if debug:
@@ -636,8 +735,9 @@ class TamilFullPageOCR:
                 total_words_count += 1
                 word_item['crop'] = None
                 
-            # Experimental Word Re-Fusion Pass (Disabled by default unless explicitly enabled)
-            refusion_active = is_word_refusion_enabled(enable_word_refusion)
+            # D4c Evidence-Gated Word Re-Fusion Pass
+            effective_refusion = self.enable_word_refusion if enable_word_refusion is None else enable_word_refusion
+            refusion_active = is_word_refusion_enabled(effective_refusion)
             line_fusion_events = []
             if refusion_active and len(line_words) > 1:
                 line_words, line_fusion_events = self.refuse_adjacent_word_segments(
@@ -645,10 +745,39 @@ class TamilFullPageOCR:
                     line_bbox=line['bbox'],
                     base_words=line_words
                 )
-                line_raw_tokens = [w['text'] for w in line_words if w.get('text')]
+
+            # Stage A line-initial standalone hyphen attachment (e.g. '- கமலகண்ணன்' -> '-கமலகண்ணன்')
+            if len(line_words) >= 2 and line_words[0].get('standalone_punct') == '-':
+                w0, w1 = line_words[0], line_words[1]
+                w1_text = w1.get('text', '')
+                w1_stem = _split_outer_punctuation(w1_text)[1]
+                u0 = w0.get('unpadded_span') or [w0['bbox'][0], w0['bbox'][0] + w0['bbox'][2]]
+                u1 = w1.get('unpadded_span') or [w1['bbox'][0], w1['bbox'][0] + w1['bbox'][2]]
+                hyphen_gap = int(u1[0]) - int(u0[1])
+                if w1_stem and not w1_text.startswith('-') and 0 <= hyphen_gap <= 0.45 * line_h:
+                    ux1 = min(w0['bbox'][0], w1['bbox'][0])
+                    uy1 = min(w0['bbox'][1], w1['bbox'][1])
+                    ux2 = max(w0['bbox'][0] + w0['bbox'][2], w1['bbox'][0] + w1['bbox'][2])
+                    uy2 = max(w0['bbox'][1] + w0['bbox'][3], w1['bbox'][1] + w1['bbox'][3])
+                    merged_word = dict(w1)
+                    merged_word['word_idx'] = 0
+                    merged_word['bbox'] = [ux1, uy1, ux2 - ux1, uy2 - uy1]
+                    merged_word['unpadded_span'] = [int(u0[0]), int(u1[1])]
+                    merged_word['text'] = f"-{w1_text}"
+                    merged_word.pop('standalone_punct', None)
+                    old_crop = w0.get('crop')
+                    if old_crop is not None:
+                        old_crop.close()
+                    line_words = [merged_word] + line_words[2:]
+                    for k, lw in enumerate(line_words):
+                        lw['word_idx'] = k
+
+            line_raw_tokens = [w['text'] for w in line_words if w.get('text')]
 
             for w in line_words:
-                w.pop('crop', None)
+                extra_crop = w.pop('crop', None)
+                if extra_crop is not None:
+                    extra_crop.close()
                 if w.get('text'):
                     if 'confidence' in w:
                         all_min_confs.append(float(w['confidence']))

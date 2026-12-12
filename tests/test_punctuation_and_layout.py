@@ -140,6 +140,55 @@ class TestStageAHandwrittenPunctuation(unittest.TestCase):
         self.assertEqual(dot_info['trailing_punct'], '.')
         self.assertEqual(dot_info['detected_marks'][0]['type'], 'FULL_STOP')
 
+    def test_active_ink_trailing_period_recovered_on_bottom_padded_crop(self):
+        """Padded lower whitespace must not hide a valid baseline terminal period (S1 L8 pattern)."""
+        mask = np.zeros((110, 339), dtype=np.uint8)
+        mask[3:80, 184:319] = 1
+        mask[53:56, 327:331] = 1  # y1=53 inside active span 3..80 even though 53/110 < 0.52
+        info = analyze_word_crop_punctuation(mask, line_h=93)
+        self.assertEqual(info['trailing_punct'], '.')
+        self.assertLess(info['stem_x2'], 327)
+
+    def test_elongated_low_height_or_inline_stroke_not_comma_when_above_threshold(self):
+        """Wide elongated terminal flourishes and low-aspect strokes are not blindly tagged as commas."""
+        mask = np.zeros((90, 200), dtype=np.uint8)
+        mask[20:70, 10:150] = 1
+        mask[50:62, 160:172] = 1  # 12x12 stroke (h == w, not h >= 1.45*w)
+        info = analyze_word_crop_punctuation(mask, line_h=75)
+        self.assertNotEqual(info['trailing_punct'], ',')
+
+    def test_line_initial_standalone_hyphen_attachment_and_no_duplicate(self):
+        """Line-initial standalone '-' within 0.45*line_h attaches cleanly without duplicating '-'."""
+        from unittest.mock import patch
+        ocr = TamilFullPageOCR(vocab_path="reports/tamil_ctc_char_vocab.json", device="cpu")
+        img = Image.new("RGB", (400, 100), color=(255, 255, 255))
+        fake_lines = [{
+            'line_idx': 0,
+            'bbox': [10, 20, 360, 46],
+            'starts_paragraph': True,
+            'paragraph_idx': 0,
+            'words': [
+                {'word_idx': 0, 'bbox': [10, 15, 23, 62], 'unpadded_span': [15, 28], 'crop': Image.new("RGB", (23, 62), 255), 'binary_mask': np.zeros((62, 23), dtype=np.uint8)},
+                {'word_idx': 1, 'bbox': [43, 15, 200, 62], 'unpadded_span': [48, 238], 'crop': Image.new("RGB", (200, 62), 255), 'binary_mask': np.ones((62, 200), dtype=np.uint8)},
+            ],
+        }]
+        # Set standalone hyphen ink bar in word 0
+        fake_lines[0]['words'][0]['binary_mask'][25:29, 8:19] = 1
+        with patch.object(ocr.segmenter, 'process_page', return_value=fake_lines), \
+             patch.object(ocr, 'recognize_word_crop_detailed', return_value={
+                 'raw_ctc_text': 'கமலகண்ணன்',
+                 'repaired_text': 'கமலகண்ணன்',
+                 'text': 'கமலகண்ணன்',
+                 'repair_applied': False,
+                 'virama_guard_applied': False,
+                 'confidence': {'min_char_prob': 0.9, 'mean_char_prob': 0.95, 'min_margin': 0.9, 'uncertain': False, 'char_confidences': []},
+                 'uncertain': False,
+                 'anomalies': [],
+             }):
+            res = ocr.process_document(img, enable_word_refusion=False)
+        self.assertEqual(res['lines'][0]['line_text'], '-கமலகண்ணன்')
+        self.assertNotIn('--', res['lines'][0]['line_text'])
+
 
 class TestStageBRestorationAndOriginalPreservation(unittest.TestCase):
     def test_restoration_preserves_existing_and_never_duplicates(self):

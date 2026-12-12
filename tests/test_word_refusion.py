@@ -168,5 +168,119 @@ class TestWordRefusionPrototype(unittest.TestCase):
         # Line 3 should preserve 'தான்' without fusing into 'ந்தான்'
         self.assertIn('தான்', lines[3])
 
+    def test_d4c_unpadded_gap_non_startswith_and_punctuation_preserved(self):
+        """Verify D4c uses unpadded spans, allows non-startswith recovery (வ+ழைப்பாளி. -> உழைப்பாளி.), and preserves outer punct."""
+        page_img = Image.new('RGB', (400, 120), color=(255, 255, 255))
+        line_bbox = [0, 10, 400, 80]  # max_u_px = min(34, max(24, 24)) = 24
+        base_words = [
+            {
+                'word_idx': 0,
+                'bbox': [12, 10, 46, 80],         # padded right edge = 58
+                'unpadded_span': [20, 50],
+                'text': '"வ',
+                'confidence': 0.90,
+            },
+            {
+                'word_idx': 1,
+                'bbox': [63, 10, 156, 80],        # padded gap = 5, unpadded gap = 71-50 = 21 <= 24
+                'unpadded_span': [71, 211],
+                'text': 'ழைப்பாளி.',
+                'confidence': 0.99,
+            },
+        ]
+        mock_det = {
+            'text': 'உழைப்பாளி',
+            'confidence': {'min_char_prob': 0.99, 'mean_char_prob': 0.995},
+            'uncertain': False,
+            'anomalies': [],
+        }
+        with patch.object(self.ocr, 'recognize_word_crop_detailed', return_value=mock_det):
+            new_words, events = self.ocr.refuse_adjacent_word_segments(page_img, line_bbox, base_words)
+
+        self.assertEqual(len(new_words), 1)
+        self.assertEqual(new_words[0]['text'], '"உழைப்பாளி.')
+        self.assertTrue(events[0]['accepted'])
+        self.assertEqual(events[0]['gap_px'], 21)
+
+    def test_d4c_right_side_low_confidence_and_empty_suffix_recovery(self):
+        """Verify right-side narrow/low-confidence and empty non-punctuation suffix pairs trigger cleanly."""
+        page_img = Image.new('RGB', (500, 120), color=(255, 255, 255))
+        line_bbox = [0, 10, 500, 80]
+
+        # Case 1: Left word wide high-conf, right word narrow & low-confidence (< 0.65)
+        low_conf_pair = [
+            {'word_idx': 0, 'bbox': [12, 10, 140, 80], 'unpadded_span': [20, 144], 'text': 'பசுமை', 'confidence': 0.99},
+            {'word_idx': 1, 'bbox': [156, 10, 76, 80], 'unpadded_span': [164, 224], 'text': 'யாக', 'confidence': 0.45},
+        ]
+        det1 = {'text': 'பசுமையாக', 'confidence': {'min_char_prob': 0.98, 'mean_char_prob': 0.99}, 'uncertain': False, 'anomalies': []}
+        with patch.object(self.ocr, 'recognize_word_crop_detailed', return_value=det1):
+            nw1, ev1 = self.ocr.refuse_adjacent_word_segments(page_img, line_bbox, low_conf_pair)
+        self.assertEqual([w['text'] for w in nw1], ['பசுமையாக'])
+        self.assertTrue(ev1[0]['accepted'])
+
+        # Case 2: Split suffix dropped by CTC as '' (not standalone_punct) recovered at high confidence
+        empty_suffix_pair = [
+            {'word_idx': 0, 'bbox': [12, 10, 260, 80], 'unpadded_span': [20, 264], 'text': 'தந்ததில்லை', 'confidence': 0.99},
+            {'word_idx': 1, 'bbox': [279, 10, 72, 80], 'unpadded_span': [287, 343], 'text': '', 'confidence': 0.0},
+        ]
+        det2 = {'text': 'தந்ததில்லையே', 'confidence': {'min_char_prob': 0.99, 'mean_char_prob': 0.995}, 'uncertain': False, 'anomalies': []}
+        with patch.object(self.ocr, 'recognize_word_crop_detailed', return_value=det2):
+            nw2, ev2 = self.ocr.refuse_adjacent_word_segments(page_img, line_bbox, empty_suffix_pair)
+        self.assertEqual([w['text'] for w in nw2], ['தந்ததில்லையே'])
+        self.assertTrue(ev2[0]['accepted'])
+
+    def test_d4c_prevents_false_merges_and_standalone_punct_fusion(self):
+        """Verify D4c rejects false merges (full confident words, standalone punct, unpadded > limit)."""
+        page_img = Image.new('RGB', (600, 120), color=(255, 255, 255))
+        line_bbox = [0, 10, 600, 80]  # max_u_px = 24, 0.43 * 80 = 34.4
+
+        # Standalone '-' must never enter refusion
+        hyphen_pair = [
+            {'word_idx': 0, 'bbox': [12, 10, 24, 80], 'unpadded_span': [20, 28], 'text': '-', 'standalone_punct': '-', 'confidence': 1.0},
+            {'word_idx': 1, 'bbox': [40, 10, 200, 80], 'unpadded_span': [48, 232], 'text': 'கமலகண்ணன்', 'confidence': 0.90},
+        ]
+        nw_h, ev_h = self.ocr.refuse_adjacent_word_segments(page_img, line_bbox, hyphen_pair)
+        self.assertEqual(len(nw_h), 2)
+        self.assertEqual(len(ev_h), 0)
+
+        # Virama-ending full word + full confident word at 29px (> 24 max_u_px, gap>24) must NOT merge
+        virama_pair = [
+            {'word_idx': 0, 'bbox': [12, 10, 180, 80], 'unpadded_span': [20, 184], 'text': 'சொல்லத்', 'confidence': 0.60},
+            {'word_idx': 1, 'bbox': [205, 10, 180, 80], 'unpadded_span': [213, 377], 'text': 'தோனுதே', 'confidence': 0.90},
+        ]
+        nw_v, ev_v = self.ocr.refuse_adjacent_word_segments(page_img, line_bbox, virama_pair)
+        self.assertEqual(len(nw_v), 2)
+        self.assertEqual(len(ev_v), 0)
+
+        # High-confidence short word + wide word must not trigger false merge
+        short_wide = [
+            {'word_idx': 0, 'bbox': [12, 10, 70, 80], 'unpadded_span': [20, 74], 'text': 'நீ', 'confidence': 0.99},
+            {'word_idx': 1, 'bbox': [90, 10, 160, 80], 'unpadded_span': [98, 242], 'text': 'பிம்பம்', 'confidence': 0.96},
+        ]
+        nw_sw, ev_sw = self.ocr.refuse_adjacent_word_segments(page_img, line_bbox, short_wide)
+        self.assertEqual(len(nw_sw), 2)
+        self.assertEqual(len(ev_sw), 0)
+
+    def test_short_word_safety_audit_sizu_migu_naan_idhu(self):
+        """Verify audited short words (சிறு, மிகு, நான், இது) are handled safely at realistic gaps and confidences without being added blindly to INDEPENDENT_SHORT_WORDS."""
+        page_img = Image.new('RGB', (500, 120), color=(255, 255, 255))
+        line_bbox = [0, 10, 500, 80]
+        # Normal multi-glyph independent words (>= 0.45*line_h width, high confidence >= 0.90)
+        # separated by realistic 26-38px gaps are never falsely fused with neighbor words
+        for w_left, w_right, gap in [
+            ('நான்', 'உன்னை', 30),
+            ('இது', 'நல்லது', 28),
+            ('சிறு', 'துளி', 26),
+            ('மிகு', 'பலம்', 28),
+        ]:
+            base_words = [
+                {'word_idx': 0, 'bbox': [12, 10, 110, 80], 'unpadded_span': [20, 114], 'text': w_left, 'confidence': 0.97},
+                {'word_idx': 1, 'bbox': [114 + gap - 8, 10, 120, 80], 'unpadded_span': [114 + gap, 226 + gap], 'text': w_right, 'confidence': 0.96},
+            ]
+            nw, ev = self.ocr.refuse_adjacent_word_segments(page_img, line_bbox, base_words)
+            self.assertEqual([w['text'] for w in nw], [w_left, w_right])
+            self.assertEqual(len(ev), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
