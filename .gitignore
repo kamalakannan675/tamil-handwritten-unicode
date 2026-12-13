@@ -1,10 +1,10 @@
-# Python & Bytecode
+# Python & Bytecode & Test Caches
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-env/
+.pytest_cache/
 build/
 develop-eggs/
 dist/
@@ -21,8 +21,13 @@ wheels/
 .installed.cfg
 *.egg
 
-# Virtual Environments
+# Virtual Environments, Credentials & Local Config
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+.git-credentials
 .venv
 env/
 venv/
@@ -57,11 +62,19 @@ checkpoints/crnn/*
 !checkpoints/crnn/tamil_ctc_char_vocab.json
 checkpoints/crnn/*.bak*
 
-# Scratch and temporary local files
+# Scratch, temporary local files & logs
 scratch/
 temp_*
+*.log
+!experiments/m1_accuracy_improvement/logs/finetune_feasibility_probe.log
 *.zip
-tests/fixtures/real_world_600dpi/*.zip
+
+# Private benchmark archives, images, and ground-truth text
+tests/fixtures/real_world_600dpi/
+
+# Local isolated artifacts & external Antigravity workspace safeguard
+isolated_files/
+antigravity_files/
 
 # Experimental diagnostic notebooks & tests
 notebooks/kaggle_m1_phase07_line_training.ipynb
@@ -72,6 +85,8 @@ tests/test_u21*
 # Untracked reports and experimental outputs
 reports/*
 !reports/tamil_ctc_char_vocab.json
+!reports/dataset_audit.json
+!reports/dataset_audit.md
 !reports/phase_u13_render_ocr_production_verification_report.md
 outputs/phase_u12_diagnostic/
 outputs/verification/diagnostic*

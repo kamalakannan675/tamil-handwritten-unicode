@@ -4,7 +4,7 @@ An end-to-end Deep Learning, Computer Vision, and Flask Web Application for tran
 
 - **Authoritative Production Full-Page Model:** **TamilCRNN M1** (`checkpoints/crnn/best_model_finetuned_inference_only.pt` active default in `app/main.py` & `render.yaml`; base Epoch-21 M1 preserved at `checkpoints/crnn/best_model.pt`)
 - **Repository:** [https://github.com/kamalakannan675/tamil-handwritten-unicode.git](https://github.com/kamalakannan675/tamil-handwritten-unicode.git)
-- **Live Web Application:** [https://tamil-handwritten-unicode.onrender.com](https://tamil-handwritten-unicode.onrender.com)
+- **Target Usage:** Local Flask / Android demonstration (`http://127.0.0.1:8000`) for MCA project demonstration (not publicly deployed)
 - **License:** [MIT License](./LICENSE)
 
 ---
@@ -163,10 +163,12 @@ Complete technical documentation is organized under `docs/`:
 
 ## 10. Testing & Verification
 
-Active M1, Flask API, export, segmentation, and Android compatibility tests reside in `tests/` (`16` test modules):
+Active M1, Flask API, export, segmentation, and Android compatibility tests reside in `tests/` (**20** `test_*.py` modules, `183` test cases):
+- Run desktop / CI full suite (requires `pdfplumber` and `sympy`): `pytest -v tests` (`179 passed, 4 skipped` for optional local/5.1 GB zip fixtures)
 - Run mobile & E2E verification on Android: `pytest -v tests/test_mobile_android.py`
 - Run Flask endpoint & retired `/api/predict` tests: `pytest -v tests/test_app.py`
-- Run desktop full suite (including `pdfplumber` suites): `pytest -v tests/`
+- On Android Termux (without `pdfplumber` and `sympy`), run the 15 Android-compatible suites (`139 passed, 3 skipped`):  
+  `pytest -v tests --ignore=tests/test_export_alignment.py --ignore=tests/test_export_concurrency.py --ignore=tests/test_pdf_unicode_rendering.py --ignore=tests/test_render_ocr_production.py --ignore=tests/test_crnn_dataset.py`
 
 ---
 
@@ -174,34 +176,39 @@ Active M1, Flask API, export, segmentation, and Android compatibility tests resi
 
 ```text
 Tamil-Handwritten-OCR/
-├── app/                         # Flask web app, UI templates, JS/CSS, Tamil font, TXT/DOCX/PDF exporters
-├── checkpoints/crnn/            # M1 weights (best_model_finetuned_inference_only.pt, best_model.pt, Git LFS) + CTC vocab copy
-├── docs/                        # Project & Android mobile documentation
+├── app/                         # Flask routes (main.py), TXT/DOCX/PDF exporters (unicode_converter.py)
+│   ├── static/                  # Frontend CSS/JS & bundled NotoSansTamil-Regular.ttf
+│   └── templates/               # Web UI HTML template (index.html)
+├── checkpoints/crnn/            # M1 weights (best_model_finetuned_inference_only.pt, best_model.pt via Git LFS) + CTC vocab copy
+├── docs/                        # Technical & MCA reference documentation
+├── experiments/                 # M1 accuracy improvement audit configs, scripts, logs & reports
 ├── notebooks/                   # Canonical Kaggle M1 training notebook (kaggle_tamil_crnn_training.ipynb)
 ├── outputs/
 │   ├── exports/.gitkeep         # Export directory placeholder
 │   └── verification/            # M1 verification word crops (val_crops/) & report fixture
-├── reports/                     # Active runtime vocab (tamil_ctc_char_vocab.json), dataset audit & Render report
+├── reports/                     # Active runtime vocab (tamil_ctc_char_vocab.json), dataset audit & U13 verification report
 ├── research/                    # Reference IEEE Access uTHCD paper PDF
-├── src/                         # Active M1 CRNN architecture, page/line/word segmentation & training/data modules
-├── tests/                       # Active M1 OCR, segmentation, API, export, and Android integration tests
+├── src/                         # Active M1 CRNN model, page/line/word segmentation, punctuation, decoding & dataset modules
+├── tests/                       # Active M1 OCR, segmentation, API, export & Android regression suites (20 test modules)
 ├── training/kaggle/             # Kaggle GPU M1 training and evaluation infrastructure
 ├── android_server.sh            # Android / Termux Flask lifecycle script (127.0.0.1:8000)
-├── gunicorn.conf.py             # Single-worker Gunicorn settings
-├── Procfile                     # WSGI process command
-├── render.yaml                  # Render deployment blueprint
+├── gunicorn.conf.py             # Single-worker WSGI settings (timeout=120)
+├── Procfile                     # WSGI process definition
+├── render.yaml                  # Container blueprint configuration
 ├── requirements.txt             # Minimal runtime dependencies (M1 Flask + OCR + exports)
 ├── requirements-training.txt    # Optional training-only dependencies (sympy, torchvision, scikit-learn, h5py)
 └── requirements-dev.txt         # Testing dependencies (pytest, pypdfium2, pdfplumber)
 ```
 
+*(Note: Local-only private benchmark archives under `tests/fixtures/real_world_600dpi/`, `isolated_files/`, runtime caches `__pycache__/` / `.pytest_cache/`, and external workspace files are excluded from Git tracking via `.gitignore`.)*
+
 ---
 
 ## 12. Summary of Limitations
 
-- Sensitive to severe camera skew, heavy shadows, and closely spaced or tiny (`< 20 px`) handwritten lines.
-- Uses greedy CTC decoding (`ctc_greedy_decode`) over a fixed `73`-token character inventory without production dictionary rescoring.
-- Word crops are capped horizontally at `512 px` (`H = 64`).
-- Cold CPU startup and first lazy `scipy.ndimage` preflight import add initial latency before warm sub-second preflight responses.
+- Intended for human-in-the-loop digitization: greedy CTC decoding (`ctc_greedy_decode`) over a fixed `73`-token character inventory (`4.00%` CER / `24.84%` WER on private 4-page 600 DPI benchmark) without beam-search or dictionary rescoring requires review in the editable UI before export.
+- Sensitive to severe camera skew, multi-column layouts, heavy shadows, and closely spaced or tiny (`< 20 px`) handwritten lines.
+- Word crops are capped horizontally at `512 px` (`H = 64`), and OCR word confidence reflects uncalibrated CTC softmax margins rather than calibrated probabilities.
+- Full-page OCR inference (`_ocr_processing_lock`) and PDF generation (`_pdf_export_lock`) serialize concurrent CPU requests cleanly; cold CPU startup and first lazy `scipy.ndimage` preflight import add initial latency.
 
 See [docs/PROJECT_LIMITATIONS.md](docs/PROJECT_LIMITATIONS.md) for the complete analysis.
