@@ -167,8 +167,10 @@ Active M1, Flask API, export, segmentation, and Android compatibility tests resi
 - Run desktop / CI full suite (requires `pdfplumber` and `sympy`): `pytest -v tests` (`179 passed, 4 skipped` for optional local/5.1 GB zip fixtures)
 - Run mobile & E2E verification on Android: `pytest -v tests/test_mobile_android.py`
 - Run Flask endpoint & retired `/api/predict` tests: `pytest -v tests/test_app.py`
-- On Android Termux (without `pdfplumber` and `sympy`), run the 15 Android-compatible suites (`139 passed, 3 skipped`):  
-  `pytest -v tests --ignore=tests/test_export_alignment.py --ignore=tests/test_export_concurrency.py --ignore=tests/test_pdf_unicode_rendering.py --ignore=tests/test_render_ocr_production.py --ignore=tests/test_crnn_dataset.py`
+- On Android Termux (without `pdfplumber` and `sympy`), run the 15 Android-compatible suites (`139 passed, 3 skipped`):
+  ```bash
+  pytest -v tests --ignore=tests/test_export_alignment.py --ignore=tests/test_export_concurrency.py --ignore=tests/test_pdf_unicode_rendering.py --ignore=tests/test_render_ocr_production.py --ignore=tests/test_crnn_dataset.py
+  ```
 
 ---
 
