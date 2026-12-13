@@ -12,13 +12,63 @@ import sys
 import json
 import time
 import unittest
+import tempfile
 import concurrent.futures
-from PIL import Image
+from PIL import Image, ImageDraw
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.main import app
 import pdfplumber
 import docx
+
+
+@pytest.fixture(autouse=True)
+def _inject_pytest_tmp_helpers(request, tmp_path, monkeypatch):
+    """Attach pytest's tmp_path and monkeypatch fixtures onto unittest.TestCase instances."""
+    if request.instance is not None:
+        request.instance._tmp_path = tmp_path
+        request.instance._monkeypatch = monkeypatch
+
+
+def _create_synthetic_sample_jpeg(target_dir):
+    """Write a deterministic multi-line handwritten-like synthetic JPEG at target_dir/sample_3/sample_3.jpg."""
+    sample_subdir = os.path.join(str(target_dir), 'sample_3')
+    os.makedirs(sample_subdir, exist_ok=True)
+    img_path = os.path.join(sample_subdir, 'sample_3.jpg')
+
+    im = Image.new('RGB', (600, 220), color=(255, 255, 255))
+    draw = ImageDraw.Draw(im)
+    for row_y in (40, 125):
+        for x0 in (40, 160, 290, 420):
+            draw.rectangle([x0, row_y, x0 + 70, row_y + 46], outline=(0, 0, 0), width=4)
+            draw.line([x0 + 22, row_y, x0 + 22, row_y + 46], fill=(0, 0, 0), width=4)
+            draw.line([x0 + 48, row_y, x0 + 48, row_y + 46], fill=(0, 0, 0), width=4)
+
+    im.save(img_path, format='JPEG', quality=95)
+    return img_path
+
+
+def _load_sample_3_bytes(test_case):
+    """Load sample_3.jpg bytes from local fixtures when present, else generate a synthetic PIL image in tmp_path."""
+    img_path = os.path.join(test_case.sample_dir, 'sample_3', 'sample_3.jpg')
+    if not os.path.exists(img_path):
+        tmp_root = getattr(test_case, '_tmp_path', None)
+        if tmp_root is None:
+            tmp_dir = tempfile.TemporaryDirectory()
+            test_case.addCleanup(tmp_dir.cleanup)
+            tmp_root = tmp_dir.name
+        _create_synthetic_sample_jpeg(tmp_root)
+        monkeypatch = getattr(test_case, '_monkeypatch', None)
+        if monkeypatch is not None:
+            monkeypatch.setattr(test_case, 'sample_dir', str(tmp_root))
+        else:
+            test_case.sample_dir = str(tmp_root)
+        img_path = os.path.join(test_case.sample_dir, 'sample_3', 'sample_3.jpg')
+
+    with open(img_path, 'rb') as f:
+        return f.read()
+
 
 class TestPreflightRoute(unittest.TestCase):
     @classmethod
@@ -111,9 +161,7 @@ class TestPreflightRoute(unittest.TestCase):
 
     def test_preflight_repeated_requests(self):
         """Verify repeated requests to preflight do not leak memory or degrade latency."""
-        img_path = os.path.join(self.sample_dir, 'sample_3', 'sample_3.jpg')
-        with open(img_path, 'rb') as f:
-            img_bytes = f.read()
+        img_bytes = _load_sample_3_bytes(self)
 
         for _ in range(3):
             res = self.client.post(
@@ -135,9 +183,7 @@ class TestDocumentOCREndpoint(unittest.TestCase):
 
     def test_document_ocr_schema_and_serialization(self):
         """Verify document OCR response matches API contract."""
-        img_path = os.path.join(self.sample_dir, 'sample_3', 'sample_3.jpg')
-        with open(img_path, 'rb') as f:
-            img_bytes = f.read()
+        img_bytes = _load_sample_3_bytes(self)
 
         res = self.client.post(
             '/api/ocr/document',
@@ -160,9 +206,7 @@ class TestDocumentOCREndpoint(unittest.TestCase):
 
     def test_document_ocr_concurrency_lock(self):
         """Verify multiple threads calling /api/ocr/document simultaneously succeed without race condition."""
-        img_path = os.path.join(self.sample_dir, 'sample_3', 'sample_3.jpg')
-        with open(img_path, 'rb') as f:
-            img_bytes = f.read()
+        img_bytes = _load_sample_3_bytes(self)
 
         def _call_ocr(idx):
             with app.test_client() as c:
