@@ -1,0 +1,108 @@
+# Python & Bytecode & Test Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments, Credentials & Local Config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.git-credentials
+.venv
+env/
+venv/
+ENV/
+
+# Jupyter & IDE
+.ipynb_checkpoints
+.vscode/
+.idea/
+
+# Uploads & Temporary files
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+outputs/exports/*
+!outputs/exports/.gitkeep
+outputs/reports/paper_pages/
+temp/
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Archives & Temporary Outputs
+outputs/*.zip
+
+# Tamil Word Dataset & CRNN Checkpoints
+datasets/tamil_word_dataset.zip
+checkpoints/*
+!checkpoints/crnn/
+checkpoints/crnn/*
+!checkpoints/crnn/best_model.pt
+!checkpoints/crnn/best_model_finetuned_inference_only.pt
+!checkpoints/crnn/tamil_ctc_char_vocab.json
+checkpoints/crnn/*.bak*
+
+# Scratch, temporary local files & logs
+scratch/
+temp_*
+*.log
+!experiments/m1_accuracy_improvement/logs/finetune_feasibility_probe.log
+*.zip
+
+# Private benchmark archives, images, and ground-truth text
+tests/fixtures/real_world_600dpi/
+
+# Local isolated artifacts & external Antigravity workspace safeguard
+isolated_files/
+antigravity_files/
+
+# Experimental diagnostic notebooks & tests
+notebooks/kaggle_m1_phase07_line_training.ipynb
+notebooks/kaggle_u20b_numeral_restoration.ipynb
+notebooks/phase7_kaggle_full_validation.ipynb
+tests/test_u21*
+
+# Untracked reports and experimental outputs
+reports/*
+!reports/tamil_ctc_char_vocab.json
+!reports/dataset_audit.json
+!reports/dataset_audit.md
+!reports/phase_u13_render_ocr_production_verification_report.md
+outputs/phase_u12_diagnostic/
+outputs/verification/diagnostic*
+outputs/verification/phase*
+outputs/verification/sample_testing_after_pdf_change*
+outputs/verification/thirukkural_current_ocr.json
+outputs/verification/hand-written.png
+outputs/verification/live_phase_u13_results.json
+outputs/diagnostic/
+outputs/evaluation/
+outputs/test_split/
+outputs/u16*
+outputs/*.py
+outputs/*.json
+outputs/*.png
+
+# Candidate exposure and language rescoring research modules
+src/inference/candidate_exposure.py
+src/inference/language_rescoring/

@@ -1,0 +1,3717 @@
+{
+  "summary": {
+    "Tamil-Handwritten-OCR": {
+      "total_files": 218,
+      "included_count": 122,
+      "included_bytes": 52212037,
+      "excluded_count": 96,
+      "excluded_bytes": 49721671,
+      "review_count": 0
+    },
+    "antigravity_files": {
+      "total_files": 148,
+      "included_count": 148,
+      "included_bytes": 12348574,
+      "excluded_count": 0,
+      "excluded_bytes": 0,
+      "review_count": 0
+    },
+    "isolated_files": {
+      "total_files": 76,
+      "included_count": 5,
+      "included_bytes": 110456,
+      "excluded_count": 71,
+      "excluded_bytes": 1116743,
+      "review_count": 0
+    },
+    "workspace_management": {
+      "total_files": 8,
+      "included_count": 8,
+      "included_bytes": 303985,
+      "excluded_count": 0,
+      "excluded_bytes": 0,
+      "review_count": 0
+    },
+    "workspace_root": {
+      "total_files": 6,
+      "included_count": 3,
+      "included_bytes": 1870,
+      "excluded_count": 3,
+      "excluded_bytes": 5201849,
+      "review_count": 0
+    }
+  },
+  "slide_previews_included_count": 23,
+  "scanned_text_files_count": 223,
+  "security_findings": [],
+  "large_included_files_ge_10mb": [
+    {
+      "path": "Tamil-Handwritten-OCR/checkpoints/crnn/best_model.pt",
+      "size": 17421557
+    },
+    {
+      "path": "Tamil-Handwritten-OCR/checkpoints/crnn/best_model_finetuned_inference_only.pt",
+      "size": 17425083
+    }
+  ],
+  "inventory": {
+    "Tamil-Handwritten-OCR": [
+      {
+        "path": "Tamil-Handwritten-OCR/.gitattributes",
+        "size": 41,
+        "ext": "(none)",
+        "sha256": "4009e8f5faf67ca3607a646c9b12350d8237e344e6853c59bf9dbad697db3952",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/.gitignore",
+        "size": 2196,
+        "ext": "(none)",
+        "sha256": "76faa26f61746d8eae621cb6d3a6e5e8b6cd53eb93e3038c2014c186bf3ae567",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/LICENSE",
+        "size": 1099,
+        "ext": "(none)",
+        "sha256": "3c102b7b1f982deaef543db1808f633ee66f3de6909a590ab4ec1fb5c28848da",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/Procfile",
+        "size": 53,
+        "ext": "(none)",
+        "sha256": "8ef2a1a0ff0628f19362f9e46a7dd91ec511ed746f98dbe306126ee599bf0b0c",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/README.md",
+        "size": 16219,
+        "ext": ".md",
+        "sha256": "4eca35543175a9cbcb2f6835ebd0bdc67571a7278756f88b877afc382e7af5d9",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/android_server.sh",
+        "size": 4583,
+        "ext": ".sh",
+        "sha256": "7bb0e4c8f4a1b39e55d8dedd964ad20ff75600471e3166ecfb8bde30fdf51585",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/gunicorn.conf.py",
+        "size": 1146,
+        "ext": ".py",
+        "sha256": "8276d5ae0f8049464e92336f6b804e4e8234999661413d2d91e94cfb31577e4c",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/render.yaml",
+        "size": 733,
+        "ext": ".yaml",
+        "sha256": "bb4f772a5f3c398f4b16983518cdd163f96f9846a3ad5a1d1fefa45d68d59b72",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/requirements-dev.txt",
+        "size": 639,
+        "ext": ".txt",
+        "sha256": "140866a8abb7553d6711b6fd70d1efcc3776d603f8448f43f6f5012457c74510",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/requirements-training.txt",
+        "size": 235,
+        "ext": ".txt",
+        "sha256": "db8f786873326373c77e5b15d8fabf8192bbb5284fad96e30516fe67dbf4236a",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/requirements.txt",
+        "size": 259,
+        "ext": ".txt",
+        "sha256": "b0bfdc4837c3fb108971be4ae0f4656271de6e810cbfc27054501fbd0d203414",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/.pytest_cache/.gitignore",
+        "size": 37,
+        "ext": "(none)",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/.pytest_cache/CACHEDIR.TAG",
+        "size": 191,
+        "ext": ".tag",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/.pytest_cache/README.md",
+        "size": 302,
+        "ext": ".md",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/.pytest_cache/v/cache/lastfailed",
+        "size": 2,
+        "ext": "(none)",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/.pytest_cache/v/cache/nodeids",
+        "size": 20066,
+        "ext": "(none)",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/__pycache__/gunicorn.conf.cpython-311.pyc",
+        "size": 1621,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/__pycache__/gunicorn.conf.cpython-314.pyc",
+        "size": 1676,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/__init__.py",
+        "size": 71,
+        "ext": ".py",
+        "sha256": "c753931b8cd2c3e2882f9a6b543359ec5771626e3a58701f2a9a321488a43555",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/main.py",
+        "size": 39153,
+        "ext": ".py",
+        "sha256": "666e5a61078ae3663f7370bb9a9438255885871e2b91dde2793e048b546030db",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/unicode_converter.py",
+        "size": 23824,
+        "ext": ".py",
+        "sha256": "09f6dc8eb2511519e712bf7ac416935b355276fdb52cd780d21e4f130d5970ee",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/__pycache__/__init__.cpython-311.pyc",
+        "size": 267,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/__pycache__/__init__.cpython-314.pyc",
+        "size": 269,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/__pycache__/main.cpython-311.pyc",
+        "size": 60432,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/__pycache__/main.cpython-314.pyc",
+        "size": 57337,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/__pycache__/unicode_converter.cpython-311.pyc",
+        "size": 32292,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/__pycache__/unicode_converter.cpython-314.pyc",
+        "size": 31438,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/static/css/style.css",
+        "size": 9062,
+        "ext": ".css",
+        "sha256": "cd8c260cab434650e7df31f9b3d1c6f75e65f6c5cfe0d7116fc097d048c614c1",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/static/fonts/NotoSansTamil-Regular.ttf",
+        "size": 340668,
+        "ext": ".ttf",
+        "sha256": "aa3a9b321f4b0bb2c40203ffbde9af89713227866e0e13f76e5b9eeea727cf88",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/static/js/app.js",
+        "size": 19873,
+        "ext": ".js",
+        "sha256": "1967a6127d509ca4e716b3d122c8c120c4e9aa47cc68e9254874d06c065cdba2",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/static/uploads/.gitkeep",
+        "size": 0,
+        "ext": "(none)",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/app/templates/index.html",
+        "size": 7070,
+        "ext": ".html",
+        "sha256": "1eb3a83912b47ed650b39b9b847c5d1f03a56107548c525412eb5c36b7b3bda4",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/checkpoints/crnn/best_model.pt",
+        "size": 17421557,
+        "ext": ".pt",
+        "sha256": "cb7147047c86cdb256a927b9dac76b8dad91ad12751b2f76a4366dd3877c8eeb",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/checkpoints/crnn/best_model_finetuned_inference_only.pt",
+        "size": 17425083,
+        "ext": ".pt",
+        "sha256": "04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/checkpoints/crnn/tamil_ctc_char_vocab.json",
+        "size": 2427,
+        "ext": ".json",
+        "sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/datasets/README.md",
+        "size": 1651,
+        "ext": ".md",
+        "sha256": "f94c85c243a35c57a41d5fd01421f07512af14f6f681d731bc1524a12c337d80",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/ANDROID_MOBILE_SETUP.md",
+        "size": 5909,
+        "ext": ".md",
+        "sha256": "5e59c179285b37f338101907bc9339024f8d67453fffd3e68249296f5b66ee01",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/API_DOCUMENTATION.md",
+        "size": 11171,
+        "ext": ".md",
+        "sha256": "d2aed284d96c245018be2a55e90fa470ce415dcf5e42dacbd5afd3090ea0ec78",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/DATASET_DOCUMENTATION.md",
+        "size": 6283,
+        "ext": ".md",
+        "sha256": "9d286f3cc3f3abee0ee23f5906cd694e17f7530d93b4e62329b90cf07aa0c52d",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/FINAL_PROJECT_REPORT.md",
+        "size": 13559,
+        "ext": ".md",
+        "sha256": "2e1cf37d092dd808b845399a2b753e2f66845861486e9aca21daf427db4bbf05",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md",
+        "size": 6821,
+        "ext": ".md",
+        "sha256": "767b09cfb9616395cd1114f9a1082b48a9577b6eaf0cb41fc774a47da2db9dfa",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/INSTALLATION_AND_USAGE.md",
+        "size": 8294,
+        "ext": ".md",
+        "sha256": "808d104f548f13658dc0118c91dfe111f84060281d525813739cbc4464661525",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/MODEL_DOCUMENTATION.md",
+        "size": 8830,
+        "ext": ".md",
+        "sha256": "8e3f245d1a7a2e19585077965209fb7921647a5cf21ffdef45a80d68612cdb4b",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/PRODUCTION_M1_BACKUP.md",
+        "size": 13130,
+        "ext": ".md",
+        "sha256": "b8739c390af9ae474f3cf7da012b4b3ea7f404c13e54c10a70d0187b5b15d193",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/PROJECT_LIMITATIONS.md",
+        "size": 5367,
+        "ext": ".md",
+        "sha256": "c4eaeb38cff527ce7cf295ca17e7b94b2966efd64b8bfdebc963d71f2f6900db",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/PROJECT_OVERVIEW.md",
+        "size": 11680,
+        "ext": ".md",
+        "sha256": "991db02274ed137f81b8e70449c95028db42ba5a8f72f0f3a0df517e7df4dd45",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/SYSTEM_ARCHITECTURE.md",
+        "size": 11973,
+        "ext": ".md",
+        "sha256": "48b4953e5a058fbcb0feed8fa7e8e76afe9e7a95da722e5c171af4a1ed9128d7",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/docs/TESTING_AND_VERIFICATION.md",
+        "size": 5539,
+        "ext": ".md",
+        "sha256": "9b487a92fc356e282206cceec524bb030f2998636d43efe328957849e94ab3de",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/README.md",
+        "size": 1752,
+        "ext": ".md",
+        "sha256": "00d398ef6c9a3dcfe0d59b1af915b6252b9a0ba62bce75ad890a0433c3905c13",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/checkpoints/.gitignore",
+        "size": 30,
+        "ext": "(none)",
+        "sha256": "557c6d0e83b6e10f651d83cc0c572bd28ce26719ef45f8ea90dabc348b455aea",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/configs/dataset_config.json",
+        "size": 649,
+        "ext": ".json",
+        "sha256": "b8650a63b41334e5bed1c28b0d867e29086334eeebb1c8bcfe0cf921fb68674c",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/configs/finetune_conservative.json",
+        "size": 716,
+        "ext": ".json",
+        "sha256": "331b971baa733d574150b286ac89c2bb2958e165d2005ea9bd2813c19c02a0ab",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/dataset/dataset_manifest.json",
+        "size": 11582,
+        "ext": ".json",
+        "sha256": "1b55a27c7932af20d5af27f242ce6cfaee12cceae875954f014e7add83a86d5c",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/dataset/dataset_preparation_report.md",
+        "size": 2586,
+        "ext": ".md",
+        "sha256": "2ca43af768201bb9676949202e98e8ab71165f9f5ea39bf0759dd74c24339ae5",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/logs/android_perf_metrics.json",
+        "size": 778,
+        "ext": ".json",
+        "sha256": "3163ce30c550e8782f92fff15dbbad9abeeded7003b05fd34b996cd7a85354aa",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/logs/finetune_feasibility_probe.log",
+        "size": 750,
+        "ext": ".log",
+        "sha256": "ad77155774240c18eee82d48c6ccb479a9f66bf2dbc3352702739855e8032b35",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/android_performance.md",
+        "size": 2147,
+        "ext": ".md",
+        "sha256": "6d9f76e3cbba6c03bc3d0d7ee8a534596ab5fafb588e6ea3bdf18770f9bab1e0",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/baseline_error_analysis.md",
+        "size": 12348,
+        "ext": ".md",
+        "sha256": "93278ddc459678ed1865ea053d2011f7f372f53cb41bb014914e0575ac96b29e",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/character_confusion_report.md",
+        "size": 4682,
+        "ext": ".md",
+        "sha256": "825bb3e0c2402d855d935802cff915e188ffc454de2816cb60c8b63d7a997461",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/experiment_comparison.json",
+        "size": 3993,
+        "ext": ".json",
+        "sha256": "0e165d0626cf11f68c2dd4839c74941f3851a7fdfcf6083752c3fd1d0c10f25a",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/experiment_comparison.md",
+        "size": 1180,
+        "ext": ".md",
+        "sha256": "60716ce7dd4ba12b002de96fbc7b969ff2f657969fad8badaeeb7263f85a3396",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/final_production_decision.md",
+        "size": 3858,
+        "ext": ".md",
+        "sha256": "c1dd6e3dcbef63c685bc0a560fcd50f7ed22de638a6e47cf32cb448d4497e6ab",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/real_world_regression.json",
+        "size": 3993,
+        "ext": ".json",
+        "sha256": "0e165d0626cf11f68c2dd4839c74941f3851a7fdfcf6083752c3fd1d0c10f25a",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/reports/real_world_regression.md",
+        "size": 1180,
+        "ext": ".md",
+        "sha256": "60716ce7dd4ba12b002de96fbc7b969ff2f657969fad8badaeeb7263f85a3396",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/scripts/analyze_errors.py",
+        "size": 27673,
+        "ext": ".py",
+        "sha256": "c19c09fb5544df4b45d7733bd91b7da0ffcb4faa5c6652b709ea9794db12d7ad",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/scripts/prepare_dataset.py",
+        "size": 10817,
+        "ext": ".py",
+        "sha256": "c7e32f65427d97b26e9a8c0a4737d38cce5750ae91ae6615c568cb523730a629",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/experiments/m1_accuracy_improvement/scripts/run_finetune.py",
+        "size": 5315,
+        "ext": ".py",
+        "sha256": "bdd557c14823f3750082e41f6a9f09cb6a746e623bae2da488dc7f008e9f6def",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/notebooks/kaggle_tamil_crnn_training.ipynb",
+        "size": 11080,
+        "ext": ".ipynb",
+        "sha256": "0a57e0f0eb8bbdc70ba0264445989195c55759e4f838000af3844f0460b004aa",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/exports/.gitkeep",
+        "size": 0,
+        "ext": "(none)",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/ocr_verification_report.json",
+        "size": 5330,
+        "ext": ".json",
+        "sha256": "3c67338abdb28b9eb20b6c5e165fd56a3d0316ece39bb0ef5c714171cc75acb1",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_correct_10_val_11.jpg",
+        "size": 32088,
+        "ext": ".jpg",
+        "sha256": "5bfec3bdc5ea6e3c27e9498f685f4cb4218e8a2a6e95d98f47eeb3d956123412",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_correct_2_val_3.jpg",
+        "size": 41060,
+        "ext": ".jpg",
+        "sha256": "21fa007b120941117064274ab57e48f3d95c9b19d245fc0b36155c9ba6a27254",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_correct_6_val_7.jpg",
+        "size": 35911,
+        "ext": ".jpg",
+        "sha256": "160907101d1beb7061942e8fb23babcb2bfda95c0331f851ce108b5e80908ab8",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_correct_7_val_8.jpg",
+        "size": 49689,
+        "ext": ".jpg",
+        "sha256": "dd11118727308651a93bcb5fc406640f8dd5c35ff095f2543f30fe4b1b910e95",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_correct_9_val_10.jpg",
+        "size": 51700,
+        "ext": ".jpg",
+        "sha256": "7be9d36bdb81c9a7d834299aa1cd576afd728e25bf79de08b6ee8af0ecc6e63d",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_incorrect_0_val_1.jpg",
+        "size": 45945,
+        "ext": ".jpg",
+        "sha256": "1d08d3d47632bca7738aadc73c52cbf49a59c1cec51220b33c00d180863d3d3a",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_incorrect_1_val_2.jpg",
+        "size": 46098,
+        "ext": ".jpg",
+        "sha256": "31d26ca01f85ca940e5206a62d0e0cfe0de1de803aedbca38acc04c9b5c582bc",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_incorrect_3_val_4.jpg",
+        "size": 36181,
+        "ext": ".jpg",
+        "sha256": "12851a4a38d198027213e5fd74be51831efd9892666d5d94b4794ce1f30f000b",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_incorrect_4_val_5.jpg",
+        "size": 37693,
+        "ext": ".jpg",
+        "sha256": "50957ad4fd6f3f5bbef6fef6f198afc3d3fb3525685e8fd7aea974ebb7e929d6",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/outputs/verification/val_crops/val_incorrect_5_val_6.jpg",
+        "size": 39995,
+        "ext": ".jpg",
+        "sha256": "15f41f422aa0f3fbda4d21a87474c753954f64f03fc700129bc5a5c2c7b60f62",
+        "decision": "INCLUDE",
+        "reason": "Tracked inner verification fixture"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/reports/dataset_audit.json",
+        "size": 3404,
+        "ext": ".json",
+        "sha256": "6c50eacfb2494b6c4c4bbf86a148f1a15cd846b34a6c983063b3b6858dd9ce17",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/reports/dataset_audit.md",
+        "size": 5399,
+        "ext": ".md",
+        "sha256": "589a3e7efce83d668d9301848f4693ae008e7a56f68bb2dc24b7ca56df104414",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/reports/phase_u13_render_ocr_production_verification_report.md",
+        "size": 9997,
+        "ext": ".md",
+        "sha256": "3a9902e1378258fb6bbce7449a9b36ef737132e6e348f9250e8b8f572e00eb4e",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/reports/tamil_ctc_char_vocab.json",
+        "size": 2427,
+        "ext": ".json",
+        "sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/research/uTHCD_A_New_Benchmarking_for_Tamil_Handwritten_OCR.pdf",
+        "size": 3360777,
+        "ext": ".pdf",
+        "sha256": "8b283524ec2051707759d77781e1786d4251c13d31a49a5a00f266569fb17b5e",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/samples/600dpi_full_page_samples/sample_1.jpg",
+        "size": 3042807,
+        "ext": ".jpg",
+        "sha256": "b6dc4c761c79cb4d7094809f1e8cde7ea90bf77b23d5d51a41adbb810ab694d1",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/samples/600dpi_full_page_samples/sample_2.jpg",
+        "size": 2988317,
+        "ext": ".jpg",
+        "sha256": "49f34d221e83281220813604e80cafba112eef66e3358fdc10a71d4a5f131426",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/samples/600dpi_full_page_samples/sample_3.jpg",
+        "size": 2876510,
+        "ext": ".jpg",
+        "sha256": "1651895891acdf2ef94de3112414556f64422a76ab387471b78a1ed3aa75bd2b",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/samples/600dpi_full_page_samples/sample_4.jpg",
+        "size": 3496437,
+        "ext": ".jpg",
+        "sha256": "e862b994f22af6e54e858c0a2f624dd4cd8ac68b7a4b12406fb7be317f7f6fdd",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/__init__.py",
+        "size": 44,
+        "ext": ".py",
+        "sha256": "9359820b75dafdb4172dba3b84a6a3b7d1a0abe15d66335e58d431cfb3687140",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/__pycache__/__init__.cpython-311.pyc",
+        "size": 232,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/__pycache__/__init__.cpython-314.pyc",
+        "size": 240,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/__init__.py",
+        "size": 46,
+        "ext": ".py",
+        "sha256": "91abbe0c98dfa0c8b36162b695dbd33fb275d35814ab0b91e562d8fa957a34db",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/dataset.py",
+        "size": 14239,
+        "ext": ".py",
+        "sha256": "70118343ac3ad00ce4d04f35a5dc49682336fa52e88011c5039a4b4a0857c907",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/vocab.py",
+        "size": 6648,
+        "ext": ".py",
+        "sha256": "0dd0f35af037cf6f09493b3dc06e910214c79d3bf3c4f77b9a0f251c5d918bd5",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/__pycache__/__init__.cpython-311.pyc",
+        "size": 239,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/__pycache__/__init__.cpython-314.pyc",
+        "size": 247,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/__pycache__/dataset.cpython-311.pyc",
+        "size": 23933,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/__pycache__/vocab.cpython-311.pyc",
+        "size": 10094,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/data/__pycache__/vocab.cpython-314.pyc",
+        "size": 10553,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/inference/__init__.py",
+        "size": 45,
+        "ext": ".py",
+        "sha256": "eba9c3e039e2f2767ecdee9c731f0684c4122fac3ae7086d1b8a62f3b4bb6f8d",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/inference/ctc_decoder.py",
+        "size": 7478,
+        "ext": ".py",
+        "sha256": "db3dcaf15cfa496cd7778945950d3177c9be07991940a4f9041b837ef915d9a0",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/inference/evaluate_crnn.py",
+        "size": 7280,
+        "ext": ".py",
+        "sha256": "2b370b9c5321c8d4453ba1cf58e9d151bd178e808af75dec0b0dbb5eac3fc17b",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/inference/__pycache__/__init__.cpython-311.pyc",
+        "size": 243,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/inference/__pycache__/__init__.cpython-314.pyc",
+        "size": 251,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/inference/__pycache__/ctc_decoder.cpython-311.pyc",
+        "size": 11586,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/inference/__pycache__/ctc_decoder.cpython-314.pyc",
+        "size": 11301,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/models/__init__.py",
+        "size": 27,
+        "ext": ".py",
+        "sha256": "dd870a604928428b18f9a590c9d6272cef14de62cc0705585688c77ea8277017",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/models/crnn.py",
+        "size": 3076,
+        "ext": ".py",
+        "sha256": "a08238d02bc1aa0a7062d4c924e7f0076010f43062f5a9e66cfe9290ec2ba311",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/models/__pycache__/__init__.cpython-311.pyc",
+        "size": 222,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/models/__pycache__/__init__.cpython-314.pyc",
+        "size": 230,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/models/__pycache__/crnn.cpython-311.pyc",
+        "size": 3998,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/models/__pycache__/crnn.cpython-314.pyc",
+        "size": 4105,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__init__.py",
+        "size": 54,
+        "ext": ".py",
+        "sha256": "9bdee308dee6c22bd7f3e08f2bf2a2c73b4dd34f0e99622476a45af66f559f75",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/full_page_ocr.py",
+        "size": 42751,
+        "ext": ".py",
+        "sha256": "fe90f9248f84d202737d9289fb219f55d6c5112b9138147f3033248584b26b28",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/page_segmentation.py",
+        "size": 35920,
+        "ext": ".py",
+        "sha256": "af1b6b298d36b3c69b2b8dbf98391fe56c9745899ece5f9a656788fcb5f313df",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/punctuation.py",
+        "size": 21965,
+        "ext": ".py",
+        "sha256": "96e65e6f42c2e042efd3d45f4b13a66e9e5682cc1d7b35f390a20d0c3c233813",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/__init__.cpython-311.pyc",
+        "size": 246,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/__init__.cpython-314.pyc",
+        "size": 254,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/full_page_ocr.cpython-311.pyc",
+        "size": 50419,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/full_page_ocr.cpython-314.pyc",
+        "size": 49877,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/page_segmentation.cpython-311.pyc",
+        "size": 48740,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/page_segmentation.cpython-314.pyc",
+        "size": 48611,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/punctuation.cpython-311.pyc",
+        "size": 34906,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/ocr/__pycache__/punctuation.cpython-314.pyc",
+        "size": 31810,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/training/__init__.py",
+        "size": 49,
+        "ext": ".py",
+        "sha256": "c88c5a778e541a056c76aac41cb201c7305255faabbe6234da3a9ead3b95b461",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/src/training/train_crnn.py",
+        "size": 15658,
+        "ext": ".py",
+        "sha256": "2c566aa8ce0fdd48d1f0678ad16ba542cf26f9d01e5f09bbf4badb9dce8c50e4",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__init__.py",
+        "size": 36,
+        "ext": ".py",
+        "sha256": "927da095bd0b64d98ee253bafc54914370216748406301b0cfc362a587cde278",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/evaluate_real_world_ocr.py",
+        "size": 17226,
+        "ext": ".py",
+        "sha256": "0e12392df8e9ca6bed392ae2275e5a972adf74af746ed16466ac1e6d59895208",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_adaptive_word_segmentation.py",
+        "size": 8540,
+        "ext": ".py",
+        "sha256": "18dfcf48bc9d0c68b1cbf4afb12778abdb247edca704018d4d35b934b2b7b309",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_app.py",
+        "size": 6278,
+        "ext": ".py",
+        "sha256": "8ec0cd83b26c8ac721cfdcd486a125143570febec05b79144a96a1f049f0c715",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_boundary_filtering.py",
+        "size": 6657,
+        "ext": ".py",
+        "sha256": "5360e738bcf2eee91d7329269e54c30a9fdd10b8648761e66b11bed0c1a28e33",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_bounded_padding.py",
+        "size": 10566,
+        "ext": ".py",
+        "sha256": "0254f1e030d7dbb667737e7171699e54d2cda741a4fc1849c44310973f3a06ee",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_crnn_dataset.py",
+        "size": 8818,
+        "ext": ".py",
+        "sha256": "c359f8920e6edac26d5e5686b08faea840be54ddba9432e7a75c653247560212",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_export_alignment.py",
+        "size": 8657,
+        "ext": ".py",
+        "sha256": "c772d47ef6169a282e3f5cc1d4db4705d6fa15dbaac6dc34f4504a6ed6555cf8",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_export_concurrency.py",
+        "size": 5336,
+        "ext": ".py",
+        "sha256": "09130b7e369b2ed07d1961d596ae67aff5e354e3469fa6942076f166e0ee35f8",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_full_page_ocr.py",
+        "size": 3944,
+        "ext": ".py",
+        "sha256": "a9dccd80b59d7485d5a19f00fbd0aef95efd2731b0d5ac9a891a829929c323f5",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_hardening_and_ux_fixes.py",
+        "size": 11702,
+        "ext": ".py",
+        "sha256": "ec1f8122600ad6cc5999f73050d9ed841f0742b3f5f9cb8046cd163fa943d5a6",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_kaggle_pipeline.py",
+        "size": 8002,
+        "ext": ".py",
+        "sha256": "a5c055833a4bb46b63d060af50d5708684b71138a19cc6460099be1324d1b819",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_mobile_android.py",
+        "size": 16324,
+        "ext": ".py",
+        "sha256": "594bdb7e712e16fe2fb97a3a28b2ccacd41720d252744dc1a6a6ee564e84bcee",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_pdf_unicode_rendering.py",
+        "size": 10575,
+        "ext": ".py",
+        "sha256": "e774a41fabfc5203935aa041cf195cb9f29d62d1d6eed9a8494d463615f47a45",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_preflight_image_quality.py",
+        "size": 9295,
+        "ext": ".py",
+        "sha256": "e5a0f3e28f4b8015880649c8a7b05226f80b203b5c8ef4db35e95548ab795fcd",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_punctuation_and_layout.py",
+        "size": 17574,
+        "ext": ".py",
+        "sha256": "2d0e51a102cd34b026f4de6fc1fc3838db0bd79f7f4912197f1c5643433606ce",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_render_ocr_production.py",
+        "size": 12927,
+        "ext": ".py",
+        "sha256": "7f3e5ec9e3f16d900ac34ee5b08e42fc30aa53d93811c75b616e6e99d67977e6",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_security_and_hardening.py",
+        "size": 22470,
+        "ext": ".py",
+        "sha256": "539afe455c08325a9c682ad5b41880a569ad1ca84f226b4f1dbffe4b7914a68e",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_tamil_unicode_ocr.py",
+        "size": 6309,
+        "ext": ".py",
+        "sha256": "a0258474945eef42d8e336bde59327143c5b54ba3ae457f488741064d7b03428",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_unicode_validator.py",
+        "size": 8894,
+        "ext": ".py",
+        "sha256": "2ab985b1b48290dbc7bda9b6da53f8cb8562172d2ff3bc9b64ba30c6498cfd86",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_unicode_virama_repair.py",
+        "size": 5478,
+        "ext": ".py",
+        "sha256": "597f34969c5d7c334654c30cb139ebe252bf17c49d3c66f43d2f03601df5e87d",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/test_word_refusion.py",
+        "size": 15547,
+        "ext": ".py",
+        "sha256": "0016e31cda150e56098c42fabb8041d383de29742fa30adfb9fa415d966d705b",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/__init__.cpython-311.pyc",
+        "size": 226,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/__init__.cpython-314.pyc",
+        "size": 234,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/evaluate_real_world_ocr.cpython-311.pyc",
+        "size": 25067,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/evaluate_real_world_ocr.cpython-314.pyc",
+        "size": 25688,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_adaptive_word_segmentation.cpython-311-pytest-9.2.0.pyc",
+        "size": 13030,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_adaptive_word_segmentation.cpython-314-pytest-9.2.0.pyc",
+        "size": 11396,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_app.cpython-311-pytest-9.2.0.pyc",
+        "size": 11576,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_app.cpython-314-pytest-9.2.0.pyc",
+        "size": 10945,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_boundary_filtering.cpython-311-pytest-9.2.0.pyc",
+        "size": 10660,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_boundary_filtering.cpython-314-pytest-9.2.0.pyc",
+        "size": 9716,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_bounded_padding.cpython-311-pytest-9.2.0.pyc",
+        "size": 15474,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_bounded_padding.cpython-314-pytest-9.2.0.pyc",
+        "size": 13739,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_crnn_dataset.cpython-311-pytest-9.2.0.pyc",
+        "size": 14407,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_export_alignment.cpython-311-pytest-9.2.0.pyc",
+        "size": 15532,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_export_concurrency.cpython-311-pytest-9.2.0.pyc",
+        "size": 10774,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_full_page_ocr.cpython-311-pytest-9.2.0.pyc",
+        "size": 6938,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_full_page_ocr.cpython-314-pytest-9.2.0.pyc",
+        "size": 6359,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_hardening_and_ux_fixes.cpython-311-pytest-9.2.0.pyc",
+        "size": 25838,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_hardening_and_ux_fixes.cpython-314-pytest-9.2.0.pyc",
+        "size": 23253,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_kaggle_pipeline.cpython-311-pytest-9.2.0.pyc",
+        "size": 15863,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_kaggle_pipeline.cpython-314-pytest-9.2.0.pyc",
+        "size": 13902,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_mobile_android.cpython-311-pytest-9.2.0.pyc",
+        "size": 31176,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_mobile_android.cpython-314-pytest-9.2.0.pyc",
+        "size": 28868,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_pdf_unicode_rendering.cpython-311-pytest-9.2.0.pyc",
+        "size": 18754,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_preflight_image_quality.cpython-311-pytest-9.2.0.pyc",
+        "size": 15420,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_preflight_image_quality.cpython-314-pytest-9.2.0.pyc",
+        "size": 14404,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_punctuation_and_layout.cpython-311-pytest-9.2.0.pyc",
+        "size": 29186,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_punctuation_and_layout.cpython-314-pytest-9.2.0.pyc",
+        "size": 26206,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_render_ocr_production.cpython-311-pytest-9.2.0.pyc",
+        "size": 25119,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_render_ocr_production.cpython-314-pytest-9.2.0.pyc",
+        "size": 22865,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_security_and_hardening.cpython-311-pytest-9.2.0.pyc",
+        "size": 47369,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_security_and_hardening.cpython-314-pytest-9.2.0.pyc",
+        "size": 43611,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_tamil_unicode_ocr.cpython-311-pytest-9.2.0.pyc",
+        "size": 10062,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_tamil_unicode_ocr.cpython-314-pytest-9.2.0.pyc",
+        "size": 9258,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_validator.cpython-311-pytest-9.2.0.pyc",
+        "size": 12457,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_validator.cpython-314-pytest-9.2.0.pyc",
+        "size": 10947,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_virama_repair.cpython-311-pytest-9.2.0.pyc",
+        "size": 6970,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_virama_repair.cpython-314-pytest-9.2.0.pyc",
+        "size": 6418,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_word_refusion.cpython-311-pytest-9.2.0.pyc",
+        "size": 23521,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/__pycache__/test_word_refusion.cpython-314-pytest-9.2.0.pyc",
+        "size": 20975,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test.zip",
+        "size": 12065676,
+        "ext": ".zip",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_new.zip",
+        "size": 12067718,
+        "ext": ".zip",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_new_after_correction.zip",
+        "size": 12068130,
+        "ext": ".zip",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip",
+        "size": 12068315,
+        "ext": ".zip",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_1.txt",
+        "size": 1517,
+        "ext": ".txt",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_2.txt",
+        "size": 1519,
+        "ext": ".txt",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_3.txt",
+        "size": 1540,
+        "ext": ".txt",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_4.txt",
+        "size": 1911,
+        "ext": ".txt",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Private benchmark archives and ground truth fixtures (excluded by policy)"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/README.md",
+        "size": 4758,
+        "ext": ".md",
+        "sha256": "24cf054f9645cccceeedce2d51014542966ac09619de3f66e1644041811bfe11",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/dataset_audit.py",
+        "size": 15061,
+        "ext": ".py",
+        "sha256": "d7963dc530c613f9e58eb45d4bff62af1900cb4592b084278ebde0b3b4870373",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/dataset_utils.py",
+        "size": 9441,
+        "ext": ".py",
+        "sha256": "74c09af012314be0e342fdfb2d420a8b3bddd672e9a2897f0d7b1527ed24ab1a",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/evaluate_m1_kaggle.py",
+        "size": 9428,
+        "ext": ".py",
+        "sha256": "5db7f97a96962161fd3f5e1798e727be52663a4f6ed7f9ee08609d080b8e32b0",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/export_checkpoint.py",
+        "size": 6033,
+        "ext": ".py",
+        "sha256": "63c4576590d21ed0bb7a47af15d5ee84594d860fb29f2ae4f912e0858bce9fea",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/requirements-kaggle.txt",
+        "size": 402,
+        "ext": ".txt",
+        "sha256": "3356b271d5dea52a69ca51e677165b19eb86b60b656894130b27728c7e80f261",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/tamil_ocr_kaggle_training.ipynb",
+        "size": 23166,
+        "ext": ".ipynb",
+        "sha256": "5130122cf197b16bb8f89d2488028fd852f908610a77d04d7fd048d6867286a7",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/train_m1_kaggle.py",
+        "size": 19898,
+        "ext": ".py",
+        "sha256": "2eecbe8483925cebe15d2b3d5550d5caca4fcc759ca3d17fe3374931ba1fb1d5",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/vocabulary_audit.py",
+        "size": 6343,
+        "ext": ".py",
+        "sha256": "48fc6a89a237c2716f81fd5d023fc26a61dddca4dc3e066484f8e96381b9c1e7",
+        "decision": "INCLUDE",
+        "reason": "Active application, model asset, sample, or documentation"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_audit.cpython-311.pyc",
+        "size": 26234,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_audit.cpython-314.pyc",
+        "size": 23970,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_utils.cpython-311.pyc",
+        "size": 14746,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_utils.cpython-314.pyc",
+        "size": 15456,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/evaluate_m1_kaggle.cpython-311.pyc",
+        "size": 15888,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/evaluate_m1_kaggle.cpython-314.pyc",
+        "size": 15361,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/export_checkpoint.cpython-311.pyc",
+        "size": 10167,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/export_checkpoint.cpython-314.pyc",
+        "size": 9712,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/train_m1_kaggle.cpython-311.pyc",
+        "size": 31622,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/train_m1_kaggle.cpython-314.pyc",
+        "size": 31127,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/vocabulary_audit.cpython-311.pyc",
+        "size": 9535,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "Tamil-Handwritten-OCR/training/kaggle/__pycache__/vocabulary_audit.cpython-314.pyc",
+        "size": 9057,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      }
+    ],
+    "antigravity_files": [
+      {
+        "path": "antigravity_files/CLEANUP_REPORT.md",
+        "size": 4536,
+        "ext": ".md",
+        "sha256": "44bd059d596e77602dfe8348be852dcd0721512fc06afb56a3f22113aeb161da",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/DATASET_INVENTORY.md",
+        "size": 6029,
+        "ext": ".md",
+        "sha256": "51264fde7cabce0c776acdcb4caec235f57f9bef328720e4485b2240c2dc04e3",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/FUTURE_WORK_GUIDELINES.md",
+        "size": 3106,
+        "ext": ".md",
+        "sha256": "da7f3e1f3aaf3d78b70bb3599328aae3502dff787c697b061fa5d122f5b16b52",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/PRODUCTION_MODEL_LOCK.md",
+        "size": 3873,
+        "ext": ".md",
+        "sha256": "6e86a75876f9a5cd55bc0eca76ff35ccb5c985b7a4963d934d265f58b0f00afd",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/PRODUCTION_PROTECTION_RULES.md",
+        "size": 2239,
+        "ext": ".md",
+        "sha256": "821e8d0d13ab7b15700363e02d5f442d5c6cbc867d1fc035280eea4f5c4c576d",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/PROJECT_FILE_INVENTORY.md",
+        "size": 2080,
+        "ext": ".md",
+        "sha256": "2552d79566d8c9e5f7590642d3e6eb85d71309ff496688b75c29068f5b730401",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/PROJECT_STATUS.md",
+        "size": 2909,
+        "ext": ".md",
+        "sha256": "321c6666d202f6e0974682d7d7880bd9c04c84bbfb0cf9c4c1048d28840f8763",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/README.md",
+        "size": 3636,
+        "ext": ".md",
+        "sha256": "e80645c42ad6b72501c30eb07fae614f9c8eddb82e601eeddf23197729f71502",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/audits/performance_audit.md",
+        "size": 2854,
+        "ext": ".md",
+        "sha256": "46efde8f37b23b3715e860de8c889e0f7763da3b0a7b564b2ef928d9d3965e32",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/audits/reliability_audit.md",
+        "size": 4282,
+        "ext": ".md",
+        "sha256": "7f24d1199e166859443ff1cd802ed34a5b5a2e8a878d5e033becebb3c982beea",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/audits/security_maintainability_audit.md",
+        "size": 2736,
+        "ext": ".md",
+        "sha256": "69c759074ffe520fcc9a7b93e5969e2f2c404865a5c6e1e0f5609056f680476c",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/audits/user_experience_audit.md",
+        "size": 3298,
+        "ext": ".md",
+        "sha256": "31a27f39d094854b434d6a7218393ccd493c6fb041bd47ca59944ae37dcc3ce8",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/diagrams/01_system_architecture.png",
+        "size": 403406,
+        "ext": ".png",
+        "sha256": "cdf919157818969c528db746f0da0a596374aa78affda2119fb185a1182475ae",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/diagrams/02_application_workflow.png",
+        "size": 237083,
+        "ext": ".png",
+        "sha256": "929e2b8df70118866648e6e0dda4d6b8c06e217a645795e7e58680f421ddc3da",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/diagrams/03_ocr_processing_pipeline.png",
+        "size": 260877,
+        "ext": ".png",
+        "sha256": "942d7809057124f9e574f0ba88d259816b48e7e8ff752c7c70cae8a72ea3e6ff",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/diagrams/04_tamil_crnn_architecture.png",
+        "size": 237864,
+        "ext": ".png",
+        "sha256": "8fae40de434664e2fdc2d063c70901b221f34cddb124cc6a46afcaafa218044c",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/diagrams/05_data_flow_diagram.png",
+        "size": 277731,
+        "ext": ".png",
+        "sha256": "a989fcb80e8505e85a761fb0b86f0e19612c6ab617ff23c79dd91212a9bb3acc",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/diagrams/06_use_case_diagram.png",
+        "size": 255931,
+        "ext": ".png",
+        "sha256": "aa78b66b3e49fd7385b6f418af676fc610a202da3c17d05632ded2f35bdb6923",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/LIMITATIONS_AND_FUTURE_SCOPE.md",
+        "size": 3130,
+        "ext": ".md",
+        "sha256": "7d670c48a6cde84156b31c49ed01b7303630e0a8deb9742fc9314cf994928744",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/MODULE_DOCUMENTATION.md",
+        "size": 4692,
+        "ext": ".md",
+        "sha256": "78d567fc0eef1be43919b520a9e60558e89846d45ce4c953d98d73a3ddc5a1aa",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/OCR_WORKFLOW.md",
+        "size": 6241,
+        "ext": ".md",
+        "sha256": "847936ed3bdfdfacf290006c152a8f84194ef2ce54f2e63d8e9ea576b4b49f48",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/PROJECT_OVERVIEW.md",
+        "size": 4822,
+        "ext": ".md",
+        "sha256": "915fbffc36e318052cb8422f96f56a4551cc59d7261d9411c78e50b662ffc6b4",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/TECHNICAL_ARCHITECTURE.md",
+        "size": 6661,
+        "ext": ".md",
+        "sha256": "3fb6e25260c2b9bcfaab75f6e7adca607b39a981958264e78aaa3aaa57098271",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/TESTING_METHODOLOGY.md",
+        "size": 3708,
+        "ext": ".md",
+        "sha256": "aa3e556aacd6f3db2296aa13782f7fc94b479f6e6afa11aeaabe39e8d2f0c00f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/Tamil_Handwritten_OCR_MCA_Project_Report.docx",
+        "size": 2279752,
+        "ext": ".docx",
+        "sha256": "dc96142ac6deaa361b5b2a08be686a7a11c1426a132b4345ca4c8fda6b4a481e",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/WINDOWS_EXECUTION_GUIDE.md",
+        "size": 2201,
+        "ext": ".md",
+        "sha256": "feccb845e7b247638f85f9da629990902a868a4c16326d0d06efadd69c2e0227",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation/WINDOWS_INSTALLATION_GUIDE.md",
+        "size": 2656,
+        "ext": ".md",
+        "sha256": "6740418eb015c577a152215c18be0be21d8d0b19400ea1f6b433bc74d21df1bd",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/01_project_readme_outline.md",
+        "size": 1896,
+        "ext": ".md",
+        "sha256": "033f36d8c381ae5647e457ef36cffd723d88c5620d0f41c66209ff934c153ce5",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/02_system_architecture_outline.md",
+        "size": 1806,
+        "ext": ".md",
+        "sha256": "3b64219898f1b92cd1ce59d8b0dbff9759f5b53eafcaf7bd917a646bbfd2dc1b",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/03_module_descriptions_outline.md",
+        "size": 2085,
+        "ext": ".md",
+        "sha256": "90733a97fcecde19e4e676114974d2c90f816b0c8957c11dcf3f7761cf8fee80",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/04_installation_execution_outline.md",
+        "size": 1952,
+        "ext": ".md",
+        "sha256": "5ce7ee1270c2a59aa68884d3cc0d9011a968b659c8c1ba6c100423c3728923b2",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/05_user_manual_outline.md",
+        "size": 1475,
+        "ext": ".md",
+        "sha256": "24d562b7096ddb1d3bc51e8892021157193343fb07d5aee4e706e896a7a39638",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/06_testing_evaluation_outline.md",
+        "size": 2260,
+        "ext": ".md",
+        "sha256": "5ea5d5119c83745bff8beada9a3b3c90f0df8098aef19a55b0a5ccb814c7f50e",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/07_limitations_future_outline.md",
+        "size": 1636,
+        "ext": ".md",
+        "sha256": "eb7cbee22893c790d92af9abf7286e22541d048ffd3d8c271549a26ab88ad997",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/08_final_project_report_outline.md",
+        "size": 1650,
+        "ext": ".md",
+        "sha256": "61700083cdab12aa43273b9f28810fd597e1daa9333951d370b4cf337a01bfde",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/documentation_planning/09_presentation_structure_outline.md",
+        "size": 1872,
+        "ext": ".md",
+        "sha256": "d3a1a7ef4328a849ff33b2c48f7e7280b1af021499619c7ee9535760ca2c6404",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/01_FINAL_SOURCE_INTEGRITY_AUDIT.md",
+        "size": 7357,
+        "ext": ".md",
+        "sha256": "f921ec8dcb0e593185fe93c2ff853c5bf7e223e3a77031e88e188f105c3c8af7",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/02_LOCAL_APPLICATION_EXECUTION_REPORT.md",
+        "size": 5665,
+        "ext": ".md",
+        "sha256": "b8093d2ef3deb9b3a72defce0760e14038091bcee8fd966f8b78981437ec09fc",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/03_OCR_AND_EXPORT_VALIDATION_REPORT.md",
+        "size": 4773,
+        "ext": ".md",
+        "sha256": "dc3879e8961bafe07b6ab5a98c8bf3972d4de6cf2cb214f0bdeaf0fc71694793",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/04_AUTOMATED_TEST_AND_PERFORMANCE_REPORT.md",
+        "size": 5086,
+        "ext": ".md",
+        "sha256": "b2ca557076c324185d40c2665478a9b0580b4d230fbd0f4b676af1338198b7e8",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/05_MCA_DOCUMENTATION_READINESS_REPORT.md",
+        "size": 8003,
+        "ext": ".md",
+        "sha256": "1aab3090e92de4fd65b6409824d8b6b3f1ca289c45bca5016749210ddf750f14",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/06_FINAL_VERIFICATION_SUMMARY.md",
+        "size": 8705,
+        "ext": ".md",
+        "sha256": "6e5aec48e623f68019cd6bb9db70a228ced632b3268665a76ff1905abf6d4538",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/07_TEST_CASE_MATRIX.md",
+        "size": 5258,
+        "ext": ".md",
+        "sha256": "1f765d06414d9bac2f5b89f84f9c37996b016c6fa0df9c171d45fa8de93fa149",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/08_SOURCE_CODE_APPENDIX_INVENTORY.md",
+        "size": 4261,
+        "ext": ".md",
+        "sha256": "fb322b2b4f39d88427ee124e0939210a398cf55d35e4a25093bb5d5add2d072f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/android_pytest_27239937.log",
+        "size": 17670,
+        "ext": ".log",
+        "sha256": "b03fe8c651bbf9e16c30a03e2a87c04c8bb748b67a53d30a6ef3da40f0378203",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/flask_server.log",
+        "size": 7883,
+        "ext": ".log",
+        "sha256": "0ef4bfd02f6fc7d9eaacd1da6b2f86ef6f5d4e523779a40e0242a449da8b65d1",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/live_flask_audit_results.json",
+        "size": 6404,
+        "ext": ".json",
+        "sha256": "444b0dfb011cac8374dc0db8266660b04f3687d532ce94b33e8914fef57c68b5",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/artifacts/authorized_val_crops_sample_page.jpg",
+        "size": 503299,
+        "ext": ".jpg",
+        "sha256": "27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/artifacts/exported_sample.docx",
+        "size": 37031,
+        "ext": ".docx",
+        "sha256": "6b9f3401a0206233a346380c5fb4318f3e061c5d2628c16a55d92a73f33204df",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/artifacts/exported_sample.pdf",
+        "size": 58738,
+        "ext": ".pdf",
+        "sha256": "164e7cbd93986454705374c6bd1eb63816768e95e57e565541eae883df28ccca",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/artifacts/exported_sample.txt",
+        "size": 261,
+        "ext": ".txt",
+        "sha256": "07f368f48537e01f8da1f340475f07443a19deaaee8e50177a78923da39c310c",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/final_pre_documentation_audit_20261213/screenshots/exported_pdf_page_1.png",
+        "size": 71493,
+        "ext": ".png",
+        "sha256": "250b6fc184d25373f4530d3d1c2184aee629f7c5adef50af7648a309c05fce53",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/generated_scripts/build_mca_ppt.py",
+        "size": 33220,
+        "ext": ".py",
+        "sha256": "6dbb8279248afa74c0aa3df2caff6a61b4c59b126327b9896ef0d3a7687f34c9",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/generated_scripts/build_mca_report.py",
+        "size": 46440,
+        "ext": ".py",
+        "sha256": "a2c14bddb9a0b5ef37ea9d9eda5ff70e73d590d26a41f026eb4313d29f2e9f6f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/generated_scripts/pre_migration_inventory_and_audit.py",
+        "size": 8749,
+        "ext": ".py",
+        "sha256": "2fc7002f1416963ff14cd76ee24e219ead88e3b7318bdcfb09c56ca7c4013862",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/generated_scripts/run_phase3_to_6_audits.py",
+        "size": 10395,
+        "ext": ".py",
+        "sha256": "885b6018b7818e7b3c8953cab6193d5812863698ffecc1be57f4c3d1f162a9cc",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/instructions/PROJECT_WORKSPACE_RULES.md",
+        "size": 2056,
+        "ext": ".md",
+        "sha256": "b872539803565eebc2595c9cadb90add8fedf75b140fffab26a8bc7c585461f0",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/notebooks/KAGGLE_INSTRUCTIONS.md",
+        "size": 2954,
+        "ext": ".md",
+        "sha256": "3ced5a0caad2a08260c9b417d0934a9174b30e8dbb80b3cbec62d1360fa4b3ab",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/notebooks/phase2_kaggle_verification.ipynb",
+        "size": 87492,
+        "ext": ".ipynb",
+        "sha256": "e6ebef7131e5828722dc9da5a9c0a1185454a6d0dfe33198a39766864fcaa2e3",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/notebooks/phase6_1_kaggle_verification.ipynb",
+        "size": 67145,
+        "ext": ".ipynb",
+        "sha256": "ad9806e2ba9ed4e227bae1fdfeff6b8d8bca73009ac5fa97c0dfb4cc7b419a1e",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/notebooks/phase8_verification.ipynb",
+        "size": 34574,
+        "ext": ".ipynb",
+        "sha256": "6b0c6a8dddc1da042838e3d095e0565b82d42971c3fdee05777f2263acb9dce2",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/Tamil_Handwritten_OCR_MCA_Presentation_Final.pptx",
+        "size": 2268576,
+        "ext": ".pptx",
+        "sha256": "fa17b7db15c5dbd20b41fa25d2e2b92048a6e268e3a839d375cf9f747be8ce6c",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_01.png",
+        "size": 56084,
+        "ext": ".png",
+        "sha256": "a6df9ac3e8dce6f6c0eb7e51676d92ad1827e8bc232b06de4b3fbc18f7a6ee6e",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_02.png",
+        "size": 98569,
+        "ext": ".png",
+        "sha256": "2bf983cffb6286d545f0f0dbeafc6bc211bfc8be4a97b4186304bd0a4cb10b58",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_03.png",
+        "size": 92933,
+        "ext": ".png",
+        "sha256": "c8dabb3c0b80fd786021ac9d8632b254e7557ea8892a831f73b1e3be32a21ad1",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_04.png",
+        "size": 92606,
+        "ext": ".png",
+        "sha256": "82383db1cebe6301307f93e6a688fc110da7f4743b90f074efa4821e39e35f45",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_05.png",
+        "size": 88816,
+        "ext": ".png",
+        "sha256": "4e87f36da50e5b6e86866bb2f9f074c6997a988334ec7e355e20e08cd9267feb",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_06.png",
+        "size": 102500,
+        "ext": ".png",
+        "sha256": "ab0242f8f15e6321dd9bcf3cbc96ecc2bd40b362bc4822fe73845dad5ecdaf19",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_07.png",
+        "size": 75326,
+        "ext": ".png",
+        "sha256": "3b258dbd0d6ade508c7623f2d3e688065723df81a680845304f0895d35c3ea37",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_08.png",
+        "size": 294804,
+        "ext": ".png",
+        "sha256": "f27739ffb7500585c46d3b7cd3a9f22b7a812665d475b25c1132a49bf52cbd7e",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_09.png",
+        "size": 186401,
+        "ext": ".png",
+        "sha256": "1df8b146038b3e297a440ccd1b55740149f60ef32f84d0e293ce8366eac78886",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_10.png",
+        "size": 196712,
+        "ext": ".png",
+        "sha256": "c3ff7dddfdf993cc18bb0f80bbcf88296b5182dd836cfdc8a992c1d60e1ce679",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_11.png",
+        "size": 194465,
+        "ext": ".png",
+        "sha256": "33b2599d5a3b1e2a22e7e2513bb199cff6255c1361f36ada324511d14d594b74",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_12.png",
+        "size": 99980,
+        "ext": ".png",
+        "sha256": "7a606b01f757892cb9e971867a3c53be956d1c6767c1e2d85b348f286a762a66",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_13.png",
+        "size": 81994,
+        "ext": ".png",
+        "sha256": "739385171d34a5c69ec65b91ed2ae49f20ab381b591dd4c6de0bff272ab32a6e",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_14.png",
+        "size": 191751,
+        "ext": ".png",
+        "sha256": "7e18ee713e283eafeaaddc5f2cef708219e2e04ea64bdae0e370cd8e413f1c26",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_15.png",
+        "size": 187963,
+        "ext": ".png",
+        "sha256": "649df1135ebfa667521ebe2d465968606e04f6f84720c754a8dc041c7ff90f31",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_16.png",
+        "size": 145667,
+        "ext": ".png",
+        "sha256": "a99a65b52360a0ddbd602aba449ead269cd63938e798701f8a332ac3132feefc",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_17.png",
+        "size": 196011,
+        "ext": ".png",
+        "sha256": "8d62069089058eae5f69deded1b949b0c400c6a70c7a25dc97a224ed91bd6551",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_18.png",
+        "size": 200333,
+        "ext": ".png",
+        "sha256": "9037b93792f53357e5cda681512dd92783956bec9beae371a0e293b7beb75b6d",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_19.png",
+        "size": 96100,
+        "ext": ".png",
+        "sha256": "41d13667c3dde09235bae81acd19674ec44d98ff27f2c9b70881870351e21888",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_20.png",
+        "size": 86067,
+        "ext": ".png",
+        "sha256": "d94a52e851fadb556e50ece7f7dddb78fb6ee50d85fe39e8df2f6c4334bd029a",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_21.png",
+        "size": 85946,
+        "ext": ".png",
+        "sha256": "340d1b5226cddeb513c417261745e9230e22b8c578bc4e9a56086c1551957e6f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_22.png",
+        "size": 76617,
+        "ext": ".png",
+        "sha256": "3596ad1df09e3ceae6a32f4bd802047f6b9b4dc732f2efde2ae30f7fcfed57e8",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/presentations/slide_previews/slide_23.png",
+        "size": 64763,
+        "ext": ".png",
+        "sha256": "f0ab16de82a15a7e86fdfa1f85da7758dd336dbd0f4ea2927897115a2881b9fb",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/prompts/MASTER_PROMPT_TEMPLATE.md",
+        "size": 1888,
+        "ext": ".md",
+        "sha256": "0eeffa548214f42324ae4cb10b96994ee6c1b17e8b2d0bbaf3411ca312a4887d",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/prompts/README.md",
+        "size": 742,
+        "ext": ".md",
+        "sha256": "b54f7b9a1ede7f92e8e9845e9dc00cb4dfbcc05948ef2d4aa80bccbbba8faaec",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/FINAL_PROJECT_STRUCTURE_CLEANUP_REPORT.md",
+        "size": 12198,
+        "ext": ".md",
+        "sha256": "19efde6f4c549ed361dfe1b79e1df70947d684209b7f48026458d06092dadf33",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/GITHUB_MIGRATION_AND_SYNC_REPORT.md",
+        "size": 14107,
+        "ext": ".md",
+        "sha256": "d1c7bf92293f8f385d61218c94c9efab055d6bf06efefd85e92962e6c762e5e6",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/INITIAL_WORKSPACE_AUDIT.md",
+        "size": 23664,
+        "ext": ".md",
+        "sha256": "0ab02b0d28d012ac617dc9a88edd3bd8b6d126e386e3f26c59a862ec48f569c2",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/PHASE_8_FINAL_VERIFICATION_AND_PRODUCTION_READINESS_REPORT.md",
+        "size": 29383,
+        "ext": ".md",
+        "sha256": "3677d53facf6263f40e6849ec3253c2c4c1ef30ccab45696f81a9e8fc19002d8",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/PHASE_8_FINAL_VERIFICATION_AND_PRODUCTION_READINESS_REPORT_v2.md",
+        "size": 18316,
+        "ext": ".md",
+        "sha256": "24996c891d9fb204150eb0d2d34e16c2401003256ad81faf5851b2f30e043ad5",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/POWERPOINT_QUALITY_REVIEW.md",
+        "size": 6027,
+        "ext": ".md",
+        "sha256": "ea5c8fd6b89c4f46fb1f9de2d36cc74d41d43280691a7c42cd09f9cfcc5a9f16",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/WINDOWS_FINAL_TEST_REPORT.md",
+        "size": 18059,
+        "ext": ".md",
+        "sha256": "1ef509b04797c184594a540132662b8d7a42803247ca540e988e8c5e853a7cf3",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/initial_project_hashes.json",
+        "size": 43707,
+        "ext": ".json",
+        "sha256": "17dac684f29c993e58f5d589fb8466bc01ce07ba253d87f15bf4937e4c1eab64",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/project_inventory.md",
+        "size": 5445,
+        "ext": ".md",
+        "sha256": "b0edadd9734a4af6d82e08b793d2527f68366ab7eef9cc1d7f161aa61088822f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/architecture/FINAL_ARCHITECTURE.md",
+        "size": 3814,
+        "ext": ".md",
+        "sha256": "b4ac4aee5375a79724909a652dc8ee1f1d2c798b567a1351fedb4b29ecb3f4d9",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/branch_audit/BRANCH_COMPARISON.md",
+        "size": 3466,
+        "ext": ".md",
+        "sha256": "858e719c5012fde79e6ac06c0b2bd3f750d4d86386674f05ff9fc55b77a3e090",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/branch_audit/COMMIT_AND_CHANGE_HISTORY.md",
+        "size": 3648,
+        "ext": ".md",
+        "sha256": "45008619fcda97fb63817cf565f89d5f921a965b0a46c79a342447d4666bd1a8",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/branch_audit/REMOTE_BRANCH_INVENTORY.md",
+        "size": 2334,
+        "ext": ".md",
+        "sha256": "756be3f99929761e52272bcdb18d6052f1c5c39414fb2c0f5ee052c523fa382f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/cleanup/CLEANUP_SUMMARY.md",
+        "size": 1586,
+        "ext": ".md",
+        "sha256": "54a6bca8114017c5192c8450ff9500ecdee20c4d10cc6cad0e7777ee5e46d5c4",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/cleanup/FILE_MOVEMENT_MANIFEST.csv",
+        "size": 1180,
+        "ext": ".csv",
+        "sha256": "304feaf78a970289c2f80437c6c8d5b8a696e9ab5b045bc1a76eff1c62201c72",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/cleanup/FINAL_PROJECT_CLEANUP_REPORT.md",
+        "size": 13557,
+        "ext": ".md",
+        "sha256": "be530d5cae915fb68c2f453439d6d401acb8e787048fc300a4d8dd107a7d7e7a",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/cleanup/ISOLATED_FILES_REPORT.md",
+        "size": 1895,
+        "ext": ".md",
+        "sha256": "98e85a72de6020fb634fe9747906f9206e107b64f65293bba22e2bb6377da1a7",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/dependency_audit/DEPENDENCY_INVENTORY.md",
+        "size": 3686,
+        "ext": ".md",
+        "sha256": "525df3b4a1912b40df748ed0cf15e1a3b92bcf99dd6fc0e5a54463f3874e6861",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/model_audit/CHECKPOINT_INVENTORY.md",
+        "size": 4474,
+        "ext": ".md",
+        "sha256": "62db6fcf3355347b51c7572da860635381a47323cfa9041f10b2fb5d07f80d7a",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase4_benchmark/phase4_benchmark_report.json",
+        "size": 43276,
+        "ext": ".json",
+        "sha256": "b1f97dbaed03137a7447c22a5105d5f77cc8e7956b42cfcf1ee9f5f6e6644b7c",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase4_benchmark/phase4_benchmark_report.md",
+        "size": 4405,
+        "ext": ".md",
+        "sha256": "50340122d9813432064360d0501f364ed4539bbf336d814015171475cad4b04f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase5_error_analysis/phase5_error_analysis_report.json",
+        "size": 197498,
+        "ext": ".json",
+        "sha256": "c213a40e3d4d2040618cb518cfcf66b7a582a1b720efa6adaa22468486c4963d",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase5_error_analysis/phase5_error_analysis_report.md",
+        "size": 25685,
+        "ext": ".md",
+        "sha256": "1061910a229da81ffc40068f29e20791fe6125ed944072e6cccf51d3ebf2cee0",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase6_1_verification/phase6_1_verification_report.json",
+        "size": 13550,
+        "ext": ".json",
+        "sha256": "1b1bb1fcb723791ec1efffb09dec5cb33061ad9db352b8c3d8ff6452821cdd6d",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase6_1_verification/phase6_1_verification_report.md",
+        "size": 4850,
+        "ext": ".md",
+        "sha256": "de5b0b7dee8e8a69de1104da375d43c1990a371160599602b4b46515e1095d48",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase6_p0_fixes/phase6_p0_fix_report.json",
+        "size": 18060,
+        "ext": ".json",
+        "sha256": "88752a770cfc3456da2698c436c7143aaa55d8efba99d24d82501eec7f235b24",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase6_p0_fixes/phase6_p0_fix_report.md",
+        "size": 9776,
+        "ext": ".md",
+        "sha256": "103ffae6816289275e090253e5042526bb3631292553365efe3583f22b757a04",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase7_engineering_readiness/phase7_segmentation_refusion_plan.json",
+        "size": 13263,
+        "ext": ".json",
+        "sha256": "27bfac70a600329508ea6d93ff1392476273361092db50b6660f305372f83b4c",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase7_engineering_readiness/phase7_segmentation_refusion_plan.md",
+        "size": 12557,
+        "ext": ".md",
+        "sha256": "9103c53d42145c428b0b48fa3ac2f5cc34595f671c5c0f65c4c0a78bedca986f",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase7_investigation/phase7_combined_results.json",
+        "size": 98219,
+        "ext": ".json",
+        "sha256": "255a78a8ca167abf7f1b84320e7ae10e68230e0f57a95571d5e4caadeb8876c6",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase7_investigation/phase7_comprehensive_report.json",
+        "size": 162736,
+        "ext": ".json",
+        "sha256": "c14d213a649bf8584f0d2e933e969c87a7d569794f9ee3ce2d3ec724d35bdf37",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase7_investigation/phase7_comprehensive_report.md",
+        "size": 23436,
+        "ext": ".md",
+        "sha256": "5b97033cab003b59a850ffb5b3f613c42ef404a1e166010845e037cb11fa2de5",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase7_investigation/phase7_factors_results.json",
+        "size": 63577,
+        "ext": ".json",
+        "sha256": "41576b6c48c4c4d3cce30483732d861221296c6c2a320ac17aaecd07049f13a6",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase7_investigation/phase_b_baseline_geometry.json",
+        "size": 212110,
+        "ext": ".json",
+        "sha256": "91008d4864b2762002efd3082220aa66dab95229ab8ee1b38702c6284bcb0ae7",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase8_verification/real_world_ocr_evaluation.json",
+        "size": 4206,
+        "ext": ".json",
+        "sha256": "495a70fad9b7e6825a5d344b4a03708ede41712de71d9b0d6dfd5b78f84a30e3",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/phase8_verification/real_world_ocr_evaluation.md",
+        "size": 1341,
+        "ext": ".md",
+        "sha256": "098337611b73ba88132afe406531a05081bb7aa3422737c50f7f35c4677065e1",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/verification/DOCUMENTATION_CONSISTENCY_AUDIT.md",
+        "size": 13122,
+        "ext": ".md",
+        "sha256": "d77460be594747aed3259c003464da1eca01e05e942bcdf5a3bc5203bd321860",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/verification/FINAL_DOCUMENTATION_AUDIT.md",
+        "size": 7174,
+        "ext": ".md",
+        "sha256": "b584b4f773a6d6d60f516b549f11efea1b46a77589314bae4e343a557b3209bc",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md",
+        "size": 7882,
+        "ext": ".md",
+        "sha256": "b6a17e430d7a2032bb9102f1d02f538920da435d4da71524ab2d2bed15a34a1e",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/verification/FINAL_TEST_REPORT.md",
+        "size": 4833,
+        "ext": ".md",
+        "sha256": "152b98a3864c9a8ff3689b0db7f8f3e1eb0ba5aa1b17bdaa0bfb2a06d556a96b",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/verification/REAL_WORLD_600DPI_EVALUATION_MANIFEST.md",
+        "size": 4924,
+        "ext": ".md",
+        "sha256": "78415e50431fc393f163d546d50ad7adae7b4ae109e858167db36f23f47a42a0",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/reports/verification/verify_production_lock.py",
+        "size": 5957,
+        "ext": ".py",
+        "sha256": "5a9d3b737c1400d9881c1c8e224822279efe9c1992815da3f11af2fc0090b49d",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/01_windows_home_initial.png",
+        "size": 46901,
+        "ext": ".png",
+        "sha256": "7de62c31d966bf63f8520862eef202410e769dc4c64dedb59cea0211ac148c12",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/02_windows_invalid_file_error.png",
+        "size": 37946,
+        "ext": ".png",
+        "sha256": "91304a4d00b77d9103a0c181a9967ba4b4c6bd5a435c48df1e7af8e1dd48f881",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/03_windows_corrupt_image_error.png",
+        "size": 38750,
+        "ext": ".png",
+        "sha256": "f9a41130b3332a8685069fc87ce3c7f7d0120c6e874fcc803fcd4270535044f1",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/04_windows_sample1_uploaded_preflight.png",
+        "size": 83693,
+        "ext": ".png",
+        "sha256": "1faa6fbac7963d859a98deab5a3baf0850bf174db28c1b018e49e8167be9aca8",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/05_windows_sample1_ocr_output.png",
+        "size": 85178,
+        "ext": ".png",
+        "sha256": "719e20727f46c1b7e5837f0136a5f13ee40563d911f7eb45d233ea4f456dd1e8",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/06_windows_edited_tamil_output.png",
+        "size": 82916,
+        "ext": ".png",
+        "sha256": "b226197edb973bfc1c29c6a8e78ba4f1951c6cd51517b076358bcb2435845ea6",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/07_windows_pdf_exported.png",
+        "size": 81566,
+        "ext": ".png",
+        "sha256": "0a8ddffd885d53b1010b1089cf9978b0aed2cc44696ed32eb8998ced7ef1a50b",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/screenshots/08_windows_exported_pdf_page_1.png",
+        "size": 216738,
+        "ext": ".png",
+        "sha256": "940c4b2e57912d432188dfcf886845fec05523109f7aa3e35416c5cd16d3f53b",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/windows_api_error_checks.json",
+        "size": 2223,
+        "ext": ".json",
+        "sha256": "1462e76d1f96171698bd050587b68157d6ad178e5fb5e148c04f9642214424ff",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/windows_flask_server.log",
+        "size": 16436,
+        "ext": ".log",
+        "sha256": "7f500c262302fd364b302593df8400edecaa4fa9e47de90a463e0987d6571fbc",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/windows_memory_profile.json",
+        "size": 630,
+        "ext": ".json",
+        "sha256": "f7951be85d0b3af73336f6a661ea051964ced273333af929d604ff39bde304fd",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/windows_performance_results.json",
+        "size": 4910,
+        "ext": ".json",
+        "sha256": "d406f3d5743e6b1e4a2a6b2a172cd1ac77d0fe45f85479fa9b1ae46aff0057ae",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/windows_pytest_full.log",
+        "size": 23197,
+        "ext": ".log",
+        "sha256": "bc4943d548c67cb68a38cc38ad723658f50748676e4fad4c12b870552414f724",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/exports/tamil_handwritten_ocr.docx",
+        "size": 37493,
+        "ext": ".docx",
+        "sha256": "f56173dbbdac9a2b335657c253ae59e9f43f78c65a93510ef0437cc8486d58b6",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/exports/tamil_handwritten_ocr.pdf",
+        "size": 64243,
+        "ext": ".pdf",
+        "sha256": "f2719109428ffd2405431d1234785956b079b58e34d144fae0303f99dada3877",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test-results/exports/tamil_handwritten_ocr.txt",
+        "size": 1608,
+        "ext": ".txt",
+        "sha256": "ffd320efadd9c229a87df48fd4050045fde2fe6c81dbd1f514abe11cfff05ea6",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test_results/performance_results.json",
+        "size": 3425,
+        "ext": ".json",
+        "sha256": "8e48a4500128a220ce897a0d182ae881aea5b1dfe40c3dc2e735dc3f2e6b9166",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test_results/reliability_results.json",
+        "size": 3369,
+        "ext": ".json",
+        "sha256": "4490f0f9348eb3cf93681206cba7a530e269e70dd2a0d2208d16e1b4835e2b0a",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      },
+      {
+        "path": "antigravity_files/test_results/security_results.json",
+        "size": 878,
+        "ext": ".json",
+        "sha256": "72bdbbbda88229d5c8b13cfd4415019c7f54583e060fd7f69d2e138af427b955",
+        "decision": "INCLUDE",
+        "reason": "Legitimate Antigravity workspace artifact (explicitly required in full)"
+      }
+    ],
+    "isolated_files": [
+      {
+        "path": "isolated_files/ISOLATION_MANIFEST.md",
+        "size": 1755,
+        "ext": ".md",
+        "sha256": "579e1fcf7c2c3daf1a91b98341f11e9922d76e8eaea74a3810e9b9766c25ee45",
+        "decision": "INCLUDE",
+        "reason": "Legitimate project isolation archive record"
+      },
+      {
+        "path": "isolated_files/old_exports/Tamil_OCR_Kaggle_Training_Package.zip",
+        "size": 34187,
+        "ext": ".zip",
+        "sha256": "b019e2c2a082929c5e663cfbac9f53fe0808fea2276742c4bac8241fc9949497",
+        "decision": "EXCLUDE",
+        "reason": "Kaggle training package ZIP (excluded from GitHub by user decision; preserved locally)"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/CLEANUP_MANIFEST.json",
+        "size": 87005,
+        "ext": ".json",
+        "sha256": "34f2632c011ab9bdd824cb6b0138613862b1ad7db6e0acb214a3567e2761caa0",
+        "decision": "INCLUDE",
+        "reason": "Legitimate project isolation archive record"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/CLEANUP_MANIFEST.md",
+        "size": 16176,
+        "ext": ".md",
+        "sha256": "4887d465cd24cf8c1accce94d81b61a2e3293db13bf1f32c3f46f2d5f4043f80",
+        "decision": "INCLUDE",
+        "reason": "Legitimate project isolation archive record"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/__pycache__/gunicorn.conf.cpython-314.pyc",
+        "size": 1676,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/app/__pycache__/__init__.cpython-314.pyc",
+        "size": 195,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/app/__pycache__/main.cpython-314.pyc",
+        "size": 57088,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/app/__pycache__/unicode_converter.cpython-314.pyc",
+        "size": 31364,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/experiments/m1_accuracy_improvement/scripts/__pycache__/analyze_errors.cpython-314.pyc",
+        "size": 39203,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/experiments/m1_accuracy_improvement/scripts/__pycache__/prepare_dataset.cpython-314.pyc",
+        "size": 16857,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/experiments/m1_accuracy_improvement/scripts/__pycache__/run_finetune.cpython-314.pyc",
+        "size": 10177,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/reports/verification/real_world_ocr_evaluation.json",
+        "size": 4210,
+        "ext": ".json",
+        "sha256": "7f3fcbb065162632272264d84a26f39a0e483ecb023352f41bfc906c368f0b7a",
+        "decision": "INCLUDE",
+        "reason": "Legitimate project isolation archive record"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/reports/verification/real_world_ocr_evaluation.md",
+        "size": 1310,
+        "ext": ".md",
+        "sha256": "866f16ab9e565784e6cf0ad950dea3070af320c529290418f5344ca1ff13bd8d",
+        "decision": "INCLUDE",
+        "reason": "Legitimate project isolation archive record"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/__pycache__/__init__.cpython-314.pyc",
+        "size": 240,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/data/__pycache__/__init__.cpython-314.pyc",
+        "size": 247,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/data/__pycache__/dataset.cpython-314.pyc",
+        "size": 23149,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/data/__pycache__/vocab.cpython-314.pyc",
+        "size": 10553,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/inference/__pycache__/__init__.cpython-314.pyc",
+        "size": 251,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/inference/__pycache__/ctc_decoder.cpython-314.pyc",
+        "size": 11301,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/inference/__pycache__/evaluate_crnn.cpython-314.pyc",
+        "size": 10096,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/models/__pycache__/__init__.cpython-314.pyc",
+        "size": 230,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/models/__pycache__/crnn.cpython-314.pyc",
+        "size": 4105,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/__init__.cpython-314.pyc",
+        "size": 254,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/full_page_ocr.cpython-314.pyc",
+        "size": 37042,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/page_segmentation.cpython-314.pyc",
+        "size": 48700,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/punctuation.cpython-314.pyc",
+        "size": 30040,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/training/__pycache__/__init__.cpython-314.pyc",
+        "size": 180,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/src/training/__pycache__/train_crnn.cpython-314.pyc",
+        "size": 19922,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/__init__.cpython-314.pyc",
+        "size": 234,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/evaluate_real_world_ocr.cpython-314.pyc",
+        "size": 25614,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_adaptive_word_segmentation.cpython-314-pytest-9.2.0.pyc",
+        "size": 6975,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_adaptive_word_segmentation.cpython-314.pyc",
+        "size": 6820,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_app.cpython-314-pytest-9.2.0.pyc",
+        "size": 10913,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_app.cpython-314.pyc",
+        "size": 10758,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_boundary_filtering.cpython-314-pytest-9.2.0.pyc",
+        "size": 9684,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_boundary_filtering.cpython-314.pyc",
+        "size": 9529,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_bounded_padding.cpython-314-pytest-9.2.0.pyc",
+        "size": 13707,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_bounded_padding.cpython-314.pyc",
+        "size": 13552,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_crnn_dataset.cpython-314-pytest-9.2.0.pyc",
+        "size": 13378,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_crnn_dataset.cpython-314.pyc",
+        "size": 13223,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_alignment.cpython-314-pytest-9.2.0.pyc",
+        "size": 14261,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_alignment.cpython-314.pyc",
+        "size": 14074,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_concurrency.cpython-314-pytest-9.2.0.pyc",
+        "size": 8412,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_concurrency.cpython-314.pyc",
+        "size": 9032,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_full_page_ocr.cpython-314-pytest-9.2.0.pyc",
+        "size": 6327,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_full_page_ocr.cpython-314.pyc",
+        "size": 6172,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_hardening_and_ux_fixes.cpython-314-pytest-9.2.0.pyc",
+        "size": 23253,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_hardening_and_ux_fixes.cpython-314.pyc",
+        "size": 23066,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_kaggle_pipeline.cpython-314-pytest-9.2.0.pyc",
+        "size": 13870,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_kaggle_pipeline.cpython-314.pyc",
+        "size": 13715,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_mobile_android.cpython-314-pytest-9.2.0.pyc",
+        "size": 28868,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_mobile_android.cpython-314.pyc",
+        "size": 28681,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_pdf_unicode_rendering.cpython-314-pytest-9.2.0.pyc",
+        "size": 16576,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_pdf_unicode_rendering.cpython-314.pyc",
+        "size": 16421,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_preflight_image_quality.cpython-314-pytest-9.2.0.pyc",
+        "size": 14372,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_preflight_image_quality.cpython-314.pyc",
+        "size": 14217,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_punctuation_and_layout.cpython-314-pytest-9.2.0.pyc",
+        "size": 18738,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_punctuation_and_layout.cpython-314.pyc",
+        "size": 18551,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_render_ocr_production.cpython-314-pytest-9.2.0.pyc",
+        "size": 20510,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_render_ocr_production.cpython-314.pyc",
+        "size": 20355,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_security_and_hardening.cpython-314-pytest-9.2.0.pyc",
+        "size": 43579,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_security_and_hardening.cpython-314.pyc",
+        "size": 43424,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_tamil_unicode_ocr.cpython-314-pytest-9.2.0.pyc",
+        "size": 9226,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_tamil_unicode_ocr.cpython-314.pyc",
+        "size": 9071,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_validator.cpython-314-pytest-9.2.0.pyc",
+        "size": 8743,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_validator.cpython-314.pyc",
+        "size": 8588,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_virama_repair.cpython-314-pytest-9.2.0.pyc",
+        "size": 6386,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_virama_repair.cpython-314.pyc",
+        "size": 6231,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_word_refusion.cpython-314-pytest-9.2.0.pyc",
+        "size": 13248,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_word_refusion.cpython-314.pyc",
+        "size": 13093,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/dataset_audit.cpython-314.pyc",
+        "size": 23896,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/dataset_utils.cpython-314.pyc",
+        "size": 15382,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/evaluate_m1_kaggle.cpython-314.pyc",
+        "size": 15287,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/export_checkpoint.cpython-314.pyc",
+        "size": 9638,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/train_m1_kaggle.cpython-314.pyc",
+        "size": 31053,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      },
+      {
+        "path": "isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/vocabulary_audit.cpython-314.pyc",
+        "size": 8983,
+        "ext": ".pyc",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Python/pytest cache or temporary file"
+      }
+    ],
+    "workspace_management": [
+      {
+        "path": "workspace_management/git_release/RELEASE_REVIEW.md",
+        "size": 8679,
+        "ext": ".md",
+        "sha256": "1cc1a0a1cf1ccb98b4543f868415f57a5a016c8970cdcf01026b178b38e042cd",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      },
+      {
+        "path": "workspace_management/instructions/WORKSPACE_OPERATIONS_GUIDE.md",
+        "size": 914,
+        "ext": ".md",
+        "sha256": "19dcc2e5e1d0eaf54a8f6e0fb8d9d766b763ae9d8f81d09e59bcd006b97d64ef",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      },
+      {
+        "path": "workspace_management/manifests/pre_stage5_workspace_inventory.json",
+        "size": 152366,
+        "ext": ".json",
+        "sha256": "c010706e64085a4e6e19186ead883480c2a5b18079e04a991f7d99f0450baaef",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      },
+      {
+        "path": "workspace_management/manifests/pre_stage5_workspace_inventory.md",
+        "size": 28319,
+        "ext": ".md",
+        "sha256": "2af1d524879ece0892440ee11bcda534db8418f9498b01ed6736e4ec267ea899",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      },
+      {
+        "path": "workspace_management/manifests/workspace_migration_manifest.json",
+        "size": 34456,
+        "ext": ".json",
+        "sha256": "523ae887ddf76a4f6cb897089e90aa879e34fc931060d74a61686611eb1739e0",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      },
+      {
+        "path": "workspace_management/manifests/workspace_migration_manifest.md",
+        "size": 28256,
+        "ext": ".md",
+        "sha256": "1992671a6078a754f5733af51f9ca2dee262cc8764a8b745ae809e2748bf155b",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      },
+      {
+        "path": "workspace_management/reports/pre_migration_hashes.json",
+        "size": 48631,
+        "ext": ".json",
+        "sha256": "8b25c1fe7be8a789f3e291a646f1151cc7b8a125e560748b6f5e0065af650999",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      },
+      {
+        "path": "workspace_management/reports/pre_migration_inventory.md",
+        "size": 2364,
+        "ext": ".md",
+        "sha256": "e7cf48287f3db68491268975921b5f763ca280b7e4d5b6298182501c061d1fb8",
+        "decision": "INCLUDE",
+        "reason": "Workspace governance, manifests, and release records"
+      }
+    ],
+    "workspace_root": [
+      {
+        "path": ".gitattributes",
+        "size": 41,
+        "ext": "(none)",
+        "sha256": "4009e8f5faf67ca3607a646c9b12350d8237e344e6853c59bf9dbad697db3952",
+        "decision": "INCLUDE",
+        "reason": "Root workspace configuration / instructions"
+      },
+      {
+        "path": ".gitignore",
+        "size": 544,
+        "ext": "(none)",
+        "sha256": "637ba3d16e2899e1b894920037e5285e63ba2fbd60520355b280e8eeaddf3fea",
+        "decision": "INCLUDE",
+        "reason": "Root workspace configuration / instructions"
+      },
+      {
+        "path": "AGENTS.md",
+        "size": 1285,
+        "ext": ".md",
+        "sha256": "6b03b8a8de843c4eef9d2618e26df9086b63bf5265ea6d67b4d2d06f45e6704a",
+        "decision": "INCLUDE",
+        "reason": "Root workspace configuration / instructions"
+      },
+      {
+        "path": "Mini Project PPT Format.ppt",
+        "size": 587776,
+        "ext": ".ppt",
+        "sha256": "1c4274c1215762cb5b45c303bbcad2b49e497e03094d0146069dd54f337c0767",
+        "decision": "EXCLUDE",
+        "reason": "Original college PPT template (excluded from GitHub by user decision; preserved locally)"
+      },
+      {
+        "path": "documentation that my friend completed fully.zip",
+        "size": 2110373,
+        "ext": ".zip",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Third-party friend project archive (excluded by user policy; preserved locally)"
+      },
+      {
+        "path": "sample documents send from clg side.zip",
+        "size": 2503700,
+        "ext": ".zip",
+        "sha256": null,
+        "decision": "EXCLUDE",
+        "reason": "Third-party college reference archive (excluded by user policy; preserved locally)"
+      }
+    ]
+  }
+}

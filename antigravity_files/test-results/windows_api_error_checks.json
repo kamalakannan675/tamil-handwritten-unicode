@@ -1,0 +1,102 @@
+[
+  [
+    "GET /health",
+    200,
+    {
+      "status": "ok"
+    }
+  ],
+  [
+    "GET /api/health",
+    200,
+    {
+      "checkpoint_exists": true,
+      "checkpoint_name": "best_model_finetuned_inference_only.pt",
+      "checkpoint_size_bytes": 17425083,
+      "enhanced_preprocessing": true,
+      "enhanced_segmentation": true,
+      "load_error": null,
+      "model_architecture": "TamilCRNN",
+      "ocr_engine_loaded": true,
+      "status": "healthy",
+      "timestamp": "2026-12-15T21:20:19.166596",
+      "vocab_classes": 73,
+      "vocab_exists": true
+    }
+  ],
+  [
+    "POST /api/ocr/document (PNG)",
+    200,
+    {
+      "success": true,
+      "line_count": null,
+      "word_count": null
+    }
+  ],
+  [
+    "POST /api/ocr/document (BMP)",
+    200,
+    {
+      "success": true,
+      "line_count": null,
+      "word_count": null
+    }
+  ],
+  [
+    "POST /api/ocr/document (missing image)",
+    400,
+    {
+      "error": "Missing image in request",
+      "success": false
+    }
+  ],
+  [
+    "POST /api/ocr/preflight (missing image)",
+    400,
+    {
+      "error": "Missing image in request",
+      "success": false
+    }
+  ],
+  [
+    "POST /api/ocr/document (.txt)",
+    400,
+    {
+      "error": "Unsupported file format",
+      "success": false
+    }
+  ],
+  [
+    "POST /api/ocr/document (corrupt.jpg)",
+    400,
+    {
+      "error": "Corrupted or unreadable image file: cannot identify image file <_io.BytesIO object at 0x000001C5B0944950>",
+      "success": false
+    }
+  ],
+  [
+    "POST /api/export/txt (empty)",
+    400,
+    {
+      "error": "No text provided for export",
+      "success": false
+    }
+  ],
+  [
+    "POST /api/predict (invalid base64 -> 400)",
+    400,
+    {
+      "error": "Invalid base64 padding",
+      "success": false
+    }
+  ],
+  [
+    "POST /api/predict (valid png -> 503)",
+    503,
+    {
+      "error": "Legacy uTHCDNet 156-class character classification is unavailable because the legacy model has been removed from this M1-only distribution. Use POST /api/ocr/document for active M1 full-page OCR.",
+      "error_code": "LEGACY_MODEL_REMOVED",
+      "success": false
+    }
+  ]
+]

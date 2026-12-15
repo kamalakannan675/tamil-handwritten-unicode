@@ -1,0 +1,153 @@
+{
+  "rss_before_mb": 265.31,
+  "hwm_before_mb": 265.36,
+  "pages": [
+    {
+      "sample_id": 1,
+      "input_bytes": 3042807,
+      "image_optimization": {
+        "decoded_pixels": 8697360,
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "format": "JPEG",
+        "jpeg_draft_divisor": 2,
+        "optimized": true,
+        "original_pixels": 34789440,
+        "original_size": [
+          4960,
+          7014
+        ],
+        "prepared_pixels": 3423200,
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "resized_for_ocr": true
+      },
+      "preflight_status": 200,
+      "preflight_sec": 2.044,
+      "ocr_status": 200,
+      "ocr_sec": 9.46,
+      "total_lines": 15,
+      "total_words": 72,
+      "txt_sec": 0.003,
+      "docx_sec": 0.119,
+      "pdf_sec": 3.099,
+      "rss_mb": 359.93,
+      "hwm_mb": 417.18
+    },
+    {
+      "sample_id": 2,
+      "input_bytes": 2988317,
+      "image_optimization": {
+        "decoded_pixels": 8697360,
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "format": "JPEG",
+        "jpeg_draft_divisor": 2,
+        "optimized": true,
+        "original_pixels": 34789440,
+        "original_size": [
+          4960,
+          7014
+        ],
+        "prepared_pixels": 3423200,
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "resized_for_ocr": true
+      },
+      "preflight_status": 200,
+      "preflight_sec": 1.028,
+      "ocr_status": 200,
+      "ocr_sec": 8.743,
+      "total_lines": 15,
+      "total_words": 74,
+      "txt_sec": 0.002,
+      "docx_sec": 0.103,
+      "pdf_sec": 1.173,
+      "rss_mb": 365.22,
+      "hwm_mb": 463.91
+    },
+    {
+      "sample_id": 3,
+      "input_bytes": 2876510,
+      "image_optimization": {
+        "decoded_pixels": 8697360,
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "format": "JPEG",
+        "jpeg_draft_divisor": 2,
+        "optimized": true,
+        "original_pixels": 34789440,
+        "original_size": [
+          4960,
+          7014
+        ],
+        "prepared_pixels": 3423200,
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "resized_for_ocr": true
+      },
+      "preflight_status": 200,
+      "preflight_sec": 1.072,
+      "ocr_status": 200,
+      "ocr_sec": 8.661,
+      "total_lines": 16,
+      "total_words": 70,
+      "txt_sec": 0.003,
+      "docx_sec": 0.105,
+      "pdf_sec": 1.109,
+      "rss_mb": 365.23,
+      "hwm_mb": 469.03
+    },
+    {
+      "sample_id": 4,
+      "input_bytes": 3496437,
+      "image_optimization": {
+        "decoded_pixels": 8697360,
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "format": "JPEG",
+        "jpeg_draft_divisor": 2,
+        "optimized": true,
+        "original_pixels": 34789440,
+        "original_size": [
+          4960,
+          7014
+        ],
+        "prepared_pixels": 3423200,
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "resized_for_ocr": true
+      },
+      "preflight_status": 200,
+      "preflight_sec": 1.142,
+      "ocr_status": 200,
+      "ocr_sec": 10.835,
+      "total_lines": 19,
+      "total_words": 97,
+      "txt_sec": 0.003,
+      "docx_sec": 0.115,
+      "pdf_sec": 1.36,
+      "rss_mb": 366.91,
+      "hwm_mb": 470.3
+    }
+  ],
+  "model_init_sec": 0.498,
+  "rss_after_model_mb": 288.2,
+  "hwm_after_model_mb": 304.53
+}

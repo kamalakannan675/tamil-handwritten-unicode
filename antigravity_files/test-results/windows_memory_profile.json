@@ -1,0 +1,26 @@
+{
+  "start": {
+    "working_set_mb": 13.57,
+    "peak_working_set_mb": 13.57,
+    "private_commit_mb": 7.65,
+    "peak_commit_mb": 7.65
+  },
+  "after_import": {
+    "working_set_mb": 211.05,
+    "peak_working_set_mb": 211.05,
+    "private_commit_mb": 291.82,
+    "peak_commit_mb": 291.82
+  },
+  "after_model_load": {
+    "working_set_mb": 246.2,
+    "peak_working_set_mb": 246.2,
+    "private_commit_mb": 355.96,
+    "peak_commit_mb": 355.96
+  },
+  "after_sample_1_ocr": {
+    "working_set_mb": 291.49,
+    "peak_working_set_mb": 350.23,
+    "private_commit_mb": 590.86,
+    "peak_commit_mb": 623.67
+  }
+}

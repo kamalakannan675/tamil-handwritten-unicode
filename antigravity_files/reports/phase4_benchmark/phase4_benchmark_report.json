@@ -1,0 +1,1800 @@
+{
+  "metadata": {
+    "release_commit": "c7e8b139294cb34c8208c106e1cba188d8c33b40",
+    "python_version": "3.14.10 (main, Dec  1 2026, 14:23:13) [Clang 21.0.0 (https://android.googlesource.com/toolchain/llvm-project 9f872551d",
+    "torch_version": "2.15.0",
+    "checkpoint_path": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/checkpoints/crnn/best_model_finetuned_inference_only.pt",
+    "checkpoint_sha256": "04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392",
+    "vocab_path": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/reports/tamil_ctc_char_vocab.json",
+    "vocab_sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+    "zip_path": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip",
+    "zip_sha256": "812fd97cb5e6d77f840bfc106bb60b396cc16565b16080da1b4a082ef34cb2c9"
+  },
+  "pairing_matrix_cer": {
+    "sample_1": {
+      "cer_by_gt": {
+        "gt_1": 0.039356,
+        "gt_2": 0.055456,
+        "gt_3": 0.072438,
+        "gt_4": 0.753846
+      },
+      "best_match": "gt_1",
+      "expected": "gt_1"
+    },
+    "sample_2": {
+      "cer_by_gt": {
+        "gt_1": 0.067979,
+        "gt_2": 0.050089,
+        "gt_3": 0.075972,
+        "gt_4": 0.753846
+      },
+      "best_match": "gt_2",
+      "expected": "gt_2"
+    },
+    "sample_3": {
+      "cer_by_gt": {
+        "gt_1": 0.103757,
+        "gt_2": 0.094812,
+        "gt_3": 0.067138,
+        "gt_4": 0.752448
+      },
+      "best_match": "gt_3",
+      "expected": "gt_3"
+    },
+    "sample_4": {
+      "cer_by_gt": {
+        "gt_1": 0.946333,
+        "gt_2": 0.948122,
+        "gt_3": 0.931095,
+        "gt_4": 0.037762
+      },
+      "best_match": "gt_4",
+      "expected": "gt_4"
+    }
+  },
+  "overall_enhanced": {
+    "status": "ok",
+    "evaluated_count": 4,
+    "missing_count": 0,
+    "raw_nfc": {
+      "edits": 124,
+      "ref_len": 2420,
+      "cer": 0.05124
+    },
+    "normalized": {
+      "char_edits": 115,
+      "ref_chars": 2399,
+      "cer": 0.047937,
+      "word_edits": 95,
+      "ref_words": 306,
+      "wer": 0.310458
+    },
+    "punctuation_insensitive": {
+      "char_edits": 89,
+      "ref_chars": 2332,
+      "cer": 0.038165,
+      "word_edits": 81,
+      "ref_words": 306,
+      "wer": 0.264706
+    },
+    "word_exact_match_accuracy": 0.72549,
+    "exact_word_matches": "222/306"
+  },
+  "overall_raw_full_text": {
+    "status": "ok",
+    "evaluated_count": 4,
+    "missing_count": 0,
+    "raw_nfc": {
+      "edits": 137,
+      "ref_len": 2420,
+      "cer": 0.056612
+    },
+    "normalized": {
+      "char_edits": 128,
+      "ref_chars": 2399,
+      "cer": 0.053356,
+      "word_edits": 104,
+      "ref_words": 306,
+      "wer": 0.339869
+    },
+    "punctuation_insensitive": {
+      "char_edits": 89,
+      "ref_chars": 2332,
+      "cer": 0.038165,
+      "word_edits": 81,
+      "ref_words": 306,
+      "wer": 0.264706
+    }
+  },
+  "per_sample_enhanced": [
+    {
+      "sample": "Sample 1",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 22,
+        "ref_len": 563,
+        "cer": 0.039076,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 22,
+        "ref_chars": 559,
+        "cer": 0.039356,
+        "word_edits": 24,
+        "ref_words": 70,
+        "wer": 0.342857
+      },
+      "punctuation_insensitive": {
+        "char_edits": 19,
+        "ref_chars": 545,
+        "cer": 0.034862,
+        "word_edits": 21,
+        "ref_words": 70,
+        "wer": 0.3
+      },
+      "word_exact_match_accuracy": 0.7,
+      "exact_word_matches": "49/70",
+      "exact_line_matches": "2/15",
+      "exact_page_match": false,
+      "hyp_lines": 15,
+      "ref_lines": 15,
+      "image_sha256": "b6dc4c761c79cb4d7094809f1e8cde7ea90bf77b23d5d51a41adbb810ab694d1",
+      "gt_sha256": "34305a4ffb5ef234111c8268fc035faa0644020abd7a139813b6877176420e86",
+      "optimization": {
+        "format": "JPEG",
+        "original_size": [
+          4960,
+          7014
+        ],
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "original_pixels": 34789440,
+        "decoded_pixels": 8697360,
+        "prepared_pixels": 3423200,
+        "jpeg_draft_divisor": 2,
+        "resized_for_ocr": true,
+        "optimized": true,
+        "elapsed_sec": 11.827
+      }
+    },
+    {
+      "sample": "Sample 2",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 30,
+        "ref_len": 563,
+        "cer": 0.053286,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 28,
+        "ref_chars": 559,
+        "cer": 0.050089,
+        "word_edits": 23,
+        "ref_words": 69,
+        "wer": 0.333333
+      },
+      "punctuation_insensitive": {
+        "char_edits": 24,
+        "ref_chars": 545,
+        "cer": 0.044037,
+        "word_edits": 22,
+        "ref_words": 69,
+        "wer": 0.318841
+      },
+      "word_exact_match_accuracy": 0.73913,
+      "exact_word_matches": "51/69",
+      "exact_line_matches": "3/15",
+      "exact_page_match": false,
+      "hyp_lines": 15,
+      "ref_lines": 15,
+      "image_sha256": "49f34d221e83281220813604e80cafba112eef66e3358fdc10a71d4a5f131426",
+      "gt_sha256": "43023ce54ed510c44aa16c2042ef08119fcb9a82bbf00a237bed47af8750a43a",
+      "optimization": {
+        "format": "JPEG",
+        "original_size": [
+          4960,
+          7014
+        ],
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "original_pixels": 34789440,
+        "decoded_pixels": 8697360,
+        "prepared_pixels": 3423200,
+        "jpeg_draft_divisor": 2,
+        "resized_for_ocr": true,
+        "optimized": true,
+        "elapsed_sec": 8.895
+      }
+    },
+    {
+      "sample": "Sample 3",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 39,
+        "ref_len": 572,
+        "cer": 0.068182,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 38,
+        "ref_chars": 566,
+        "cer": 0.067138,
+        "word_edits": 27,
+        "ref_words": 69,
+        "wer": 0.391304
+      },
+      "punctuation_insensitive": {
+        "char_edits": 30,
+        "ref_chars": 551,
+        "cer": 0.054446,
+        "word_edits": 22,
+        "ref_words": 69,
+        "wer": 0.318841
+      },
+      "word_exact_match_accuracy": 0.652174,
+      "exact_word_matches": "45/69",
+      "exact_line_matches": "5/16",
+      "exact_page_match": false,
+      "hyp_lines": 16,
+      "ref_lines": 16,
+      "image_sha256": "1651895891acdf2ef94de3112414556f64422a76ab387471b78a1ed3aa75bd2b",
+      "gt_sha256": "11428936615d517bdee6c0771d5e151ebcd29a60f00fae1e10d7322c09fa2f5f",
+      "optimization": {
+        "format": "JPEG",
+        "original_size": [
+          4960,
+          7014
+        ],
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "original_pixels": 34789440,
+        "decoded_pixels": 8697360,
+        "prepared_pixels": 3423200,
+        "jpeg_draft_divisor": 2,
+        "resized_for_ocr": true,
+        "optimized": true,
+        "elapsed_sec": 8.532
+      }
+    },
+    {
+      "sample": "Sample 4",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 33,
+        "ref_len": 722,
+        "cer": 0.045706,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 27,
+        "ref_chars": 715,
+        "cer": 0.037762,
+        "word_edits": 21,
+        "ref_words": 98,
+        "wer": 0.214286
+      },
+      "punctuation_insensitive": {
+        "char_edits": 16,
+        "ref_chars": 691,
+        "cer": 0.023155,
+        "word_edits": 16,
+        "ref_words": 98,
+        "wer": 0.163265
+      },
+      "word_exact_match_accuracy": 0.785714,
+      "exact_word_matches": "77/98",
+      "exact_line_matches": "4/19",
+      "exact_page_match": false,
+      "hyp_lines": 19,
+      "ref_lines": 19,
+      "image_sha256": "e862b994f22af6e54e858c0a2f624dd4cd8ac68b7a4b12406fb7be317f7f6fdd",
+      "gt_sha256": "6ccaf210ace9c1c37574fdd54e7c9db58f52abe125f2b51bfd66175a687307ad",
+      "optimization": {
+        "format": "JPEG",
+        "original_size": [
+          4960,
+          7014
+        ],
+        "decoded_size": [
+          2480,
+          3507
+        ],
+        "prepared_size": [
+          1556,
+          2200
+        ],
+        "original_pixels": 34789440,
+        "decoded_pixels": 8697360,
+        "prepared_pixels": 3423200,
+        "jpeg_draft_divisor": 2,
+        "resized_for_ocr": true,
+        "optimized": true,
+        "elapsed_sec": 10.575
+      }
+    }
+  ],
+  "per_sample_raw_full_text": [
+    {
+      "sample": "Sample 1",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 26,
+        "ref_len": 563,
+        "cer": 0.046181,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 26,
+        "ref_chars": 559,
+        "cer": 0.046512,
+        "word_edits": 26,
+        "ref_words": 70,
+        "wer": 0.371429
+      },
+      "punctuation_insensitive": {
+        "char_edits": 19,
+        "ref_chars": 545,
+        "cer": 0.034862,
+        "word_edits": 21,
+        "ref_words": 70,
+        "wer": 0.3
+      },
+      "word_exact_match_accuracy": 0.671429,
+      "exact_word_matches": "47/70"
+    },
+    {
+      "sample": "Sample 2",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 36,
+        "ref_len": 563,
+        "cer": 0.063943,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 34,
+        "ref_chars": 559,
+        "cer": 0.060823,
+        "word_edits": 28,
+        "ref_words": 69,
+        "wer": 0.405797
+      },
+      "punctuation_insensitive": {
+        "char_edits": 24,
+        "ref_chars": 545,
+        "cer": 0.044037,
+        "word_edits": 22,
+        "ref_words": 69,
+        "wer": 0.318841
+      },
+      "word_exact_match_accuracy": 0.666667,
+      "exact_word_matches": "46/69"
+    },
+    {
+      "sample": "Sample 3",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 42,
+        "ref_len": 572,
+        "cer": 0.073427,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 41,
+        "ref_chars": 566,
+        "cer": 0.072438,
+        "word_edits": 29,
+        "ref_words": 69,
+        "wer": 0.42029
+      },
+      "punctuation_insensitive": {
+        "char_edits": 30,
+        "ref_chars": 551,
+        "cer": 0.054446,
+        "word_edits": 22,
+        "ref_words": 69,
+        "wer": 0.318841
+      },
+      "word_exact_match_accuracy": 0.623188,
+      "exact_word_matches": "43/69"
+    },
+    {
+      "sample": "Sample 4",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 33,
+        "ref_len": 722,
+        "cer": 0.045706,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 27,
+        "ref_chars": 715,
+        "cer": 0.037762,
+        "word_edits": 21,
+        "ref_words": 98,
+        "wer": 0.214286
+      },
+      "punctuation_insensitive": {
+        "char_edits": 16,
+        "ref_chars": 691,
+        "cer": 0.023155,
+        "word_edits": 16,
+        "ref_words": 98,
+        "wer": 0.163265
+      },
+      "word_exact_match_accuracy": 0.785714,
+      "exact_word_matches": "77/98"
+    }
+  ],
+  "unicode_audit": {
+    "Sample 1": {
+      "pipeline_anomalies": [],
+      "anomaly_count": 0,
+      "raw_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 8,
+        "punctuation_chars_present": [
+          "\"",
+          "."
+        ]
+      },
+      "enhanced_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 12,
+        "punctuation_chars_present": [
+          "\"",
+          ",",
+          "."
+        ]
+      },
+      "gt_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 14,
+        "punctuation_chars_present": [
+          "\"",
+          ",",
+          ".",
+          "”"
+        ]
+      },
+      "punctuation_restoration_applied": true,
+      "punctuation_events": []
+    },
+    "Sample 2": {
+      "pipeline_anomalies": [],
+      "anomaly_count": 0,
+      "raw_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 3,
+        "punctuation_chars_present": [
+          "."
+        ]
+      },
+      "enhanced_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 9,
+        "punctuation_chars_present": [
+          "."
+        ]
+      },
+      "gt_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 14,
+        "punctuation_chars_present": [
+          "\"",
+          ",",
+          ".",
+          "”"
+        ]
+      },
+      "punctuation_restoration_applied": true,
+      "punctuation_events": []
+    },
+    "Sample 3": {
+      "pipeline_anomalies": [
+        {
+          "line_idx": 5,
+          "type": "MULTIPLE_VOWEL_SIGNS",
+          "pos": 33,
+          "sequence": "ைெ",
+          "codepoints": "U+0BC8 + U+0BC6",
+          "description": "Consecutive dependent vowel signs 'ைெ' detected"
+        }
+      ],
+      "anomaly_count": 1,
+      "raw_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [
+          "ைெ"
+        ],
+        "punctuation_count": 7,
+        "punctuation_chars_present": [
+          ",",
+          "-",
+          "."
+        ]
+      },
+      "enhanced_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [
+          "ைெ"
+        ],
+        "punctuation_count": 10,
+        "punctuation_chars_present": [
+          ",",
+          "-",
+          "."
+        ]
+      },
+      "gt_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 15,
+        "punctuation_chars_present": [
+          "\"",
+          ",",
+          "-",
+          ".",
+          "”"
+        ]
+      },
+      "punctuation_restoration_applied": true,
+      "punctuation_events": []
+    },
+    "Sample 4": {
+      "pipeline_anomalies": [
+        {
+          "line_idx": 5,
+          "type": "CONSECUTIVE_VIRAMA",
+          "pos": 15,
+          "sequence": "்்",
+          "codepoints": "U+0BCD + U+0BCD",
+          "description": "Consecutive virama (pulli) marks detected"
+        },
+        {
+          "line_idx": 15,
+          "type": "INVALID_VOWEL_COMBINATION",
+          "pos": 0,
+          "sequence": "ஒு",
+          "codepoints": "U+0B92 + U+0BC1",
+          "description": "Independent vowel 'ஒ' is illegally followed by combining mark 'ு'"
+        }
+      ],
+      "anomaly_count": 2,
+      "raw_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [
+          "ன்்"
+        ],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 14,
+        "punctuation_chars_present": [
+          ".",
+          ":"
+        ]
+      },
+      "enhanced_ocr_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [
+          "ன்்"
+        ],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 14,
+        "punctuation_chars_present": [
+          ".",
+          ":"
+        ]
+      },
+      "gt_unicode_checks": {
+        "is_nfc": true,
+        "leading_combining_marks": [],
+        "consecutive_viramas": [],
+        "adjacent_vowel_signs": [],
+        "punctuation_count": 24,
+        "punctuation_chars_present": [
+          ".",
+          ":"
+        ]
+      },
+      "punctuation_restoration_applied": false,
+      "punctuation_events": []
+    }
+  },
+  "export_audit": {
+    "Sample 1": {
+      "txt_exact_nfc_match": true,
+      "txt_bytes": 1509,
+      "docx_bytes": 37459,
+      "docx_exact_line_count": true,
+      "docx_all_lines_match": true,
+      "pdf_bytes": 68583,
+      "pdf_header_ok": true,
+      "pdf_fontfile2_present": true,
+      "pdf_tounicode_present": true,
+      "pdf_pages": 1,
+      "pdf_render_nonblank": true,
+      "pdf_words_matched_best_order": "72/72"
+    },
+    "Sample 2": {
+      "txt_exact_nfc_match": true,
+      "txt_bytes": 1506,
+      "docx_bytes": 37459,
+      "docx_exact_line_count": true,
+      "docx_all_lines_match": true,
+      "pdf_bytes": 67892,
+      "pdf_header_ok": true,
+      "pdf_fontfile2_present": true,
+      "pdf_tounicode_present": true,
+      "pdf_pages": 1,
+      "pdf_render_nonblank": true,
+      "pdf_words_matched_best_order": "74/74"
+    },
+    "Sample 3": {
+      "txt_exact_nfc_match": true,
+      "txt_bytes": 1512,
+      "docx_bytes": 37466,
+      "docx_exact_line_count": true,
+      "docx_all_lines_match": true,
+      "pdf_bytes": 69471,
+      "pdf_header_ok": true,
+      "pdf_fontfile2_present": true,
+      "pdf_tounicode_present": true,
+      "pdf_pages": 1,
+      "pdf_render_nonblank": true,
+      "pdf_words_matched_best_order": "69/70"
+    },
+    "Sample 4": {
+      "txt_exact_nfc_match": true,
+      "txt_bytes": 1886,
+      "docx_bytes": 37505,
+      "docx_exact_line_count": true,
+      "docx_all_lines_match": true,
+      "pdf_bytes": 80579,
+      "pdf_header_ok": true,
+      "pdf_fontfile2_present": true,
+      "pdf_tounicode_present": true,
+      "pdf_pages": 1,
+      "pdf_render_nonblank": true,
+      "pdf_words_matched_best_order": "95/96"
+    }
+  },
+  "word_alignments": {
+    "Sample 1": {
+      "enhanced": {
+        "matches": 49,
+        "substitutions": 20,
+        "deletions": 1,
+        "insertions": 3,
+        "ref_words": 70,
+        "hyp_words": 72,
+        "exact_word_accuracy": 0.7,
+        "mismatches": [
+          [
+            "sub",
+            "கிராமத்தில்",
+            "கிராழ்தில்"
+          ],
+          [
+            "sub",
+            "உழைப்பாளி.",
+            "உழைப்பாளி"
+          ],
+          [
+            "sub",
+            "அவன்",
+            "வவன்"
+          ],
+          [
+            "ins",
+            "",
+            "விதைப்"
+          ],
+          [
+            "sub",
+            "விதைப்பான்.",
+            "பான்."
+          ],
+          [
+            "sub",
+            "கராமத்தில்",
+            "கராபத்தில்"
+          ],
+          [
+            "del",
+            "மழை",
+            ""
+          ],
+          [
+            "sub",
+            "பெய்தது.",
+            "மழைபெய்தது."
+          ],
+          [
+            "sub",
+            "விதைகள்",
+            "வித்கள்"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "ins",
+            "",
+            "பசுமை"
+          ],
+          [
+            "sub",
+            "பசுமையாக",
+            "யாக"
+          ],
+          [
+            "sub",
+            "மாறியது,",
+            "மாறியது"
+          ],
+          [
+            "sub",
+            "மகிழ்ச்சி",
+            "மகிழ்க்சி"
+          ],
+          [
+            "sub",
+            "அவன்",
+            "அவள்"
+          ],
+          [
+            "sub",
+            "அன்றிலிருந்து",
+            "வன்றிலிருந்து"
+          ],
+          [
+            "sub",
+            "ஆர்வத்துடன்",
+            "வர்வத்துடன்"
+          ],
+          [
+            "sub",
+            "விவசாயம்",
+            "விவ்சாயம்"
+          ],
+          [
+            "sub",
+            "தொடங்கினான்.",
+            "தடங்கினான்."
+          ],
+          [
+            "sub",
+            "உ",
+            "வ"
+          ],
+          [
+            "ins",
+            "",
+            "\"வ"
+          ],
+          [
+            "sub",
+            "\"உழைப்பும்",
+            "ழைப்பும்"
+          ],
+          [
+            "sub",
+            "வெற்றி",
+            "வற்றி"
+          ],
+          [
+            "sub",
+            "கிடைக்கும்”",
+            "கிடைக்கும்\""
+          ]
+        ]
+      },
+      "raw_full_text": {
+        "matches": 47,
+        "substitutions": 22,
+        "deletions": 1,
+        "insertions": 3,
+        "ref_words": 70,
+        "hyp_words": 72,
+        "exact_word_accuracy": 0.671429,
+        "mismatches": [
+          [
+            "sub",
+            "கிராமத்தில்",
+            "கிராழ்தில்"
+          ],
+          [
+            "sub",
+            "உழைப்பாளி.",
+            "உழைப்பாளி"
+          ],
+          [
+            "sub",
+            "அவன்",
+            "வவன்"
+          ],
+          [
+            "ins",
+            "",
+            "விதைப்"
+          ],
+          [
+            "sub",
+            "விதைப்பான்.",
+            "பான்."
+          ],
+          [
+            "sub",
+            "கராமத்தில்",
+            "கராபத்தில்"
+          ],
+          [
+            "del",
+            "மழை",
+            ""
+          ],
+          [
+            "sub",
+            "பெய்தது.",
+            "மழைபெய்தது"
+          ],
+          [
+            "sub",
+            "விதைகள்",
+            "வித்கள்"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "ins",
+            "",
+            "பசுமை"
+          ],
+          [
+            "sub",
+            "பசுமையாக",
+            "யாக"
+          ],
+          [
+            "sub",
+            "மாறியது,",
+            "மாறியது"
+          ],
+          [
+            "sub",
+            "மகிழ்ச்சி",
+            "மகிழ்க்சி"
+          ],
+          [
+            "sub",
+            "அடைந்தான்.",
+            "அடைந்தான்"
+          ],
+          [
+            "sub",
+            "அவன்",
+            "அவள்"
+          ],
+          [
+            "sub",
+            "அன்றிலிருந்து",
+            "வன்றிலிருந்து"
+          ],
+          [
+            "sub",
+            "ஆர்வத்துடன்",
+            "வர்வத்துடன்"
+          ],
+          [
+            "sub",
+            "விவசாயம்",
+            "விவ்சாயம்"
+          ],
+          [
+            "sub",
+            "தொடங்கினான்.",
+            "தடங்கினான்"
+          ],
+          [
+            "ins",
+            "",
+            "வ"
+          ],
+          [
+            "sub",
+            "உ",
+            "கூறுவது"
+          ],
+          [
+            "sub",
+            "கூறுவது,",
+            "\"வ"
+          ],
+          [
+            "sub",
+            "\"உழைப்பும்",
+            "ழைப்பும்"
+          ],
+          [
+            "sub",
+            "வெற்றி",
+            "வற்றி"
+          ],
+          [
+            "sub",
+            "கிடைக்கும்”",
+            "கிடைக்கும்\""
+          ]
+        ]
+      }
+    },
+    "Sample 2": {
+      "enhanced": {
+        "matches": 51,
+        "substitutions": 18,
+        "deletions": 0,
+        "insertions": 5,
+        "ref_words": 69,
+        "hyp_words": 74,
+        "exact_word_accuracy": 0.73913,
+        "mismatches": [
+          [
+            "sub",
+            "விவசாயி",
+            "விவசாமி"
+          ],
+          [
+            "ins",
+            "",
+            "மகிழவும்"
+          ],
+          [
+            "sub",
+            "மிகவும்",
+            "வ"
+          ],
+          [
+            "sub",
+            "உழைப்பாளி.",
+            "ழைப்பாளி."
+          ],
+          [
+            "sub",
+            "ஒரு",
+            "ஒ"
+          ],
+          [
+            "sub",
+            "அவன்",
+            "வவன்"
+          ],
+          [
+            "sub",
+            "விதைகள்",
+            "விகைக்ள்"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "ins",
+            "",
+            "முளைத்"
+          ],
+          [
+            "sub",
+            "முளைத்தன.",
+            "தன"
+          ],
+          [
+            "sub",
+            "சில",
+            "கில"
+          ],
+          [
+            "ins",
+            "",
+            "பகமை"
+          ],
+          [
+            "sub",
+            "பசுமையாக",
+            "யாக"
+          ],
+          [
+            "sub",
+            "மாறியது,",
+            "மாறியது"
+          ],
+          [
+            "sub",
+            "மேலும்",
+            "மலும்"
+          ],
+          [
+            "sub",
+            "செய்ய",
+            "செசய்ய"
+          ],
+          [
+            "sub",
+            "தொடங்கினான்.",
+            "தடங்கினான்."
+          ],
+          [
+            "ins",
+            "",
+            "கறுவது"
+          ],
+          [
+            "sub",
+            "கூறுவது,",
+            "வ"
+          ],
+          [
+            "sub",
+            "\"உழைப்பும்",
+            "ழைப்பும்"
+          ],
+          [
+            "ins",
+            "",
+            "சிடைக்கும்"
+          ],
+          [
+            "sub",
+            "கிடைக்கும்”",
+            "என்"
+          ],
+          [
+            "sub",
+            "என்பதாகும்.",
+            "பதாகும்."
+          ]
+        ]
+      },
+      "raw_full_text": {
+        "matches": 46,
+        "substitutions": 23,
+        "deletions": 0,
+        "insertions": 5,
+        "ref_words": 69,
+        "hyp_words": 74,
+        "exact_word_accuracy": 0.666667,
+        "mismatches": [
+          [
+            "sub",
+            "விவசாயி",
+            "விவசாமி"
+          ],
+          [
+            "sub",
+            "வாழ்ந்தான்.",
+            "வாழ்ந்தான்"
+          ],
+          [
+            "ins",
+            "",
+            "மகிழவும்"
+          ],
+          [
+            "sub",
+            "மிகவும்",
+            "வ"
+          ],
+          [
+            "sub",
+            "உழைப்பாளி.",
+            "ழைப்பாளி."
+          ],
+          [
+            "sub",
+            "ஒரு",
+            "ஒ"
+          ],
+          [
+            "sub",
+            "அவன்",
+            "வவன்"
+          ],
+          [
+            "sub",
+            "விதைகள்",
+            "விகைக்ள்"
+          ],
+          [
+            "sub",
+            "விதைப்பான்.",
+            "விதைப்பான்"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "sub",
+            "பெய்தது.",
+            "பெய்தது"
+          ],
+          [
+            "ins",
+            "",
+            "முளைத்"
+          ],
+          [
+            "sub",
+            "முளைத்தன.",
+            "தன"
+          ],
+          [
+            "sub",
+            "சில",
+            "கில"
+          ],
+          [
+            "ins",
+            "",
+            "பகமை"
+          ],
+          [
+            "sub",
+            "பசுமையாக",
+            "யாக"
+          ],
+          [
+            "sub",
+            "மாறியது,",
+            "மாறியது"
+          ],
+          [
+            "sub",
+            "அடைந்தான்.",
+            "அடைந்தான்"
+          ],
+          [
+            "sub",
+            "உணர்ந்தான்.",
+            "உணர்ந்தான்"
+          ],
+          [
+            "sub",
+            "மேலும்",
+            "மலும்"
+          ],
+          [
+            "sub",
+            "செய்ய",
+            "செசய்ய"
+          ],
+          [
+            "sub",
+            "தொடங்கினான்.",
+            "தடங்கினான்"
+          ],
+          [
+            "ins",
+            "",
+            "கறுவது"
+          ],
+          [
+            "sub",
+            "கூறுவது,",
+            "வ"
+          ],
+          [
+            "sub",
+            "\"உழைப்பும்",
+            "ழைப்பும்"
+          ],
+          [
+            "ins",
+            "",
+            "சிடைக்கும்"
+          ],
+          [
+            "sub",
+            "கிடைக்கும்”",
+            "என்"
+          ],
+          [
+            "sub",
+            "என்பதாகும்.",
+            "பதாகும்."
+          ]
+        ]
+      }
+    },
+    "Sample 3": {
+      "enhanced": {
+        "matches": 45,
+        "substitutions": 22,
+        "deletions": 2,
+        "insertions": 3,
+        "ref_words": 69,
+        "hyp_words": 70,
+        "exact_word_accuracy": 0.652174,
+        "mismatches": [
+          [
+            "sub",
+            "உழைப்பாளி.",
+            "உழைப்பாளி"
+          ],
+          [
+            "sub",
+            "அவனிடம்",
+            "அவனிடம்."
+          ],
+          [
+            "sub",
+            "அவன்",
+            "வவன்"
+          ],
+          [
+            "sub",
+            "உழைத்து",
+            "உமைக்க,"
+          ],
+          [
+            "del",
+            "ஒரு",
+            ""
+          ],
+          [
+            "sub",
+            "நாள்",
+            "ஒருநாள்"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "sub",
+            "கராமத்தில்",
+            "கிராமத்தில்"
+          ],
+          [
+            "del",
+            "மழை",
+            ""
+          ],
+          [
+            "sub",
+            "பெய்தது.",
+            "பழைெய்ககு"
+          ],
+          [
+            "sub",
+            "நன்றாக",
+            "நன்றாக்"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "sub",
+            "பசுமையாக",
+            "பசமையாக"
+          ],
+          [
+            "sub",
+            "மாறியது,",
+            "ஊறியது"
+          ],
+          [
+            "ins",
+            "",
+            "மகிழ்ச்"
+          ],
+          [
+            "sub",
+            "மகிழ்ச்சி",
+            "சி"
+          ],
+          [
+            "sub",
+            "அடைந்தான்.",
+            "வடைந்தான்."
+          ],
+          [
+            "sub",
+            "கொடுத்ததை",
+            "கடுத்ததை"
+          ],
+          [
+            "sub",
+            "அன்றிலிருந்து",
+            "வன்றிலிருந்து"
+          ],
+          [
+            "sub",
+            "ஆர்வத்துடன்",
+            "இரவத்துடன்"
+          ],
+          [
+            "sub",
+            "தொடங்கினான்.",
+            "தொடங்கிளன்"
+          ],
+          [
+            "ins",
+            "",
+            "கூறுவது"
+          ],
+          [
+            "sub",
+            "கூறுவது,",
+            "வ"
+          ],
+          [
+            "sub",
+            "\"உழைப்பும்",
+            "ழைப்பம்"
+          ],
+          [
+            "sub",
+            "கிடைக்கும்”",
+            "கிடக்கும்"
+          ],
+          [
+            "ins",
+            "",
+            "-"
+          ],
+          [
+            "sub",
+            "-கமலகண்ணன்",
+            "கமலகண்ணன்"
+          ]
+        ]
+      },
+      "raw_full_text": {
+        "matches": 43,
+        "substitutions": 24,
+        "deletions": 2,
+        "insertions": 3,
+        "ref_words": 69,
+        "hyp_words": 70,
+        "exact_word_accuracy": 0.623188,
+        "mismatches": [
+          [
+            "sub",
+            "உழைப்பாளி.",
+            "உழைப்பாளி"
+          ],
+          [
+            "sub",
+            "அவனிடம்",
+            "அவனிடம்."
+          ],
+          [
+            "sub",
+            "இருந்தது.",
+            "இருந்தது"
+          ],
+          [
+            "sub",
+            "அவன்",
+            "வவன்"
+          ],
+          [
+            "sub",
+            "உழைத்து",
+            "உமைக்க,"
+          ],
+          [
+            "del",
+            "ஒரு",
+            ""
+          ],
+          [
+            "sub",
+            "நாள்",
+            "ஒருநாள்"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "sub",
+            "கராமத்தில்",
+            "கிராமத்தில்"
+          ],
+          [
+            "del",
+            "மழை",
+            ""
+          ],
+          [
+            "sub",
+            "பெய்தது.",
+            "பழைெய்ககு"
+          ],
+          [
+            "sub",
+            "நன்றாக",
+            "நன்றாக்"
+          ],
+          [
+            "sub",
+            "முளைத்தன.",
+            "முளைத்தன"
+          ],
+          [
+            "sub",
+            "அந்த",
+            "வந்த"
+          ],
+          [
+            "sub",
+            "பசுமையாக",
+            "பசமையாக"
+          ],
+          [
+            "sub",
+            "மாறியது,",
+            "ஊறியது"
+          ],
+          [
+            "ins",
+            "",
+            "மகிழ்ச்"
+          ],
+          [
+            "sub",
+            "மகிழ்ச்சி",
+            "சி"
+          ],
+          [
+            "sub",
+            "அடைந்தான்.",
+            "வடைந்தான்"
+          ],
+          [
+            "sub",
+            "கொடுத்ததை",
+            "கடுத்ததை"
+          ],
+          [
+            "sub",
+            "அன்றிலிருந்து",
+            "வன்றிலிருந்து"
+          ],
+          [
+            "sub",
+            "ஆர்வத்துடன்",
+            "இரவத்துடன்"
+          ],
+          [
+            "sub",
+            "தொடங்கினான்.",
+            "தொடங்கிளன்"
+          ],
+          [
+            "ins",
+            "",
+            "கூறுவது"
+          ],
+          [
+            "sub",
+            "கூறுவது,",
+            "வ"
+          ],
+          [
+            "sub",
+            "\"உழைப்பும்",
+            "ழைப்பம்"
+          ],
+          [
+            "sub",
+            "கிடைக்கும்”",
+            "கிடக்கும்"
+          ],
+          [
+            "ins",
+            "",
+            "-"
+          ],
+          [
+            "sub",
+            "-கமலகண்ணன்",
+            "கமலகண்ணன்"
+          ]
+        ]
+      }
+    },
+    "Sample 4": {
+      "enhanced": {
+        "matches": 77,
+        "substitutions": 19,
+        "deletions": 2,
+        "insertions": 0,
+        "ref_words": 98,
+        "hyp_words": 96,
+        "exact_word_accuracy": 0.785714,
+        "mismatches": [
+          [
+            "sub",
+            "நிழலானேன்..",
+            "நிழலானேன்..."
+          ],
+          [
+            "sub",
+            "ஆண்:",
+            "ஆண்"
+          ],
+          [
+            "sub",
+            "நாணும்",
+            "நானும்"
+          ],
+          [
+            "del",
+            "நீ",
+            ""
+          ],
+          [
+            "sub",
+            "பிம்பம்",
+            "நீபிம்பம்"
+          ],
+          [
+            "sub",
+            "பூசிட",
+            "ழூசிட"
+          ],
+          [
+            "sub",
+            "நிழலானேன்.....",
+            "நிழலானேன்்."
+          ],
+          [
+            "sub",
+            "தோணுதே",
+            "தோனுதே"
+          ],
+          [
+            "sub",
+            "பின்னே",
+            "பின்ன"
+          ],
+          [
+            "sub",
+            "மினுக்கிறேனே",
+            "மினுக்குறேனே"
+          ],
+          [
+            "sub",
+            "மிதக்குறேனே.....",
+            "மிதக்குறேனே..."
+          ],
+          [
+            "sub",
+            "உள்ள",
+            "உளீள"
+          ],
+          [
+            "sub",
+            "தந்ததில்லையே",
+            "தந்ததில்லை"
+          ],
+          [
+            "sub",
+            "ஒப்படைக்கிறேன்...",
+            "ஒப்படைக்கிறேன்."
+          ],
+          [
+            "sub",
+            "நாணும்",
+            "நானும்"
+          ],
+          [
+            "del",
+            "ஏங்கி",
+            ""
+          ],
+          [
+            "sub",
+            "வீசிட",
+            "ஏங்கிவீசிட்"
+          ],
+          [
+            "sub",
+            "ஒரு",
+            "ஒு"
+          ],
+          [
+            "sub",
+            "சுழன்றே",
+            "சழன்றே"
+          ],
+          [
+            "sub",
+            "பூசிட",
+            "ழூசிட"
+          ],
+          [
+            "sub",
+            "நிழலானேன்...",
+            "நிழலானேன்."
+          ]
+        ]
+      },
+      "raw_full_text": {
+        "matches": 77,
+        "substitutions": 19,
+        "deletions": 2,
+        "insertions": 0,
+        "ref_words": 98,
+        "hyp_words": 96,
+        "exact_word_accuracy": 0.785714,
+        "mismatches": [
+          [
+            "sub",
+            "நிழலானேன்..",
+            "நிழலானேன்..."
+          ],
+          [
+            "sub",
+            "ஆண்:",
+            "ஆண்"
+          ],
+          [
+            "sub",
+            "நாணும்",
+            "நானும்"
+          ],
+          [
+            "del",
+            "நீ",
+            ""
+          ],
+          [
+            "sub",
+            "பிம்பம்",
+            "நீபிம்பம்"
+          ],
+          [
+            "sub",
+            "பூசிட",
+            "ழூசிட"
+          ],
+          [
+            "sub",
+            "நிழலானேன்.....",
+            "நிழலானேன்்."
+          ],
+          [
+            "sub",
+            "தோணுதே",
+            "தோனுதே"
+          ],
+          [
+            "sub",
+            "பின்னே",
+            "பின்ன"
+          ],
+          [
+            "sub",
+            "மினுக்கிறேனே",
+            "மினுக்குறேனே"
+          ],
+          [
+            "sub",
+            "மிதக்குறேனே.....",
+            "மிதக்குறேனே..."
+          ],
+          [
+            "sub",
+            "உள்ள",
+            "உளீள"
+          ],
+          [
+            "sub",
+            "தந்ததில்லையே",
+            "தந்ததில்லை"
+          ],
+          [
+            "sub",
+            "ஒப்படைக்கிறேன்...",
+            "ஒப்படைக்கிறேன்."
+          ],
+          [
+            "sub",
+            "நாணும்",
+            "நானும்"
+          ],
+          [
+            "del",
+            "ஏங்கி",
+            ""
+          ],
+          [
+            "sub",
+            "வீசிட",
+            "ஏங்கிவீசிட்"
+          ],
+          [
+            "sub",
+            "ஒரு",
+            "ஒு"
+          ],
+          [
+            "sub",
+            "சுழன்றே",
+            "சழன்றே"
+          ],
+          [
+            "sub",
+            "பூசிட",
+            "ழூசிட"
+          ],
+          [
+            "sub",
+            "நிழலானேன்...",
+            "நிழலானேன்."
+          ]
+        ]
+      }
+    }
+  }
+}

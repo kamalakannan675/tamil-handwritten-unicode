@@ -1,0 +1,472 @@
+[
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/CLEANUP_REPORT.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/CLEANUP_REPORT.md",
+    "size_bytes": 4536,
+    "pre_sha256": "44bd059d596e77602dfe8348be852dcd0721512fc06afb56a3f22113aeb161da",
+    "post_sha256": "44bd059d596e77602dfe8348be852dcd0721512fc06afb56a3f22113aeb161da",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/DATASET_INVENTORY.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/DATASET_INVENTORY.md",
+    "size_bytes": 6029,
+    "pre_sha256": "51264fde7cabce0c776acdcb4caec235f57f9bef328720e4485b2240c2dc04e3",
+    "post_sha256": "51264fde7cabce0c776acdcb4caec235f57f9bef328720e4485b2240c2dc04e3",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/FUTURE_WORK_GUIDELINES.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/FUTURE_WORK_GUIDELINES.md",
+    "size_bytes": 3106,
+    "pre_sha256": "da7f3e1f3aaf3d78b70bb3599328aae3502dff787c697b061fa5d122f5b16b52",
+    "post_sha256": "da7f3e1f3aaf3d78b70bb3599328aae3502dff787c697b061fa5d122f5b16b52",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/PRODUCTION_MODEL_LOCK.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/PRODUCTION_MODEL_LOCK.md",
+    "size_bytes": 3873,
+    "pre_sha256": "6e86a75876f9a5cd55bc0eca76ff35ccb5c985b7a4963d934d265f58b0f00afd",
+    "post_sha256": "6e86a75876f9a5cd55bc0eca76ff35ccb5c985b7a4963d934d265f58b0f00afd",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/PRODUCTION_PROTECTION_RULES.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/PRODUCTION_PROTECTION_RULES.md",
+    "size_bytes": 2239,
+    "pre_sha256": "821e8d0d13ab7b15700363e02d5f442d5c6cbc867d1fc035280eea4f5c4c576d",
+    "post_sha256": "821e8d0d13ab7b15700363e02d5f442d5c6cbc867d1fc035280eea4f5c4c576d",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/PROJECT_FILE_INVENTORY.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/PROJECT_FILE_INVENTORY.md",
+    "size_bytes": 2080,
+    "pre_sha256": "2552d79566d8c9e5f7590642d3e6eb85d71309ff496688b75c29068f5b730401",
+    "post_sha256": "2552d79566d8c9e5f7590642d3e6eb85d71309ff496688b75c29068f5b730401",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/PROJECT_STATUS.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/PROJECT_STATUS.md",
+    "size_bytes": 2909,
+    "pre_sha256": "321c6666d202f6e0974682d7d7880bd9c04c84bbfb0cf9c4c1048d28840f8763",
+    "post_sha256": "321c6666d202f6e0974682d7d7880bd9c04c84bbfb0cf9c4c1048d28840f8763",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/README.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/README.md",
+    "size_bytes": 3636,
+    "pre_sha256": "e80645c42ad6b72501c30eb07fae614f9c8eddb82e601eeddf23197729f71502",
+    "post_sha256": "e80645c42ad6b72501c30eb07fae614f9c8eddb82e601eeddf23197729f71502",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/prompts/MASTER_PROMPT_TEMPLATE.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/prompts/MASTER_PROMPT_TEMPLATE.md",
+    "size_bytes": 1888,
+    "pre_sha256": "0eeffa548214f42324ae4cb10b96994ee6c1b17e8b2d0bbaf3411ca312a4887d",
+    "post_sha256": "0eeffa548214f42324ae4cb10b96994ee6c1b17e8b2d0bbaf3411ca312a4887d",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/prompts/README.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/prompts/README.md",
+    "size_bytes": 742,
+    "pre_sha256": "b54f7b9a1ede7f92e8e9845e9dc00cb4dfbcc05948ef2d4aa80bccbbba8faaec",
+    "post_sha256": "b54f7b9a1ede7f92e8e9845e9dc00cb4dfbcc05948ef2d4aa80bccbbba8faaec",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/initial_project_hashes.json",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/initial_project_hashes.json",
+    "size_bytes": 43707,
+    "pre_sha256": "17dac684f29c993e58f5d589fb8466bc01ce07ba253d87f15bf4937e4c1eab64",
+    "post_sha256": "17dac684f29c993e58f5d589fb8466bc01ce07ba253d87f15bf4937e4c1eab64",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/project_inventory.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/project_inventory.md",
+    "size_bytes": 5445,
+    "pre_sha256": "b0edadd9734a4af6d82e08b793d2527f68366ab7eef9cc1d7f161aa61088822f",
+    "post_sha256": "b0edadd9734a4af6d82e08b793d2527f68366ab7eef9cc1d7f161aa61088822f",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/architecture/FINAL_ARCHITECTURE.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/architecture/FINAL_ARCHITECTURE.md",
+    "size_bytes": 3814,
+    "pre_sha256": "b4ac4aee5375a79724909a652dc8ee1f1d2c798b567a1351fedb4b29ecb3f4d9",
+    "post_sha256": "b4ac4aee5375a79724909a652dc8ee1f1d2c798b567a1351fedb4b29ecb3f4d9",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/branch_audit/BRANCH_COMPARISON.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/branch_audit/BRANCH_COMPARISON.md",
+    "size_bytes": 3466,
+    "pre_sha256": "858e719c5012fde79e6ac06c0b2bd3f750d4d86386674f05ff9fc55b77a3e090",
+    "post_sha256": "858e719c5012fde79e6ac06c0b2bd3f750d4d86386674f05ff9fc55b77a3e090",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/branch_audit/COMMIT_AND_CHANGE_HISTORY.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/branch_audit/COMMIT_AND_CHANGE_HISTORY.md",
+    "size_bytes": 3648,
+    "pre_sha256": "45008619fcda97fb63817cf565f89d5f921a965b0a46c79a342447d4666bd1a8",
+    "post_sha256": "45008619fcda97fb63817cf565f89d5f921a965b0a46c79a342447d4666bd1a8",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/branch_audit/REMOTE_BRANCH_INVENTORY.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/branch_audit/REMOTE_BRANCH_INVENTORY.md",
+    "size_bytes": 2334,
+    "pre_sha256": "756be3f99929761e52272bcdb18d6052f1c5c39414fb2c0f5ee052c523fa382f",
+    "post_sha256": "756be3f99929761e52272bcdb18d6052f1c5c39414fb2c0f5ee052c523fa382f",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/cleanup/CLEANUP_SUMMARY.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/cleanup/CLEANUP_SUMMARY.md",
+    "size_bytes": 1586,
+    "pre_sha256": "54a6bca8114017c5192c8450ff9500ecdee20c4d10cc6cad0e7777ee5e46d5c4",
+    "post_sha256": "54a6bca8114017c5192c8450ff9500ecdee20c4d10cc6cad0e7777ee5e46d5c4",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/cleanup/FILE_MOVEMENT_MANIFEST.csv",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/cleanup/FILE_MOVEMENT_MANIFEST.csv",
+    "size_bytes": 1180,
+    "pre_sha256": "304feaf78a970289c2f80437c6c8d5b8a696e9ab5b045bc1a76eff1c62201c72",
+    "post_sha256": "304feaf78a970289c2f80437c6c8d5b8a696e9ab5b045bc1a76eff1c62201c72",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/cleanup/FINAL_PROJECT_CLEANUP_REPORT.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/cleanup/FINAL_PROJECT_CLEANUP_REPORT.md",
+    "size_bytes": 13557,
+    "pre_sha256": "be530d5cae915fb68c2f453439d6d401acb8e787048fc300a4d8dd107a7d7e7a",
+    "post_sha256": "be530d5cae915fb68c2f453439d6d401acb8e787048fc300a4d8dd107a7d7e7a",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/cleanup/ISOLATED_FILES_REPORT.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/cleanup/ISOLATED_FILES_REPORT.md",
+    "size_bytes": 1895,
+    "pre_sha256": "98e85a72de6020fb634fe9747906f9206e107b64f65293bba22e2bb6377da1a7",
+    "post_sha256": "98e85a72de6020fb634fe9747906f9206e107b64f65293bba22e2bb6377da1a7",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/dependency_audit/DEPENDENCY_INVENTORY.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/dependency_audit/DEPENDENCY_INVENTORY.md",
+    "size_bytes": 3686,
+    "pre_sha256": "525df3b4a1912b40df748ed0cf15e1a3b92bcf99dd6fc0e5a54463f3874e6861",
+    "post_sha256": "525df3b4a1912b40df748ed0cf15e1a3b92bcf99dd6fc0e5a54463f3874e6861",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/model_audit/CHECKPOINT_INVENTORY.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/model_audit/CHECKPOINT_INVENTORY.md",
+    "size_bytes": 4474,
+    "pre_sha256": "62db6fcf3355347b51c7572da860635381a47323cfa9041f10b2fb5d07f80d7a",
+    "post_sha256": "62db6fcf3355347b51c7572da860635381a47323cfa9041f10b2fb5d07f80d7a",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/verification/DOCUMENTATION_CONSISTENCY_AUDIT.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/verification/DOCUMENTATION_CONSISTENCY_AUDIT.md",
+    "size_bytes": 13122,
+    "pre_sha256": "d77460be594747aed3259c003464da1eca01e05e942bcdf5a3bc5203bd321860",
+    "post_sha256": "d77460be594747aed3259c003464da1eca01e05e942bcdf5a3bc5203bd321860",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/verification/FINAL_DOCUMENTATION_AUDIT.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/verification/FINAL_DOCUMENTATION_AUDIT.md",
+    "size_bytes": 7174,
+    "pre_sha256": "b584b4f773a6d6d60f516b549f11efea1b46a77589314bae4e343a557b3209bc",
+    "post_sha256": "b584b4f773a6d6d60f516b549f11efea1b46a77589314bae4e343a557b3209bc",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md",
+    "size_bytes": 7882,
+    "pre_sha256": "b6a17e430d7a2032bb9102f1d02f538920da435d4da71524ab2d2bed15a34a1e",
+    "post_sha256": "b6a17e430d7a2032bb9102f1d02f538920da435d4da71524ab2d2bed15a34a1e",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/verification/FINAL_TEST_REPORT.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/verification/FINAL_TEST_REPORT.md",
+    "size_bytes": 4833,
+    "pre_sha256": "152b98a3864c9a8ff3689b0db7f8f3e1eb0ba5aa1b17bdaa0bfb2a06d556a96b",
+    "post_sha256": "152b98a3864c9a8ff3689b0db7f8f3e1eb0ba5aa1b17bdaa0bfb2a06d556a96b",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/verification/REAL_WORLD_600DPI_EVALUATION_MANIFEST.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/verification/REAL_WORLD_600DPI_EVALUATION_MANIFEST.md",
+    "size_bytes": 4924,
+    "pre_sha256": "78415e50431fc393f163d546d50ad7adae7b4ae109e858167db36f23f47a42a0",
+    "post_sha256": "78415e50431fc393f163d546d50ad7adae7b4ae109e858167db36f23f47a42a0",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/reports/verification/verify_production_lock.py",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/reports/verification/verify_production_lock.py",
+    "size_bytes": 5957,
+    "pre_sha256": "5a9d3b737c1400d9881c1c8e224822279efe9c1992815da3f11af2fc0090b49d",
+    "post_sha256": "5a9d3b737c1400d9881c1c8e224822279efe9c1992815da3f11af2fc0090b49d",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/audits/performance_audit.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/audits/performance_audit.md",
+    "size_bytes": 2854,
+    "pre_sha256": "46efde8f37b23b3715e860de8c889e0f7763da3b0a7b564b2ef928d9d3965e32",
+    "post_sha256": "46efde8f37b23b3715e860de8c889e0f7763da3b0a7b564b2ef928d9d3965e32",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/audits/reliability_audit.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/audits/reliability_audit.md",
+    "size_bytes": 4282,
+    "pre_sha256": "7f24d1199e166859443ff1cd802ed34a5b5a2e8a878d5e033becebb3c982beea",
+    "post_sha256": "7f24d1199e166859443ff1cd802ed34a5b5a2e8a878d5e033becebb3c982beea",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/audits/security_maintainability_audit.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/audits/security_maintainability_audit.md",
+    "size_bytes": 2736,
+    "pre_sha256": "69c759074ffe520fcc9a7b93e5969e2f2c404865a5c6e1e0f5609056f680476c",
+    "post_sha256": "69c759074ffe520fcc9a7b93e5969e2f2c404865a5c6e1e0f5609056f680476c",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/audits/user_experience_audit.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/audits/user_experience_audit.md",
+    "size_bytes": 3298,
+    "pre_sha256": "31a27f39d094854b434d6a7218393ccd493c6fb041bd47ca59944ae37dcc3ce8",
+    "post_sha256": "31a27f39d094854b434d6a7218393ccd493c6fb041bd47ca59944ae37dcc3ce8",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/test_results/performance_results.json",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/test_results/performance_results.json",
+    "size_bytes": 3425,
+    "pre_sha256": "8e48a4500128a220ce897a0d182ae881aea5b1dfe40c3dc2e735dc3f2e6b9166",
+    "post_sha256": "8e48a4500128a220ce897a0d182ae881aea5b1dfe40c3dc2e735dc3f2e6b9166",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/test_results/reliability_results.json",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/test_results/reliability_results.json",
+    "size_bytes": 3369,
+    "pre_sha256": "4490f0f9348eb3cf93681206cba7a530e269e70dd2a0d2208d16e1b4835e2b0a",
+    "post_sha256": "4490f0f9348eb3cf93681206cba7a530e269e70dd2a0d2208d16e1b4835e2b0a",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/test_results/security_results.json",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/test_results/security_results.json",
+    "size_bytes": 878,
+    "pre_sha256": "72bdbbbda88229d5c8b13cfd4415019c7f54583e060fd7f69d2e138af427b955",
+    "post_sha256": "72bdbbbda88229d5c8b13cfd4415019c7f54583e060fd7f69d2e138af427b955",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/generated_scripts/run_phase3_to_6_audits.py",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/generated_scripts/run_phase3_to_6_audits.py",
+    "size_bytes": 10395,
+    "pre_sha256": "885b6018b7818e7b3c8953cab6193d5812863698ffecc1be57f4c3d1f162a9cc",
+    "post_sha256": "885b6018b7818e7b3c8953cab6193d5812863698ffecc1be57f4c3d1f162a9cc",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/01_project_readme_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/01_project_readme_outline.md",
+    "size_bytes": 1896,
+    "pre_sha256": "033f36d8c381ae5647e457ef36cffd723d88c5620d0f41c66209ff934c153ce5",
+    "post_sha256": "033f36d8c381ae5647e457ef36cffd723d88c5620d0f41c66209ff934c153ce5",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/02_system_architecture_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/02_system_architecture_outline.md",
+    "size_bytes": 1806,
+    "pre_sha256": "3b64219898f1b92cd1ce59d8b0dbff9759f5b53eafcaf7bd917a646bbfd2dc1b",
+    "post_sha256": "3b64219898f1b92cd1ce59d8b0dbff9759f5b53eafcaf7bd917a646bbfd2dc1b",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/03_module_descriptions_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/03_module_descriptions_outline.md",
+    "size_bytes": 2085,
+    "pre_sha256": "90733a97fcecde19e4e676114974d2c90f816b0c8957c11dcf3f7761cf8fee80",
+    "post_sha256": "90733a97fcecde19e4e676114974d2c90f816b0c8957c11dcf3f7761cf8fee80",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/04_installation_execution_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/04_installation_execution_outline.md",
+    "size_bytes": 1952,
+    "pre_sha256": "5ce7ee1270c2a59aa68884d3cc0d9011a968b659c8c1ba6c100423c3728923b2",
+    "post_sha256": "5ce7ee1270c2a59aa68884d3cc0d9011a968b659c8c1ba6c100423c3728923b2",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/05_user_manual_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/05_user_manual_outline.md",
+    "size_bytes": 1475,
+    "pre_sha256": "24d562b7096ddb1d3bc51e8892021157193343fb07d5aee4e706e896a7a39638",
+    "post_sha256": "24d562b7096ddb1d3bc51e8892021157193343fb07d5aee4e706e896a7a39638",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/06_testing_evaluation_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/06_testing_evaluation_outline.md",
+    "size_bytes": 2260,
+    "pre_sha256": "5ea5d5119c83745bff8beada9a3b3c90f0df8098aef19a55b0a5ccb814c7f50e",
+    "post_sha256": "5ea5d5119c83745bff8beada9a3b3c90f0df8098aef19a55b0a5ccb814c7f50e",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/07_limitations_future_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/07_limitations_future_outline.md",
+    "size_bytes": 1636,
+    "pre_sha256": "eb7cbee22893c790d92af9abf7286e22541d048ffd3d8c271549a26ab88ad997",
+    "post_sha256": "eb7cbee22893c790d92af9abf7286e22541d048ffd3d8c271549a26ab88ad997",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/08_final_project_report_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/08_final_project_report_outline.md",
+    "size_bytes": 1650,
+    "pre_sha256": "61700083cdab12aa43273b9f28810fd597e1daa9333951d370b4cf337a01bfde",
+    "post_sha256": "61700083cdab12aa43273b9f28810fd597e1daa9333951d370b4cf337a01bfde",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/antigravity_files/documentation_planning/09_presentation_structure_outline.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/antigravity_files/documentation_planning/09_presentation_structure_outline.md",
+    "size_bytes": 1872,
+    "pre_sha256": "d3a1a7ef4328a849ff33b2c48f7e7280b1af021499619c7ee9535760ca2c6404",
+    "post_sha256": "d3a1a7ef4328a849ff33b2c48f7e7280b1af021499619c7ee9535760ca2c6404",
+    "classification": "Antigravity working artifact",
+    "reason": "Relocate Antigravity non-runtime working reports, audits, outlines, scripts, and test results to permanent workspace parent antigravity_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/isolated_files/ISOLATION_MANIFEST.md",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/isolated_files/ISOLATION_MANIFEST.md",
+    "size_bytes": 1755,
+    "pre_sha256": "579e1fcf7c2c3daf1a91b98341f11e9922d76e8eaea74a3810e9b9766c25ee45",
+    "post_sha256": "579e1fcf7c2c3daf1a91b98341f11e9922d76e8eaea74a3810e9b9766c25ee45",
+    "classification": "Unwanted or obsolete artifact",
+    "reason": "Relocate quarantined files and ISOLATION_MANIFEST.md outside active Git repository to workspace parent isolated_files/",
+    "status": "MIGRATED_VERIFIED"
+  },
+  {
+    "orig_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/isolated_files/old_exports/Tamil_OCR_Kaggle_Training_Package.zip",
+    "new_abs": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/isolated_files/old_exports/Tamil_OCR_Kaggle_Training_Package.zip",
+    "size_bytes": 34187,
+    "pre_sha256": "b019e2c2a082929c5e663cfbac9f53fe0808fea2276742c4bac8241fc9949497",
+    "post_sha256": "b019e2c2a082929c5e663cfbac9f53fe0808fea2276742c4bac8241fc9949497",
+    "classification": "Unwanted or obsolete artifact",
+    "reason": "Relocate quarantined files and ISOLATION_MANIFEST.md outside active Git repository to workspace parent isolated_files/",
+    "status": "MIGRATED_VERIFIED"
+  }
+]

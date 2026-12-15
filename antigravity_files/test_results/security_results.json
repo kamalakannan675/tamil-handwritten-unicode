@@ -1,0 +1,31 @@
+{
+  "upload_security": {
+    "empty_upload_status": 400,
+    "no_filename_status": 400,
+    "traversal_filename_rgba_png": 200,
+    "bad_ext_txt_status": 400,
+    "svg_disguised_as_png_status": 400,
+    "corrupt_jpg_status": 400,
+    "oversize_edge_12001px_status": 413,
+    "diag_route_in_prod_status": 404
+  },
+  "response_headers": {
+    "index_status": 200,
+    "index_headers": {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Length": "7019",
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Pragma": "no-cache"
+    },
+    "has_x_content_type_options": false,
+    "has_x_frame_options": false,
+    "has_referrer_policy": false,
+    "has_cache_control_no_store": true,
+    "debug_enabled": false
+  },
+  "export_limits": {
+    "empty_txt_status": 400,
+    "invalid_json_txt_status": 400,
+    "overlimit_txt_status": 413
+  }
+}

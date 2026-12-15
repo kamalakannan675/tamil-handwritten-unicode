@@ -1,0 +1,105 @@
+{
+  "upload_validation": {
+    "health_status": 200,
+    "api_health_status": 200,
+    "api_health_headers": {
+      "Content-Type": "application/json",
+      "Content-Length": "353",
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Pragma": "no-cache"
+    },
+    "diag_route_in_prod_status": 404,
+    "empty_upload_status": 400,
+    "no_filename_status": 400,
+    "traversal_filename_rgba_png": 200,
+    "bad_ext_txt_status": 400,
+    "svg_disguised_as_png_status": 400,
+    "corrupt_jpg_status": 400,
+    "preflight_corrupt_jpg_status": 200,
+    "oversize_edge_12001px_status": 413,
+    "bmp_grayscale_status": 200,
+    "retired_predict_status": 503
+  },
+  "exports": {
+    "empty_txt_status": 400,
+    "invalid_json_txt_status": 400,
+    "overlimit_txt_status": 413
+  },
+  "repeated_uploads": [
+    {
+      "sample_id": 1,
+      "request_id": "7815fad0",
+      "image_sha256": "b6dc4c761c79cb4d7094809f1e8cde7ea90bf77b23d5d51a41adbb810ab694d1",
+      "enhanced_text_sha256": "72ca6f22cf01892af598a42fbc498a3669e8496603f6bb4fa1eb07e5bb16daed",
+      "txt_status": 200,
+      "txt_matches_edited_nfc": true,
+      "docx_status": 200,
+      "docx_nonempty": true,
+      "docx_edit_reflected": true,
+      "pdf_status": 200,
+      "pdf_valid_header": true,
+      "pdf_bytes": 68669,
+      "anomalies_count": 0
+    },
+    {
+      "sample_id": 2,
+      "request_id": "47f7442c",
+      "image_sha256": "49f34d221e83281220813604e80cafba112eef66e3358fdc10a71d4a5f131426",
+      "enhanced_text_sha256": "f0b1dcbf8afbb8fe9a810e8db2df7f3e8a45a44d1a33169286f34e1cb5628709",
+      "txt_status": 200,
+      "txt_matches_edited_nfc": true,
+      "docx_status": 200,
+      "docx_nonempty": true,
+      "docx_edit_reflected": true,
+      "pdf_status": 200,
+      "pdf_valid_header": true,
+      "pdf_bytes": 67892,
+      "anomalies_count": 0
+    },
+    {
+      "sample_id": 3,
+      "request_id": "0ba893a7",
+      "image_sha256": "1651895891acdf2ef94de3112414556f64422a76ab387471b78a1ed3aa75bd2b",
+      "enhanced_text_sha256": "9b4d5ec5ebf4c144deff73791c083c448e0edecac8060aaab69a2bf0e782ac1d",
+      "txt_status": 200,
+      "txt_matches_edited_nfc": true,
+      "docx_status": 200,
+      "docx_nonempty": true,
+      "docx_edit_reflected": true,
+      "pdf_status": 200,
+      "pdf_valid_header": true,
+      "pdf_bytes": 69471,
+      "anomalies_count": 1
+    },
+    {
+      "sample_id": 4,
+      "request_id": "9b2d9ac1",
+      "image_sha256": "e862b994f22af6e54e858c0a2f624dd4cd8ac68b7a4b12406fb7be317f7f6fdd",
+      "enhanced_text_sha256": "17c69f1576a427c0142349da6d1a0e622a35f65c6c511ed9b7bcc629213fa91e",
+      "txt_status": 200,
+      "txt_matches_edited_nfc": true,
+      "docx_status": 200,
+      "docx_nonempty": true,
+      "docx_edit_reflected": true,
+      "pdf_status": 200,
+      "pdf_valid_header": true,
+      "pdf_bytes": 80579,
+      "anomalies_count": 2
+    }
+  ],
+  "security": {
+    "index_status": 200,
+    "index_headers": {
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Length": "7019",
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Pragma": "no-cache"
+    },
+    "has_x_content_type_options": false,
+    "has_x_frame_options": false,
+    "has_referrer_policy": false,
+    "has_cache_control_no_store": true,
+    "debug_enabled": false
+  },
+  "distinct_4_outputs": true
+}

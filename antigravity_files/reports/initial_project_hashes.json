@@ -1,0 +1,1158 @@
+{
+  "source_zip": "/storage/emulated/0/Movies/Telegram/Tamil-Handwritten-OCR.zip",
+  "source_zip_size_bytes": 246618628,
+  "source_zip_sha256": "90e5a50611975634380abbd66e3476604aba2835f36971c9ecc026f5f79303e4",
+  "source_zip_total_entries": 755,
+  "extracted_root": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR",
+  "non_git_file_count": 221,
+  "non_git_total_bytes": 89209726,
+  "protected_assets": {
+    "checkpoints/crnn/best_model.pt": {
+      "path": "checkpoints/crnn/best_model.pt",
+      "size_bytes": 17421557,
+      "sha256": "cb7147047c86cdb256a927b9dac76b8dad91ad12751b2f76a4366dd3877c8eeb"
+    },
+    "checkpoints/crnn/best_model_finetuned_inference_only.pt": {
+      "path": "checkpoints/crnn/best_model_finetuned_inference_only.pt",
+      "size_bytes": 17425083,
+      "sha256": "04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392"
+    },
+    "checkpoints/crnn/tamil_ctc_char_vocab.json": {
+      "path": "checkpoints/crnn/tamil_ctc_char_vocab.json",
+      "size_bytes": 2427,
+      "sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7"
+    },
+    "reports/tamil_ctc_char_vocab.json": {
+      "path": "reports/tamil_ctc_char_vocab.json",
+      "size_bytes": 2427,
+      "sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7"
+    },
+    "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_1.txt": {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_1.txt",
+      "size_bytes": 1517,
+      "sha256": "34305a4ffb5ef234111c8268fc035faa0644020abd7a139813b6877176420e86"
+    },
+    "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_2.txt": {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_2.txt",
+      "size_bytes": 1519,
+      "sha256": "43023ce54ed510c44aa16c2042ef08119fcb9a82bbf00a237bed47af8750a43a"
+    },
+    "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_3.txt": {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_3.txt",
+      "size_bytes": 1540,
+      "sha256": "11428936615d517bdee6c0771d5e151ebcd29a60f00fae1e10d7322c09fa2f5f"
+    },
+    "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_4.txt": {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_4.txt",
+      "size_bytes": 1911,
+      "sha256": "6ccaf210ace9c1c37574fdd54e7c9db58f52abe125f2b51bfd66175a687307ad"
+    }
+  },
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size_bytes": 41,
+      "sha256": "4009e8f5faf67ca3607a646c9b12350d8237e344e6853c59bf9dbad697db3952"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 1773,
+      "sha256": "35861f98a761625ba1e39489f765ba3dec1d83a3e04f69da0563566738e5230c"
+    },
+    {
+      "path": "LICENSE",
+      "size_bytes": 1099,
+      "sha256": "3c102b7b1f982deaef543db1808f633ee66f3de6909a590ab4ec1fb5c28848da"
+    },
+    {
+      "path": "Procfile",
+      "size_bytes": 53,
+      "sha256": "8ef2a1a0ff0628f19362f9e46a7dd91ec511ed746f98dbe306126ee599bf0b0c"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 14812,
+      "sha256": "14d4f92400df0944233a6faded4d3facae3a15ecbbcf1d7074090506db3b40e4"
+    },
+    {
+      "path": "Tamil_OCR_Kaggle_Training_Package.zip",
+      "size_bytes": 34187,
+      "sha256": "b019e2c2a082929c5e663cfbac9f53fe0808fea2276742c4bac8241fc9949497"
+    },
+    {
+      "path": "android_server.sh",
+      "size_bytes": 4583,
+      "sha256": "7bb0e4c8f4a1b39e55d8dedd964ad20ff75600471e3166ecfb8bde30fdf51585"
+    },
+    {
+      "path": "gunicorn.conf.py",
+      "size_bytes": 1146,
+      "sha256": "8276d5ae0f8049464e92336f6b804e4e8234999661413d2d91e94cfb31577e4c"
+    },
+    {
+      "path": "render.yaml",
+      "size_bytes": 733,
+      "sha256": "bb4f772a5f3c398f4b16983518cdd163f96f9846a3ad5a1d1fefa45d68d59b72"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "size_bytes": 639,
+      "sha256": "140866a8abb7553d6711b6fd70d1efcc3776d603f8448f43f6f5012457c74510"
+    },
+    {
+      "path": "requirements-training.txt",
+      "size_bytes": 235,
+      "sha256": "db8f786873326373c77e5b15d8fabf8192bbb5284fad96e30516fe67dbf4236a"
+    },
+    {
+      "path": "requirements.txt",
+      "size_bytes": 259,
+      "sha256": "b0bfdc4837c3fb108971be4ae0f4656271de6e810cbfc27054501fbd0d203414"
+    },
+    {
+      "path": "__pycache__/gunicorn.conf.cpython-314.pyc",
+      "size_bytes": 1644,
+      "sha256": "0e6921ebcfb105d16a67085a58536124ded5790a66d2a1363d3ab2069d6c4781"
+    },
+    {
+      "path": "antigravity_files/CLEANUP_REPORT.md",
+      "size_bytes": 4536,
+      "sha256": "44bd059d596e77602dfe8348be852dcd0721512fc06afb56a3f22113aeb161da"
+    },
+    {
+      "path": "antigravity_files/DATASET_INVENTORY.md",
+      "size_bytes": 6029,
+      "sha256": "51264fde7cabce0c776acdcb4caec235f57f9bef328720e4485b2240c2dc04e3"
+    },
+    {
+      "path": "antigravity_files/FUTURE_WORK_GUIDELINES.md",
+      "size_bytes": 3106,
+      "sha256": "da7f3e1f3aaf3d78b70bb3599328aae3502dff787c697b061fa5d122f5b16b52"
+    },
+    {
+      "path": "antigravity_files/PRODUCTION_MODEL_LOCK.md",
+      "size_bytes": 3873,
+      "sha256": "6e86a75876f9a5cd55bc0eca76ff35ccb5c985b7a4963d934d265f58b0f00afd"
+    },
+    {
+      "path": "antigravity_files/PRODUCTION_PROTECTION_RULES.md",
+      "size_bytes": 2239,
+      "sha256": "821e8d0d13ab7b15700363e02d5f442d5c6cbc867d1fc035280eea4f5c4c576d"
+    },
+    {
+      "path": "antigravity_files/PROJECT_FILE_INVENTORY.md",
+      "size_bytes": 2080,
+      "sha256": "2552d79566d8c9e5f7590642d3e6eb85d71309ff496688b75c29068f5b730401"
+    },
+    {
+      "path": "antigravity_files/PROJECT_STATUS.md",
+      "size_bytes": 2909,
+      "sha256": "321c6666d202f6e0974682d7d7880bd9c04c84bbfb0cf9c4c1048d28840f8763"
+    },
+    {
+      "path": "antigravity_files/README.md",
+      "size_bytes": 3636,
+      "sha256": "e80645c42ad6b72501c30eb07fae614f9c8eddb82e601eeddf23197729f71502"
+    },
+    {
+      "path": "antigravity_files/prompts/MASTER_PROMPT_TEMPLATE.md",
+      "size_bytes": 1888,
+      "sha256": "0eeffa548214f42324ae4cb10b96994ee6c1b17e8b2d0bbaf3411ca312a4887d"
+    },
+    {
+      "path": "antigravity_files/prompts/README.md",
+      "size_bytes": 742,
+      "sha256": "b54f7b9a1ede7f92e8e9845e9dc00cb4dfbcc05948ef2d4aa80bccbbba8faaec"
+    },
+    {
+      "path": "antigravity_files/reports/architecture/FINAL_ARCHITECTURE.md",
+      "size_bytes": 3814,
+      "sha256": "b4ac4aee5375a79724909a652dc8ee1f1d2c798b567a1351fedb4b29ecb3f4d9"
+    },
+    {
+      "path": "antigravity_files/reports/branch_audit/BRANCH_COMPARISON.md",
+      "size_bytes": 3466,
+      "sha256": "858e719c5012fde79e6ac06c0b2bd3f750d4d86386674f05ff9fc55b77a3e090"
+    },
+    {
+      "path": "antigravity_files/reports/branch_audit/COMMIT_AND_CHANGE_HISTORY.md",
+      "size_bytes": 3648,
+      "sha256": "45008619fcda97fb63817cf565f89d5f921a965b0a46c79a342447d4666bd1a8"
+    },
+    {
+      "path": "antigravity_files/reports/branch_audit/REMOTE_BRANCH_INVENTORY.md",
+      "size_bytes": 2334,
+      "sha256": "756be3f99929761e52272bcdb18d6052f1c5c39414fb2c0f5ee052c523fa382f"
+    },
+    {
+      "path": "antigravity_files/reports/cleanup/CLEANUP_SUMMARY.md",
+      "size_bytes": 1586,
+      "sha256": "54a6bca8114017c5192c8450ff9500ecdee20c4d10cc6cad0e7777ee5e46d5c4"
+    },
+    {
+      "path": "antigravity_files/reports/cleanup/FILE_MOVEMENT_MANIFEST.csv",
+      "size_bytes": 1180,
+      "sha256": "304feaf78a970289c2f80437c6c8d5b8a696e9ab5b045bc1a76eff1c62201c72"
+    },
+    {
+      "path": "antigravity_files/reports/cleanup/FINAL_PROJECT_CLEANUP_REPORT.md",
+      "size_bytes": 13557,
+      "sha256": "be530d5cae915fb68c2f453439d6d401acb8e787048fc300a4d8dd107a7d7e7a"
+    },
+    {
+      "path": "antigravity_files/reports/cleanup/ISOLATED_FILES_REPORT.md",
+      "size_bytes": 1895,
+      "sha256": "98e85a72de6020fb634fe9747906f9206e107b64f65293bba22e2bb6377da1a7"
+    },
+    {
+      "path": "antigravity_files/reports/dependency_audit/DEPENDENCY_INVENTORY.md",
+      "size_bytes": 3686,
+      "sha256": "525df3b4a1912b40df748ed0cf15e1a3b92bcf99dd6fc0e5a54463f3874e6861"
+    },
+    {
+      "path": "antigravity_files/reports/model_audit/CHECKPOINT_INVENTORY.md",
+      "size_bytes": 4474,
+      "sha256": "62db6fcf3355347b51c7572da860635381a47323cfa9041f10b2fb5d07f80d7a"
+    },
+    {
+      "path": "antigravity_files/reports/verification/DOCUMENTATION_CONSISTENCY_AUDIT.md",
+      "size_bytes": 13122,
+      "sha256": "d77460be594747aed3259c003464da1eca01e05e942bcdf5a3bc5203bd321860"
+    },
+    {
+      "path": "antigravity_files/reports/verification/FINAL_DOCUMENTATION_AUDIT.md",
+      "size_bytes": 7174,
+      "sha256": "b584b4f773a6d6d60f516b549f11efea1b46a77589314bae4e343a557b3209bc"
+    },
+    {
+      "path": "antigravity_files/reports/verification/FINAL_POST_CLEANUP_VERIFICATION.md",
+      "size_bytes": 7882,
+      "sha256": "b6a17e430d7a2032bb9102f1d02f538920da435d4da71524ab2d2bed15a34a1e"
+    },
+    {
+      "path": "antigravity_files/reports/verification/FINAL_TEST_REPORT.md",
+      "size_bytes": 4833,
+      "sha256": "152b98a3864c9a8ff3689b0db7f8f3e1eb0ba5aa1b17bdaa0bfb2a06d556a96b"
+    },
+    {
+      "path": "antigravity_files/reports/verification/REAL_WORLD_600DPI_EVALUATION_MANIFEST.md",
+      "size_bytes": 4924,
+      "sha256": "78415e50431fc393f163d546d50ad7adae7b4ae109e858167db36f23f47a42a0"
+    },
+    {
+      "path": "antigravity_files/reports/verification/verify_production_lock.py",
+      "size_bytes": 5957,
+      "sha256": "5a9d3b737c1400d9881c1c8e224822279efe9c1992815da3f11af2fc0090b49d"
+    },
+    {
+      "path": "app/__init__.py",
+      "size_bytes": 71,
+      "sha256": "c753931b8cd2c3e2882f9a6b543359ec5771626e3a58701f2a9a321488a43555"
+    },
+    {
+      "path": "app/main.py",
+      "size_bytes": 38700,
+      "sha256": "34d97c7e4ad92c7e464d1c459e02ab375e1b8765e5797aaf5eb5c452bcf5a3e6"
+    },
+    {
+      "path": "app/unicode_converter.py",
+      "size_bytes": 19576,
+      "sha256": "0946f67a6e5e2f524ecee08ea951cd964c843ac82adbb41e323f185b79ce84ab"
+    },
+    {
+      "path": "app/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 195,
+      "sha256": "cf740e40f650c2953038260955dceacd250193bb87804a5d46bfd04a8030e4f6"
+    },
+    {
+      "path": "app/__pycache__/main.cpython-314.pyc",
+      "size_bytes": 56639,
+      "sha256": "d3cf15d9054748421c24677b31c605697dee64531a7f1afee0d97c18c915460e"
+    },
+    {
+      "path": "app/__pycache__/unicode_converter.cpython-314.pyc",
+      "size_bytes": 25982,
+      "sha256": "a78399a0ef186cabf462da05ec575bacffca794a5f6743f596367e89c69cef70"
+    },
+    {
+      "path": "app/static/css/style.css",
+      "size_bytes": 9044,
+      "sha256": "9bb7a081b80996e687eb798b10585b8ba7e6298af3a2f76e5c048d3e53c1d871"
+    },
+    {
+      "path": "app/static/fonts/NotoSansTamil-Regular.ttf",
+      "size_bytes": 340668,
+      "sha256": "aa3a9b321f4b0bb2c40203ffbde9af89713227866e0e13f76e5b9eeea727cf88"
+    },
+    {
+      "path": "app/static/js/app.js",
+      "size_bytes": 19175,
+      "sha256": "c4d9abb7c5f4a1564ee61558bbf7fab45c0fc6aaf8341e9909c75e7e2179793f"
+    },
+    {
+      "path": "app/static/uploads/.gitkeep",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/templates/index.html",
+      "size_bytes": 7020,
+      "sha256": "edb1f6c02ec334a51e4c9340d58c338d3734a8a985a84ad5e50257a060c4d455"
+    },
+    {
+      "path": "checkpoints/crnn/best_model.pt",
+      "size_bytes": 17421557,
+      "sha256": "cb7147047c86cdb256a927b9dac76b8dad91ad12751b2f76a4366dd3877c8eeb"
+    },
+    {
+      "path": "checkpoints/crnn/best_model_finetuned_inference_only.pt",
+      "size_bytes": 17425083,
+      "sha256": "04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392"
+    },
+    {
+      "path": "checkpoints/crnn/tamil_ctc_char_vocab.json",
+      "size_bytes": 2427,
+      "sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7"
+    },
+    {
+      "path": "docs/ANDROID_MOBILE_SETUP.md",
+      "size_bytes": 5909,
+      "sha256": "5e59c179285b37f338101907bc9339024f8d67453fffd3e68249296f5b66ee01"
+    },
+    {
+      "path": "docs/API_DOCUMENTATION.md",
+      "size_bytes": 11171,
+      "sha256": "d2aed284d96c245018be2a55e90fa470ce415dcf5e42dacbd5afd3090ea0ec78"
+    },
+    {
+      "path": "docs/DATASET_DOCUMENTATION.md",
+      "size_bytes": 6254,
+      "sha256": "4bf04ac54ff628abb65206f0ebf340cca77797599452eeb3d2c1ec4e90a99169"
+    },
+    {
+      "path": "docs/FINAL_PROJECT_REPORT.md",
+      "size_bytes": 13530,
+      "sha256": "142c170fc8ccff7b0621745b017a2ad53fb4ece959a0621b1c75b81304675ec4"
+    },
+    {
+      "path": "docs/GITHUB_PRODUCTION_M1_BACKUP_REPORT.md",
+      "size_bytes": 6821,
+      "sha256": "767b09cfb9616395cd1114f9a1082b48a9577b6eaf0cb41fc774a47da2db9dfa"
+    },
+    {
+      "path": "docs/INSTALLATION_AND_USAGE.md",
+      "size_bytes": 8294,
+      "sha256": "808d104f548f13658dc0118c91dfe111f84060281d525813739cbc4464661525"
+    },
+    {
+      "path": "docs/MODEL_DOCUMENTATION.md",
+      "size_bytes": 8830,
+      "sha256": "8e3f245d1a7a2e19585077965209fb7921647a5cf21ffdef45a80d68612cdb4b"
+    },
+    {
+      "path": "docs/PRODUCTION_M1_BACKUP.md",
+      "size_bytes": 13130,
+      "sha256": "b8739c390af9ae474f3cf7da012b4b3ea7f404c13e54c10a70d0187b5b15d193"
+    },
+    {
+      "path": "docs/PROJECT_LIMITATIONS.md",
+      "size_bytes": 5367,
+      "sha256": "c4eaeb38cff527ce7cf295ca17e7b94b2966efd64b8bfdebc963d71f2f6900db"
+    },
+    {
+      "path": "docs/PROJECT_OVERVIEW.md",
+      "size_bytes": 11680,
+      "sha256": "991db02274ed137f81b8e70449c95028db42ba5a8f72f0f3a0df517e7df4dd45"
+    },
+    {
+      "path": "docs/SYSTEM_ARCHITECTURE.md",
+      "size_bytes": 11973,
+      "sha256": "48b4953e5a058fbcb0feed8fa7e8e76afe9e7a95da722e5c171af4a1ed9128d7"
+    },
+    {
+      "path": "docs/TESTING_AND_VERIFICATION.md",
+      "size_bytes": 5530,
+      "sha256": "c17ae98a1f852b3af09dfa10d7a89a01989e91892f58d18e2d8989df5a0c0f9c"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/README.md",
+      "size_bytes": 1752,
+      "sha256": "00d398ef6c9a3dcfe0d59b1af915b6252b9a0ba62bce75ad890a0433c3905c13"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/checkpoints/.gitignore",
+      "size_bytes": 30,
+      "sha256": "557c6d0e83b6e10f651d83cc0c572bd28ce26719ef45f8ea90dabc348b455aea"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/configs/dataset_config.json",
+      "size_bytes": 649,
+      "sha256": "b8650a63b41334e5bed1c28b0d867e29086334eeebb1c8bcfe0cf921fb68674c"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/configs/finetune_conservative.json",
+      "size_bytes": 716,
+      "sha256": "331b971baa733d574150b286ac89c2bb2958e165d2005ea9bd2813c19c02a0ab"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/dataset/dataset_manifest.json",
+      "size_bytes": 11582,
+      "sha256": "1b55a27c7932af20d5af27f242ce6cfaee12cceae875954f014e7add83a86d5c"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/dataset/dataset_preparation_report.md",
+      "size_bytes": 2586,
+      "sha256": "2ca43af768201bb9676949202e98e8ab71165f9f5ea39bf0759dd74c24339ae5"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/logs/android_perf_metrics.json",
+      "size_bytes": 778,
+      "sha256": "3163ce30c550e8782f92fff15dbbad9abeeded7003b05fd34b996cd7a85354aa"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/logs/finetune_feasibility_probe.log",
+      "size_bytes": 750,
+      "sha256": "ad77155774240c18eee82d48c6ccb479a9f66bf2dbc3352702739855e8032b35"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/android_performance.md",
+      "size_bytes": 2147,
+      "sha256": "6d9f76e3cbba6c03bc3d0d7ee8a534596ab5fafb588e6ea3bdf18770f9bab1e0"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/baseline_error_analysis.md",
+      "size_bytes": 12348,
+      "sha256": "93278ddc459678ed1865ea053d2011f7f372f53cb41bb014914e0575ac96b29e"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/character_confusion_report.md",
+      "size_bytes": 4682,
+      "sha256": "825bb3e0c2402d855d935802cff915e188ffc454de2816cb60c8b63d7a997461"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/experiment_comparison.json",
+      "size_bytes": 3993,
+      "sha256": "0e165d0626cf11f68c2dd4839c74941f3851a7fdfcf6083752c3fd1d0c10f25a"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/experiment_comparison.md",
+      "size_bytes": 1180,
+      "sha256": "60716ce7dd4ba12b002de96fbc7b969ff2f657969fad8badaeeb7263f85a3396"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/final_production_decision.md",
+      "size_bytes": 3858,
+      "sha256": "c1dd6e3dcbef63c685bc0a560fcd50f7ed22de638a6e47cf32cb448d4497e6ab"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/real_world_regression.json",
+      "size_bytes": 3993,
+      "sha256": "0e165d0626cf11f68c2dd4839c74941f3851a7fdfcf6083752c3fd1d0c10f25a"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/reports/real_world_regression.md",
+      "size_bytes": 1180,
+      "sha256": "60716ce7dd4ba12b002de96fbc7b969ff2f657969fad8badaeeb7263f85a3396"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/scripts/analyze_errors.py",
+      "size_bytes": 27673,
+      "sha256": "c19c09fb5544df4b45d7733bd91b7da0ffcb4faa5c6652b709ea9794db12d7ad"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/scripts/prepare_dataset.py",
+      "size_bytes": 10817,
+      "sha256": "c7e32f65427d97b26e9a8c0a4737d38cce5750ae91ae6615c568cb523730a629"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/scripts/run_finetune.py",
+      "size_bytes": 5315,
+      "sha256": "bdd557c14823f3750082e41f6a9f09cb6a746e623bae2da488dc7f008e9f6def"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/scripts/__pycache__/analyze_errors.cpython-314.pyc",
+      "size_bytes": 39203,
+      "sha256": "2cf6b94ac134ca41dee81c857e6e016094bfb3059dee7a18ecd7160e5f87bfb3"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/scripts/__pycache__/prepare_dataset.cpython-314.pyc",
+      "size_bytes": 16857,
+      "sha256": "b0d486c1cbb93d0a739ebb7de064e2249030b80be5dd1f80d4ce162de3acde06"
+    },
+    {
+      "path": "experiments/m1_accuracy_improvement/scripts/__pycache__/run_finetune.cpython-314.pyc",
+      "size_bytes": 10177,
+      "sha256": "1207f87b55184c8729fe91e60ee27d3eabad22ba466e70b29d993f164caf2137"
+    },
+    {
+      "path": "notebooks/kaggle_tamil_crnn_training.ipynb",
+      "size_bytes": 11080,
+      "sha256": "0a57e0f0eb8bbdc70ba0264445989195c55759e4f838000af3844f0460b004aa"
+    },
+    {
+      "path": "outputs/exports/.gitkeep",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "outputs/verification/ocr_verification_report.json",
+      "size_bytes": 5330,
+      "sha256": "3c67338abdb28b9eb20b6c5e165fd56a3d0316ece39bb0ef5c714171cc75acb1"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_correct_10_val_11.jpg",
+      "size_bytes": 32088,
+      "sha256": "5bfec3bdc5ea6e3c27e9498f685f4cb4218e8a2a6e95d98f47eeb3d956123412"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_correct_2_val_3.jpg",
+      "size_bytes": 41060,
+      "sha256": "21fa007b120941117064274ab57e48f3d95c9b19d245fc0b36155c9ba6a27254"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_correct_6_val_7.jpg",
+      "size_bytes": 35911,
+      "sha256": "160907101d1beb7061942e8fb23babcb2bfda95c0331f851ce108b5e80908ab8"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_correct_7_val_8.jpg",
+      "size_bytes": 49689,
+      "sha256": "dd11118727308651a93bcb5fc406640f8dd5c35ff095f2543f30fe4b1b910e95"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_correct_9_val_10.jpg",
+      "size_bytes": 51700,
+      "sha256": "7be9d36bdb81c9a7d834299aa1cd576afd728e25bf79de08b6ee8af0ecc6e63d"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_incorrect_0_val_1.jpg",
+      "size_bytes": 45945,
+      "sha256": "1d08d3d47632bca7738aadc73c52cbf49a59c1cec51220b33c00d180863d3d3a"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_incorrect_1_val_2.jpg",
+      "size_bytes": 46098,
+      "sha256": "31d26ca01f85ca940e5206a62d0e0cfe0de1de803aedbca38acc04c9b5c582bc"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_incorrect_3_val_4.jpg",
+      "size_bytes": 36181,
+      "sha256": "12851a4a38d198027213e5fd74be51831efd9892666d5d94b4794ce1f30f000b"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_incorrect_4_val_5.jpg",
+      "size_bytes": 37693,
+      "sha256": "50957ad4fd6f3f5bbef6fef6f198afc3d3fb3525685e8fd7aea974ebb7e929d6"
+    },
+    {
+      "path": "outputs/verification/val_crops/val_incorrect_5_val_6.jpg",
+      "size_bytes": 39995,
+      "sha256": "15f41f422aa0f3fbda4d21a87474c753954f64f03fc700129bc5a5c2c7b60f62"
+    },
+    {
+      "path": "reports/dataset_audit.json",
+      "size_bytes": 3404,
+      "sha256": "6c50eacfb2494b6c4c4bbf86a148f1a15cd846b34a6c983063b3b6858dd9ce17"
+    },
+    {
+      "path": "reports/dataset_audit.md",
+      "size_bytes": 5399,
+      "sha256": "589a3e7efce83d668d9301848f4693ae008e7a56f68bb2dc24b7ca56df104414"
+    },
+    {
+      "path": "reports/phase_u13_render_ocr_production_verification_report.md",
+      "size_bytes": 9997,
+      "sha256": "3a9902e1378258fb6bbce7449a9b36ef737132e6e348f9250e8b8f572e00eb4e"
+    },
+    {
+      "path": "reports/tamil_ctc_char_vocab.json",
+      "size_bytes": 2427,
+      "sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7"
+    },
+    {
+      "path": "reports/verification/real_world_ocr_evaluation.json",
+      "size_bytes": 4210,
+      "sha256": "7f3fcbb065162632272264d84a26f39a0e483ecb023352f41bfc906c368f0b7a"
+    },
+    {
+      "path": "reports/verification/real_world_ocr_evaluation.md",
+      "size_bytes": 1310,
+      "sha256": "866f16ab9e565784e6cf0ad950dea3070af320c529290418f5344ca1ff13bd8d"
+    },
+    {
+      "path": "research/uTHCD_A_New_Benchmarking_for_Tamil_Handwritten_OCR.pdf",
+      "size_bytes": 3360777,
+      "sha256": "8b283524ec2051707759d77781e1786d4251c13d31a49a5a00f266569fb17b5e"
+    },
+    {
+      "path": "src/__init__.py",
+      "size_bytes": 44,
+      "sha256": "9359820b75dafdb4172dba3b84a6a3b7d1a0abe15d66335e58d431cfb3687140"
+    },
+    {
+      "path": "src/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 166,
+      "sha256": "7b53235753d4722216929d01aaa2bd7416662aa489750e60d013c5f618d7bf1a"
+    },
+    {
+      "path": "src/data/__init__.py",
+      "size_bytes": 46,
+      "sha256": "91abbe0c98dfa0c8b36162b695dbd33fb275d35814ab0b91e562d8fa957a34db"
+    },
+    {
+      "path": "src/data/dataset.py",
+      "size_bytes": 14239,
+      "sha256": "70118343ac3ad00ce4d04f35a5dc49682336fa52e88011c5039a4b4a0857c907"
+    },
+    {
+      "path": "src/data/vocab.py",
+      "size_bytes": 6648,
+      "sha256": "0dd0f35af037cf6f09493b3dc06e910214c79d3bf3c4f77b9a0f251c5d918bd5"
+    },
+    {
+      "path": "src/data/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 173,
+      "sha256": "f407c938f4e7b80d0505bde89947a60bff163b653d170abc0e6ca1a6fd7bd159"
+    },
+    {
+      "path": "src/data/__pycache__/dataset.cpython-314.pyc",
+      "size_bytes": 23149,
+      "sha256": "4781b7698e15a76bcc6cb7b5496559a338dee94636647e0bfaeaee6e8be11c06"
+    },
+    {
+      "path": "src/data/__pycache__/vocab.cpython-314.pyc",
+      "size_bytes": 10479,
+      "sha256": "0fe4991287f106af9fe94f17a3e49e92802cb996875e14a85aa0c342f94738f1"
+    },
+    {
+      "path": "src/inference/__init__.py",
+      "size_bytes": 45,
+      "sha256": "eba9c3e039e2f2767ecdee9c731f0684c4122fac3ae7086d1b8a62f3b4bb6f8d"
+    },
+    {
+      "path": "src/inference/ctc_decoder.py",
+      "size_bytes": 7478,
+      "sha256": "db3dcaf15cfa496cd7778945950d3177c9be07991940a4f9041b837ef915d9a0"
+    },
+    {
+      "path": "src/inference/evaluate_crnn.py",
+      "size_bytes": 7280,
+      "sha256": "2b370b9c5321c8d4453ba1cf58e9d151bd178e808af75dec0b0dbb5eac3fc17b"
+    },
+    {
+      "path": "src/inference/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 177,
+      "sha256": "416fe9c81b99ab761d065e5f796c6d3360260b2a2b1f93bbbf8c9c541190414f"
+    },
+    {
+      "path": "src/inference/__pycache__/ctc_decoder.cpython-314.pyc",
+      "size_bytes": 11227,
+      "sha256": "f96ddf0340ef0dbf0d2dbebbe6b63054bbce1d642a7fde5d06e92e2cfbff64ee"
+    },
+    {
+      "path": "src/inference/__pycache__/evaluate_crnn.cpython-314.pyc",
+      "size_bytes": 10096,
+      "sha256": "b02be3cc230c1c1223f348feed12cacf1f5204b71ce37744419b723ef15cf444"
+    },
+    {
+      "path": "src/models/__init__.py",
+      "size_bytes": 27,
+      "sha256": "dd870a604928428b18f9a590c9d6272cef14de62cc0705585688c77ea8277017"
+    },
+    {
+      "path": "src/models/crnn.py",
+      "size_bytes": 3076,
+      "sha256": "a08238d02bc1aa0a7062d4c924e7f0076010f43062f5a9e66cfe9290ec2ba311"
+    },
+    {
+      "path": "src/models/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 156,
+      "sha256": "20512ae1c236ebc11a12bc18e8c64800fc17f2789100d77110b72a41fc10694a"
+    },
+    {
+      "path": "src/models/__pycache__/crnn.cpython-314.pyc",
+      "size_bytes": 4031,
+      "sha256": "4e74e8d8ece888863adc03595e2d98c8948d00cbb8b3416ac1d0a76d9149f545"
+    },
+    {
+      "path": "src/ocr/__init__.py",
+      "size_bytes": 54,
+      "sha256": "9bdee308dee6c22bd7f3e08f2bf2a2c73b4dd34f0e99622476a45af66f559f75"
+    },
+    {
+      "path": "src/ocr/full_page_ocr.py",
+      "size_bytes": 32721,
+      "sha256": "ec411c090500ac4f94ee43faba28e00f8b5e25e40275b13ca484f3c84abed63f"
+    },
+    {
+      "path": "src/ocr/page_segmentation.py",
+      "size_bytes": 35998,
+      "sha256": "72d4e0fd9dc20bcacf4ddc18f7280c81a6365d4fa703522bb6f1f62f6d7a5f6d"
+    },
+    {
+      "path": "src/ocr/punctuation.py",
+      "size_bytes": 20473,
+      "sha256": "efa8788562afafbde71141130ce92aa577053e54c3f10942faa34d11578cfadc"
+    },
+    {
+      "path": "src/ocr/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 180,
+      "sha256": "432536cd5cd67ec0a75f5a31ce236949edf7df3fad594c59e60fa3137526f24f"
+    },
+    {
+      "path": "src/ocr/__pycache__/full_page_ocr.cpython-314.pyc",
+      "size_bytes": 37010,
+      "sha256": "c146ed19d08bf685db17e0fb0e3c7ac127af82c731f9c8a8e407c3c800fb1e05"
+    },
+    {
+      "path": "src/ocr/__pycache__/page_segmentation.cpython-314.pyc",
+      "size_bytes": 48668,
+      "sha256": "76b4fe5e4b3e5dcaeb6bc6da9ab8f9747601d52b18a9b88e9daed6cab54d9ce2"
+    },
+    {
+      "path": "src/ocr/__pycache__/punctuation.cpython-314.pyc",
+      "size_bytes": 29966,
+      "sha256": "e48b49544196270bd66f22003e1ed100f8022773a233a3e56befc692047f7f80"
+    },
+    {
+      "path": "src/training/__init__.py",
+      "size_bytes": 49,
+      "sha256": "c88c5a778e541a056c76aac41cb201c7305255faabbe6234da3a9ead3b95b461"
+    },
+    {
+      "path": "src/training/train_crnn.py",
+      "size_bytes": 15658,
+      "sha256": "2c566aa8ce0fdd48d1f0678ad16ba542cf26f9d01e5f09bbf4badb9dce8c50e4"
+    },
+    {
+      "path": "src/training/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 180,
+      "sha256": "47b76ec4dbabefa5379aff7f2680551dbb9633269e9db434ed3af740dcde8fa0"
+    },
+    {
+      "path": "src/training/__pycache__/train_crnn.cpython-314.pyc",
+      "size_bytes": 19922,
+      "sha256": "5e54ac7fc1320e8ea3cf8753c2502b6402ed51a97b5465b549e9b7b98f41a666"
+    },
+    {
+      "path": "tests/__init__.py",
+      "size_bytes": 36,
+      "sha256": "927da095bd0b64d98ee253bafc54914370216748406301b0cfc362a587cde278"
+    },
+    {
+      "path": "tests/evaluate_real_world_ocr.py",
+      "size_bytes": 17226,
+      "sha256": "0e12392df8e9ca6bed392ae2275e5a972adf74af746ed16466ac1e6d59895208"
+    },
+    {
+      "path": "tests/test_adaptive_word_segmentation.py",
+      "size_bytes": 5245,
+      "sha256": "297573a9e0c1b88744e44b3a837ab4fb542600f6729ac086b52be21871e305d4"
+    },
+    {
+      "path": "tests/test_app.py",
+      "size_bytes": 6278,
+      "sha256": "8ec0cd83b26c8ac721cfdcd486a125143570febec05b79144a96a1f049f0c715"
+    },
+    {
+      "path": "tests/test_boundary_filtering.py",
+      "size_bytes": 6657,
+      "sha256": "5360e738bcf2eee91d7329269e54c30a9fdd10b8648761e66b11bed0c1a28e33"
+    },
+    {
+      "path": "tests/test_bounded_padding.py",
+      "size_bytes": 10566,
+      "sha256": "0254f1e030d7dbb667737e7171699e54d2cda741a4fc1849c44310973f3a06ee"
+    },
+    {
+      "path": "tests/test_crnn_dataset.py",
+      "size_bytes": 8818,
+      "sha256": "c359f8920e6edac26d5e5686b08faea840be54ddba9432e7a75c653247560212"
+    },
+    {
+      "path": "tests/test_export_alignment.py",
+      "size_bytes": 8450,
+      "sha256": "4996fa20df3764870e5b8b6c2bdc3039dda0daf5dd0b7ca1b6bb30a0769ed9d7"
+    },
+    {
+      "path": "tests/test_export_concurrency.py",
+      "size_bytes": 4980,
+      "sha256": "6bbe7c02a10bcfa8f1b3564cd8a10f5b77c22722fc96304c81fd2882c3eecf6e"
+    },
+    {
+      "path": "tests/test_full_page_ocr.py",
+      "size_bytes": 3944,
+      "sha256": "a9dccd80b59d7485d5a19f00fbd0aef95efd2731b0d5ac9a891a829929c323f5"
+    },
+    {
+      "path": "tests/test_kaggle_pipeline.py",
+      "size_bytes": 8002,
+      "sha256": "a5c055833a4bb46b63d060af50d5708684b71138a19cc6460099be1324d1b819"
+    },
+    {
+      "path": "tests/test_mobile_android.py",
+      "size_bytes": 16111,
+      "sha256": "cc7e6f435ab9caa6c72880e28bff7ce83ae71b6170f674889a2eca7b9a82072f"
+    },
+    {
+      "path": "tests/test_pdf_unicode_rendering.py",
+      "size_bytes": 10575,
+      "sha256": "e774a41fabfc5203935aa041cf195cb9f29d62d1d6eed9a8494d463615f47a45"
+    },
+    {
+      "path": "tests/test_preflight_image_quality.py",
+      "size_bytes": 9295,
+      "sha256": "e5a0f3e28f4b8015880649c8a7b05226f80b203b5c8ef4db35e95548ab795fcd"
+    },
+    {
+      "path": "tests/test_punctuation_and_layout.py",
+      "size_bytes": 11702,
+      "sha256": "921b89eb5e0f4a5820ce8b28e2f5911dc79481bb51a8f7dc185a5d4fce4ea61c"
+    },
+    {
+      "path": "tests/test_render_ocr_production.py",
+      "size_bytes": 11131,
+      "sha256": "f0a28621e7177fb494bc527424692d47dde187e3532206bd149e53e3ff72d701"
+    },
+    {
+      "path": "tests/test_security_and_hardening.py",
+      "size_bytes": 22470,
+      "sha256": "539afe455c08325a9c682ad5b41880a569ad1ca84f226b4f1dbffe4b7914a68e"
+    },
+    {
+      "path": "tests/test_tamil_unicode_ocr.py",
+      "size_bytes": 6309,
+      "sha256": "a0258474945eef42d8e336bde59327143c5b54ba3ae457f488741064d7b03428"
+    },
+    {
+      "path": "tests/test_unicode_validator.py",
+      "size_bytes": 6576,
+      "sha256": "54cd629d688af999907bd733e9c1834297d6e2dcddd6ec13fae55c94bdda4840"
+    },
+    {
+      "path": "tests/test_unicode_virama_repair.py",
+      "size_bytes": 5478,
+      "sha256": "597f34969c5d7c334654c30cb139ebe252bf17c49d3c66f43d2f03601df5e87d"
+    },
+    {
+      "path": "tests/test_word_refusion.py",
+      "size_bytes": 8573,
+      "sha256": "e04c0f0b53a6d8b1bfb3abdfd1c09ee4eb172adc8f3151ade0bfa48b463d09a9"
+    },
+    {
+      "path": "tests/__pycache__/__init__.cpython-314.pyc",
+      "size_bytes": 160,
+      "sha256": "da4a107a8a39329684333b142ed858770d441e2673f14ada9aaa56a44a6930a7"
+    },
+    {
+      "path": "tests/__pycache__/evaluate_real_world_ocr.cpython-314.pyc",
+      "size_bytes": 25614,
+      "sha256": "8fba5600e66c574a766b93fef0e81738b7955afa50ff2dfd7eb3b0bb6cb07426"
+    },
+    {
+      "path": "tests/__pycache__/test_adaptive_word_segmentation.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 6975,
+      "sha256": "ca210609fa18255a6373fa72a30708d55c8f340dd5228484bc26663929ad7724"
+    },
+    {
+      "path": "tests/__pycache__/test_adaptive_word_segmentation.cpython-314.pyc",
+      "size_bytes": 6820,
+      "sha256": "e307ba03f928d32fe5ba664ee4a16c36b27bdd9c904c4cf935a08b11d10bd79e"
+    },
+    {
+      "path": "tests/__pycache__/test_app.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 10913,
+      "sha256": "9de6ebc0aca18223488f3f6ab0c78983a7df6b2b523d3dd6f2be07367f97b913"
+    },
+    {
+      "path": "tests/__pycache__/test_app.cpython-314.pyc",
+      "size_bytes": 10758,
+      "sha256": "d59fc51724c587e5d0fd456bc66e91c6e5aca95d8791ad79c37e8b27222cc504"
+    },
+    {
+      "path": "tests/__pycache__/test_boundary_filtering.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 9684,
+      "sha256": "fcdd0541fbff5346c0449f60742805b3214b6a7390651acb211ff10626e2ab2b"
+    },
+    {
+      "path": "tests/__pycache__/test_boundary_filtering.cpython-314.pyc",
+      "size_bytes": 9529,
+      "sha256": "514a0a1d20077620c68fe3f4d0ed5b7285761245f77f5c4985c650363e9d04f6"
+    },
+    {
+      "path": "tests/__pycache__/test_bounded_padding.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 13707,
+      "sha256": "d44745a843fae270f812829c0beaa3212b6b35f72ab40a9960f1ebb9b622758d"
+    },
+    {
+      "path": "tests/__pycache__/test_bounded_padding.cpython-314.pyc",
+      "size_bytes": 13552,
+      "sha256": "2be10994d11942e1e3a63cf67a610173740deb033d6dae1247fb4a1a0415ecab"
+    },
+    {
+      "path": "tests/__pycache__/test_crnn_dataset.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 13378,
+      "sha256": "2d0e18acdd2f94115761eba9cc9248e07f2f8e8a35caf3dbdc8a8ccea6944479"
+    },
+    {
+      "path": "tests/__pycache__/test_crnn_dataset.cpython-314.pyc",
+      "size_bytes": 13223,
+      "sha256": "f39a35315c8660abe653fa76686e182bb3efa9576fdefc002b02501855d4dbf6"
+    },
+    {
+      "path": "tests/__pycache__/test_export_alignment.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 13803,
+      "sha256": "8cf39ca5fffbf68282c1e5cf15667ca50b1fadd6a487063880d5fee0895ad9b6"
+    },
+    {
+      "path": "tests/__pycache__/test_export_alignment.cpython-314.pyc",
+      "size_bytes": 13648,
+      "sha256": "d07844b33207660547f84868fcd83d88da9df26825fb1caefaa0913687343725"
+    },
+    {
+      "path": "tests/__pycache__/test_export_concurrency.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 8412,
+      "sha256": "2f9da4ba36c4114fd39936f3b20170b0a82cb6b458bb82d4758b932281507db3"
+    },
+    {
+      "path": "tests/__pycache__/test_export_concurrency.cpython-314.pyc",
+      "size_bytes": 8257,
+      "sha256": "97d7a4d1ff64e4616e962cc2dfd7a8bc0908741d70b24705ef4be086a08c294f"
+    },
+    {
+      "path": "tests/__pycache__/test_full_page_ocr.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 6327,
+      "sha256": "9f7de740e9e72f2d6faf1828097cf746366f1a3c5e1bd28df434fbb1eeb3473d"
+    },
+    {
+      "path": "tests/__pycache__/test_full_page_ocr.cpython-314.pyc",
+      "size_bytes": 6172,
+      "sha256": "473bcd0bb1ffa265abc0f0515654b5c3fe2e4d7b232a0c286cf6bb2bbb6d0bd1"
+    },
+    {
+      "path": "tests/__pycache__/test_kaggle_pipeline.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 13870,
+      "sha256": "f124d2e26eac1d0b54bc2541c64ceb2fafbb2344c8cbb1c6a82b820a4eefa0ee"
+    },
+    {
+      "path": "tests/__pycache__/test_kaggle_pipeline.cpython-314.pyc",
+      "size_bytes": 13715,
+      "sha256": "ab9379f161d9518752f159b148201ddf7a18623d75f41290f2e9add8e056088a"
+    },
+    {
+      "path": "tests/__pycache__/test_mobile_android.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 28040,
+      "sha256": "1b51b1cc2712d1d18cf91a8414db76fab5f10d75c61a7db7a347660b73b366c5"
+    },
+    {
+      "path": "tests/__pycache__/test_mobile_android.cpython-314.pyc",
+      "size_bytes": 27885,
+      "sha256": "5cf4081c33d393a5498bf59292d1d8a059e014e8d44c4bfc07f0765d77608042"
+    },
+    {
+      "path": "tests/__pycache__/test_pdf_unicode_rendering.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 16576,
+      "sha256": "75705b3a4d90067e81e21e54a05d920b8894f80c11cede7e565776bec2ebd962"
+    },
+    {
+      "path": "tests/__pycache__/test_pdf_unicode_rendering.cpython-314.pyc",
+      "size_bytes": 16421,
+      "sha256": "ea062e4096439dd486dd04234d4edde7685cd3cb95bc2226c3f1c09fff3e96e5"
+    },
+    {
+      "path": "tests/__pycache__/test_preflight_image_quality.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 14372,
+      "sha256": "abdb27e6f1e971729a9fe26252a0d2e16e85147111cefb7b304c58b29821295a"
+    },
+    {
+      "path": "tests/__pycache__/test_preflight_image_quality.cpython-314.pyc",
+      "size_bytes": 14217,
+      "sha256": "2e8b28327cd482f85c0cb096df568f6e16b8a71c93c2fb6d3129809106550683"
+    },
+    {
+      "path": "tests/__pycache__/test_punctuation_and_layout.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 17753,
+      "sha256": "2eff0bcbbc2be1d254faa5d0ffc7e0a8b919007323f57860d8798e1a50a82359"
+    },
+    {
+      "path": "tests/__pycache__/test_punctuation_and_layout.cpython-314.pyc",
+      "size_bytes": 17598,
+      "sha256": "8fe0a1caeb4eb3e23ba45949fe7530cac67c3ba7bc8d5dd92f873cf045e18c47"
+    },
+    {
+      "path": "tests/__pycache__/test_render_ocr_production.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 20510,
+      "sha256": "83d1eab0c454538763ff3ce1a277bc57faf3fd20a17110f0d207b0ca2d423cc7"
+    },
+    {
+      "path": "tests/__pycache__/test_render_ocr_production.cpython-314.pyc",
+      "size_bytes": 20355,
+      "sha256": "cb09bff7704dbb5e971467584c7f739b067d97938f6f6343a42fbac5d3c12a12"
+    },
+    {
+      "path": "tests/__pycache__/test_security_and_hardening.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 43579,
+      "sha256": "01965e580b544d094a4b52260a9637f7bb98dde1f20f4bab6d54d6f057484f76"
+    },
+    {
+      "path": "tests/__pycache__/test_security_and_hardening.cpython-314.pyc",
+      "size_bytes": 43424,
+      "sha256": "df992c829268968ab80c512f7a6e2ef4be464b6b8a670aab122e5343f69146b8"
+    },
+    {
+      "path": "tests/__pycache__/test_tamil_unicode_ocr.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 9226,
+      "sha256": "0d73c26ff44a05e4172c944349a805b614ae2c7f0626122183d47ebdb62e35c3"
+    },
+    {
+      "path": "tests/__pycache__/test_tamil_unicode_ocr.cpython-314.pyc",
+      "size_bytes": 9071,
+      "sha256": "3bc33b951c16ec4964a16306d7e9e7ad20d61a22074db66b4e375ef553831766"
+    },
+    {
+      "path": "tests/__pycache__/test_unicode_validator.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 8743,
+      "sha256": "d1e401cd8cc927c3fa2e4a6d9f99d81ea2f195de550e8bbb27961f956ee5e9c5"
+    },
+    {
+      "path": "tests/__pycache__/test_unicode_validator.cpython-314.pyc",
+      "size_bytes": 8588,
+      "sha256": "5f6aa601e8361067e2955d98da874e3437d7d9f71d10dd56a46c42372c207fb4"
+    },
+    {
+      "path": "tests/__pycache__/test_unicode_virama_repair.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 6386,
+      "sha256": "1350c63d4537d912f16404490b2e771c6fd36ba8b64e637bf99916ec54e141c5"
+    },
+    {
+      "path": "tests/__pycache__/test_unicode_virama_repair.cpython-314.pyc",
+      "size_bytes": 6231,
+      "sha256": "cc9846e63393b93f6d0cd6c2bd05b756ecc89fbe9213a5ce530677a86128363b"
+    },
+    {
+      "path": "tests/__pycache__/test_word_refusion.cpython-314-pytest-9.2.0.pyc",
+      "size_bytes": 13248,
+      "sha256": "d97b758399741e2d6afe253c2906e12a8ec8a8700455e2aad0f3eadf6610aea1"
+    },
+    {
+      "path": "tests/__pycache__/test_word_refusion.cpython-314.pyc",
+      "size_bytes": 13093,
+      "sha256": "57d83c94896336ea3b137af7724bd37b11b3a0c1dc5e1c30d92b8ebca9b63df8"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/Full_page_sample_test.zip",
+      "size_bytes": 12065676,
+      "sha256": "98ad5518c7346febe3f71913c0fcb6479683509832f2424c9ad6ff1c2817f163"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/Full_page_sample_test_new.zip",
+      "size_bytes": 12067718,
+      "sha256": "9b1a55c1c94c8d2ea15ef58577b31e7837a040aae5d695a3cd9bf83774860233"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/Full_page_sample_test_new_after_correction.zip",
+      "size_bytes": 12068130,
+      "sha256": "cc9d8957a72c16ea235f31584d08fce63f14805e5405ee6ed0b1ce96c247fc7c"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip",
+      "size_bytes": 12068315,
+      "sha256": "812fd97cb5e6d77f840bfc106bb60b396cc16565b16080da1b4a082ef34cb2c9"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_1.txt",
+      "size_bytes": 1517,
+      "sha256": "34305a4ffb5ef234111c8268fc035faa0644020abd7a139813b6877176420e86"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_2.txt",
+      "size_bytes": 1519,
+      "sha256": "43023ce54ed510c44aa16c2042ef08119fcb9a82bbf00a237bed47af8750a43a"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_3.txt",
+      "size_bytes": 1540,
+      "sha256": "11428936615d517bdee6c0771d5e151ebcd29a60f00fae1e10d7322c09fa2f5f"
+    },
+    {
+      "path": "tests/fixtures/real_world_600dpi/ground_truth/gt_sample_4.txt",
+      "size_bytes": 1911,
+      "sha256": "6ccaf210ace9c1c37574fdd54e7c9db58f52abe125f2b51bfd66175a687307ad"
+    },
+    {
+      "path": "training/kaggle/README.md",
+      "size_bytes": 4758,
+      "sha256": "24cf054f9645cccceeedce2d51014542966ac09619de3f66e1644041811bfe11"
+    },
+    {
+      "path": "training/kaggle/dataset_audit.py",
+      "size_bytes": 15061,
+      "sha256": "d7963dc530c613f9e58eb45d4bff62af1900cb4592b084278ebde0b3b4870373"
+    },
+    {
+      "path": "training/kaggle/dataset_utils.py",
+      "size_bytes": 9441,
+      "sha256": "74c09af012314be0e342fdfb2d420a8b3bddd672e9a2897f0d7b1527ed24ab1a"
+    },
+    {
+      "path": "training/kaggle/evaluate_m1_kaggle.py",
+      "size_bytes": 9428,
+      "sha256": "5db7f97a96962161fd3f5e1798e727be52663a4f6ed7f9ee08609d080b8e32b0"
+    },
+    {
+      "path": "training/kaggle/export_checkpoint.py",
+      "size_bytes": 6033,
+      "sha256": "63c4576590d21ed0bb7a47af15d5ee84594d860fb29f2ae4f912e0858bce9fea"
+    },
+    {
+      "path": "training/kaggle/requirements-kaggle.txt",
+      "size_bytes": 402,
+      "sha256": "3356b271d5dea52a69ca51e677165b19eb86b60b656894130b27728c7e80f261"
+    },
+    {
+      "path": "training/kaggle/tamil_ocr_kaggle_training.ipynb",
+      "size_bytes": 23166,
+      "sha256": "5130122cf197b16bb8f89d2488028fd852f908610a77d04d7fd048d6867286a7"
+    },
+    {
+      "path": "training/kaggle/train_m1_kaggle.py",
+      "size_bytes": 19898,
+      "sha256": "2eecbe8483925cebe15d2b3d5550d5caca4fcc759ca3d17fe3374931ba1fb1d5"
+    },
+    {
+      "path": "training/kaggle/vocabulary_audit.py",
+      "size_bytes": 6343,
+      "sha256": "48fc6a89a237c2716f81fd5d023fc26a61dddca4dc3e066484f8e96381b9c1e7"
+    },
+    {
+      "path": "training/kaggle/__pycache__/dataset_audit.cpython-314.pyc",
+      "size_bytes": 23896,
+      "sha256": "0e4a80d52b74923d9299bf926e23e0f6bb67f8cccb48adb94a908ee655c18de1"
+    },
+    {
+      "path": "training/kaggle/__pycache__/dataset_utils.cpython-314.pyc",
+      "size_bytes": 15382,
+      "sha256": "1a484a93d0aac0bb95a582cb85b765a69d63669dd6bbdda5abaf87c7b7d69615"
+    },
+    {
+      "path": "training/kaggle/__pycache__/evaluate_m1_kaggle.cpython-314.pyc",
+      "size_bytes": 15287,
+      "sha256": "15f9ad9f9a7dc4a58838f472eef35c917b0ab9802d77fab361370a44ebe35d15"
+    },
+    {
+      "path": "training/kaggle/__pycache__/export_checkpoint.cpython-314.pyc",
+      "size_bytes": 9638,
+      "sha256": "8f9e2d5c7f7afbebf65f5ab4508ad843cb1f57448d5451c741d34f4949426e78"
+    },
+    {
+      "path": "training/kaggle/__pycache__/train_m1_kaggle.cpython-314.pyc",
+      "size_bytes": 31053,
+      "sha256": "cf15a2dace5a52c17e873134c76e6872cbe18b8cefc1c60d2b2411c38db79705"
+    },
+    {
+      "path": "training/kaggle/__pycache__/vocabulary_audit.cpython-314.pyc",
+      "size_bytes": 8983,
+      "sha256": "f13bfd76e6ecdda3ecf525cf9c8c359e2d42001caebbdfcc4f8a64dd339c27c6"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+ * Serving Flask app 'main'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:8000
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [13/Dec/2026 23:28:54] "GET /health HTTP/1.1" 200 -
+[TamilFullPageOCR] Loaded weights from /storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/checkpoints/crnn/best_model_finetuned_inference_only.pt onto cpu.
+127.0.0.1 - - [13/Dec/2026 23:28:55] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 23:28:55] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 23:28:55] "GET /static/js/app.js HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 23:28:55] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 23:28:55] "GET /static/fonts/NotoSansTamil-Regular.ttf HTTP/1.1" 200 -
+[2026-12-13 23:28:55,297] INFO in main: [f405a090] Start /api/ocr/preflight POST file=authorized_val_crops_sample_page.jpg
+[2026-12-13 23:28:55,366] INFO in main: [f405a090] Preflight decoded: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, format=JPEG, orig_size=(4694, 724), decoded_size=(2347, 362), draft_div=1/2, prepared_size=(2200, 339), bytes=503299
+[2026-12-13 23:28:56,794] INFO in main: [f405a090] Preflight completed: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, duration=1.51s (assess=1.43s), lines=2, status=good
+127.0.0.1 - - [13/Dec/2026 23:28:56] "POST /api/ocr/preflight HTTP/1.1" 200 -
+[2026-12-13 23:28:57,009] INFO in main: [3524c273] Start /api/ocr/document POST file=authorized_val_crops_sample_page.jpg
+[2026-12-13 23:28:57,063] INFO in main: [3524c273] OCR decoded: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, format=JPEG, orig_size=(4694, 724), decoded_size=(2347, 362), draft_div=1/2, prepared_size=(2200, 339), bytes=503299
+[2026-12-13 23:28:57,063] INFO in main: [3524c273] OCR execution start: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a
+[2026-12-13 23:28:58,594] INFO in main: [3524c273] OCR execution completed: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, duration=1.59s (inference=1.53s), lines=2, words=5, ocr_sha256=1ec2d08d6cd920e543a85de743f35dbdabbd9f357d174dc065ac70f241bf5761, enhanced_sha256=1ec2d08d6cd920e543a85de743f35dbdabbd9f357d174dc065ac70f241bf5761
+127.0.0.1 - - [13/Dec/2026 23:28:58] "POST /api/ocr/document HTTP/1.1" 200 -
+[2026-12-13 23:28:58,783] INFO in main: [575373ce] Export TXT: input_text_sha256=07f368f48537e01f8da1f340475f07443a19deaaee8e50177a78923da39c310c, output_sha256=07f368f48537e01f8da1f340475f07443a19deaaee8e50177a78923da39c310c, bytes=261
+127.0.0.1 - - [13/Dec/2026 23:28:58] "POST /api/export/txt HTTP/1.1" 200 -
+[2026-12-13 23:28:59,338] INFO in main: [febaf981] Export DOCX: input_text_sha256=07f368f48537e01f8da1f340475f07443a19deaaee8e50177a78923da39c310c, output_sha256=6b9f3401a0206233a346380c5fb4318f3e061c5d2628c16a55d92a73f33204df, bytes=37031
+127.0.0.1 - - [13/Dec/2026 23:28:59] "POST /api/export/docx HTTP/1.1" 200 -
+[2026-12-13 23:29:02,203] INFO in main: [720a5608] Export PDF: input_text_sha256=07f368f48537e01f8da1f340475f07443a19deaaee8e50177a78923da39c310c, output_sha256=164e7cbd93986454705374c6bd1eb63816768e95e57e565541eae883df28ccca, bytes=58738
+127.0.0.1 - - [13/Dec/2026 23:29:02] "POST /api/export/pdf HTTP/1.1" 200 -
+[2026-12-13 23:29:02,431] INFO in main: [bcbb1906] Start /api/ocr/document POST file=unknown
+127.0.0.1 - - [13/Dec/2026 23:29:02] "[31m[1mPOST /api/ocr/document HTTP/1.1[0m" 400 -
+[2026-12-13 23:29:02,652] INFO in main: [cafc95aa] Start /api/ocr/document POST file=bad.txt
+127.0.0.1 - - [13/Dec/2026 23:29:02] "[31m[1mPOST /api/ocr/document HTTP/1.1[0m" 400 -
+[2026-12-13 23:29:02,878] INFO in main: [3ac3ff83] Start /api/ocr/document POST file=corrupt.jpg
+127.0.0.1 - - [13/Dec/2026 23:29:03] "[31m[1mPOST /api/ocr/document HTTP/1.1[0m" 400 -
+[2026-12-13 23:29:03,293] INFO in main: [e105b907] Start /api/ocr/document POST file=zero.jpg
+127.0.0.1 - - [13/Dec/2026 23:29:03] "[31m[1mPOST /api/ocr/document HTTP/1.1[0m" 400 -
+127.0.0.1 - - [13/Dec/2026 23:29:03] "[31m[1mPOST /api/export/txt HTTP/1.1[0m" 413 -
+127.0.0.1 - - [13/Dec/2026 23:29:03] "[31m[1mPOST /api/export/docx HTTP/1.1[0m" 400 -
+[2026-12-13 23:29:03,598] INFO in main: [067608a1] Start /api/ocr/document POST file=val_correct_6_val_7.jpg
+[2026-12-13 23:29:03,607] INFO in main: [067608a1] OCR decoded: file=val_correct_6_val_7.jpg, img_sha256=160907101d1beb7061942e8fb23babcb2bfda95c0331f851ce108b5e80908ab8, format=JPEG, orig_size=(1174, 294), decoded_size=(1174, 294), draft_div=1/1, prepared_size=(1174, 294), bytes=35911
+[2026-12-13 23:29:03,608] INFO in main: [067608a1] OCR execution start: file=val_correct_6_val_7.jpg, img_sha256=160907101d1beb7061942e8fb23babcb2bfda95c0331f851ce108b5e80908ab8
+[2026-12-13 23:29:03,945] INFO in main: [067608a1] OCR execution completed: file=val_correct_6_val_7.jpg, img_sha256=160907101d1beb7061942e8fb23babcb2bfda95c0331f851ce108b5e80908ab8, duration=0.35s (inference=0.34s), lines=1, words=1, ocr_sha256=44e7d689252a3317d7d040d4f36050ab2ed836ecb3d4e2f7a7027d382ab05c34, enhanced_sha256=44e7d689252a3317d7d040d4f36050ab2ed836ecb3d4e2f7a7027d382ab05c34
+127.0.0.1 - - [13/Dec/2026 23:29:04] "POST /api/ocr/document HTTP/1.1" 200 -
+[2026-12-13 23:29:04,173] INFO in main: [d580e81a] Start /api/ocr/document POST file=authorized_val_crops_sample_page.jpg
+[2026-12-13 23:29:04,223] INFO in main: [d580e81a] OCR decoded: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, format=JPEG, orig_size=(4694, 724), decoded_size=(2347, 362), draft_div=1/2, prepared_size=(2200, 339), bytes=503299
+[2026-12-13 23:29:04,223] INFO in main: [d580e81a] OCR execution start: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a
+[2026-12-13 23:29:05,509] INFO in main: [d580e81a] OCR execution completed: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, duration=1.34s (inference=1.29s), lines=2, words=5, ocr_sha256=1ec2d08d6cd920e543a85de743f35dbdabbd9f357d174dc065ac70f241bf5761, enhanced_sha256=1ec2d08d6cd920e543a85de743f35dbdabbd9f357d174dc065ac70f241bf5761
+127.0.0.1 - - [13/Dec/2026 23:29:05] "POST /api/ocr/document HTTP/1.1" 200 -
+[2026-12-13 23:29:05,731] INFO in main: [72f8bea9] Start /api/ocr/document POST file=authorized_val_crops_sample_page.jpg
+[2026-12-13 23:29:05,784] INFO in main: [72f8bea9] OCR decoded: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, format=JPEG, orig_size=(4694, 724), decoded_size=(2347, 362), draft_div=1/2, prepared_size=(2200, 339), bytes=503299
+[2026-12-13 23:29:05,784] INFO in main: [72f8bea9] OCR execution start: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a
+[2026-12-13 23:29:07,211] INFO in main: [72f8bea9] OCR execution completed: file=authorized_val_crops_sample_page.jpg, img_sha256=27eefc47ff0c14c71591ade320d7cfc5d78be9953001d9aa9de73f56398dbc4a, duration=1.48s (inference=1.43s), lines=2, words=5, ocr_sha256=1ec2d08d6cd920e543a85de743f35dbdabbd9f357d174dc065ac70f241bf5761, enhanced_sha256=1ec2d08d6cd920e543a85de743f35dbdabbd9f357d174dc065ac70f241bf5761
+127.0.0.1 - - [13/Dec/2026 23:29:07] "POST /api/ocr/document HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 23:29:07] "GET /health HTTP/1.1" 200 -

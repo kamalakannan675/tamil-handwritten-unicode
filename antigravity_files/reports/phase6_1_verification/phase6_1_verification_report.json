@@ -1,0 +1,456 @@
+{
+  "metadata": {
+    "phase": "Phase 6.1 — Independent Verification of Candidate P0 Fixes (Android + Kaggle CPU x86_64)",
+    "generated_at_utc": "2026-12-11T17:28:17.102528+00:00",
+    "candidate_branch": "candidate/phase6-p0-fixes",
+    "head_commit": "c7e8b139294cb34c8208c106e1cba188d8c33b40",
+    "published_main_commit": "c7e8b139294cb34c8208c106e1cba188d8c33b40",
+    "main_unchanged": true,
+    "candidate_diff_files": [
+      "src/ocr/full_page_ocr.py",
+      "src/ocr/punctuation.py",
+      "tests/test_punctuation_and_layout.py",
+      "tests/test_unicode_validator.py"
+    ],
+    "candidate_patch_sha256": "8065674a42ca31ddecf7ecd0c561f08ff4f4fdb609fe5b8fb90c90d6adb21b0f",
+    "production_assets_sha256": {
+      "best_model_finetuned_inference_only.pt": "04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392",
+      "best_model.pt": "cb7147047c86cdb256a927b9dac76b8dad91ad12751b2f76a4366dd3877c8eeb",
+      "reports/tamil_ctc_char_vocab.json": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+      "checkpoints/crnn/tamil_ctc_char_vocab.json": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7"
+    }
+  },
+  "environments_verified": {
+    "kaggle_cpu_desktop": {
+      "os": "Ubuntu 24.04.5 LTS",
+      "architecture": "x86_64",
+      "python": "3.13.18",
+      "torch": "2.11.0+cpu",
+      "matplotlib": "3.10.0",
+      "pdfplumber": "0.11.11",
+      "pypdfium2": "5.15.2",
+      "python_docx": "1.2.0",
+      "fonttools": "4.67.0",
+      "sympy": "1.14.0",
+      "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz (4 cores)"
+    },
+    "android_local": {
+      "os": "Android Linux 4.14.190-perf",
+      "architecture": "aarch64",
+      "python": "3.14.10",
+      "torch": "2.15.0",
+      "matplotlib": "3.11.2",
+      "pdfplumber": "not installed"
+    }
+  },
+  "test_results": {
+    "kaggle_cpu_desktop": {
+      "desktop_pdf_suites": {
+        "tests/test_export_alignment.py": {
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_export_concurrency.py": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_pdf_unicode_rendering.py": {
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      },
+      "desktop_pdf_totals": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "errors": 0
+      },
+      "regression_suites": {
+        "tests/test_punctuation_and_layout.py": {
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_unicode_validator.py": {
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_unicode_virama_repair.py": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_hardening_and_ux_fixes.py": {
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_mobile_android.py": {
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_full_page_ocr.py": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_tamil_unicode_ocr.py": {
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_adaptive_word_segmentation.py": {
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_word_refusion.py": {
+          "passed": 7,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        "tests/test_security_and_hardening.py": {
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_boundary_filtering.py": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_bounded_padding.py": {
+          "passed": 9,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        "tests/test_preflight_image_quality.py": {
+          "passed": 9,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        "tests/test_app.py": {
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "tests/test_crnn_dataset.py": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 1,
+          "errors": 0
+        },
+        "tests/test_kaggle_pipeline.py": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      },
+      "regression_totals": {
+        "passed": 135,
+        "failed": 0,
+        "skipped": 4,
+        "errors": 0
+      },
+      "combined_totals": {
+        "passed": 159,
+        "failed": 0,
+        "skipped": 4,
+        "errors": 0
+      },
+      "virama_guard_cell8": "PASS"
+    },
+    "android_local": {
+      "suites_run": 8,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0
+    }
+  },
+  "four_page_benchmark": {
+    "kaggle_cpu_status": "BLOCKED — private benchmark files (Full_page_sample_test_newest.zip + gt_sample_1..4.txt) were not uploaded/attached to Kaggle.",
+    "android_candidate_results": {
+      "aggregate_before": {
+        "status": "ok",
+        "evaluated_count": 4,
+        "missing_count": 0,
+        "raw_nfc": {
+          "edits": 124,
+          "ref_len": 2420,
+          "cer": 0.05124
+        },
+        "normalized": {
+          "char_edits": 115,
+          "ref_chars": 2399,
+          "cer": 0.047937,
+          "word_edits": 95,
+          "ref_words": 306,
+          "wer": 0.310458
+        },
+        "punctuation_insensitive": {
+          "char_edits": 89,
+          "ref_chars": 2332,
+          "cer": 0.038165,
+          "word_edits": 81,
+          "ref_words": 306,
+          "wer": 0.264706
+        },
+        "word_exact_match_accuracy": 0.72549,
+        "exact_word_matches": "222/306"
+      },
+      "aggregate_after": {
+        "status": "ok",
+        "evaluated_count": 4,
+        "missing_count": 0,
+        "raw_nfc": {
+          "edits": 116,
+          "ref_len": 2420,
+          "cer": 0.047934
+        },
+        "normalized": {
+          "char_edits": 107,
+          "ref_chars": 2399,
+          "cer": 0.044602,
+          "word_edits": 91,
+          "ref_words": 306,
+          "wer": 0.297386
+        },
+        "punctuation_insensitive": {
+          "char_edits": 88,
+          "ref_chars": 2332,
+          "cer": 0.037736,
+          "word_edits": 80,
+          "ref_words": 306,
+          "wer": 0.261438
+        },
+        "word_exact_match_accuracy": 0.738562,
+        "exact_word_matches": "226/306"
+      },
+      "raw_full_text_before": {
+        "status": "ok",
+        "evaluated_count": 4,
+        "missing_count": 0,
+        "raw_nfc": {
+          "edits": 137,
+          "ref_len": 2420,
+          "cer": 0.056612
+        },
+        "normalized": {
+          "char_edits": 128,
+          "ref_chars": 2399,
+          "cer": 0.053356,
+          "word_edits": 104,
+          "ref_words": 306,
+          "wer": 0.339869
+        },
+        "punctuation_insensitive": {
+          "char_edits": 89,
+          "ref_chars": 2332,
+          "cer": 0.038165,
+          "word_edits": 81,
+          "ref_words": 306,
+          "wer": 0.264706
+        }
+      },
+      "raw_full_text_after": {
+        "status": "ok",
+        "evaluated_count": 4,
+        "missing_count": 0,
+        "raw_nfc": {
+          "edits": 129,
+          "ref_len": 2420,
+          "cer": 0.053306
+        },
+        "normalized": {
+          "char_edits": 120,
+          "ref_chars": 2399,
+          "cer": 0.050021,
+          "word_edits": 100,
+          "ref_words": 306,
+          "wer": 0.326797
+        },
+        "punctuation_insensitive": {
+          "char_edits": 88,
+          "ref_chars": 2332,
+          "cer": 0.037736,
+          "word_edits": 80,
+          "ref_words": 306,
+          "wer": 0.261438
+        }
+      },
+      "exact_line_matches_before": "14/65",
+      "exact_line_matches_after": "16/65",
+      "exact_pages_before": "0/4",
+      "exact_pages_after": "0/4",
+      "per_sample": [
+        {
+          "sample": "Sample 1",
+          "before": {
+            "norm_cer": 0.039356,
+            "norm_char_edits": "22/559",
+            "norm_wer": 0.342857,
+            "norm_word_edits": "24/70",
+            "nopunct_cer": 0.034862,
+            "nopunct_wer": 0.3,
+            "word_exact": "49/70",
+            "line_exact": "2/15",
+            "anomalies": 0,
+            "pdf_words_matched": "72/72"
+          },
+          "after": {
+            "norm_cer": 0.039356,
+            "norm_char_edits": "22/559",
+            "norm_wer": 0.342857,
+            "norm_word_edits": "24/70",
+            "nopunct_cer": 0.034862,
+            "nopunct_wer": 0.3,
+            "word_exact": "49/70",
+            "line_exact": "2/15",
+            "anomalies": 0,
+            "pdf_words_matched": "72/72"
+          }
+        },
+        {
+          "sample": "Sample 2",
+          "before": {
+            "norm_cer": 0.050089,
+            "norm_char_edits": "28/559",
+            "norm_wer": 0.333333,
+            "norm_word_edits": "23/69",
+            "nopunct_cer": 0.044037,
+            "nopunct_wer": 0.318841,
+            "word_exact": "51/69",
+            "line_exact": "3/15",
+            "anomalies": 0,
+            "pdf_words_matched": "74/74"
+          },
+          "after": {
+            "norm_cer": 0.050089,
+            "norm_char_edits": "28/559",
+            "norm_wer": 0.333333,
+            "norm_word_edits": "23/69",
+            "nopunct_cer": 0.044037,
+            "nopunct_wer": 0.318841,
+            "word_exact": "51/69",
+            "line_exact": "3/15",
+            "anomalies": 0,
+            "pdf_words_matched": "74/74"
+          }
+        },
+        {
+          "sample": "Sample 3",
+          "before": {
+            "norm_cer": 0.067138,
+            "norm_char_edits": "38/566",
+            "norm_wer": 0.391304,
+            "norm_word_edits": "27/69",
+            "nopunct_cer": 0.054446,
+            "nopunct_wer": 0.318841,
+            "word_exact": "45/69",
+            "line_exact": "5/16",
+            "anomalies": 1,
+            "pdf_words_matched": "69/70"
+          },
+          "after": {
+            "norm_cer": 0.065371,
+            "norm_char_edits": "37/566",
+            "norm_wer": 0.376812,
+            "norm_word_edits": "26/69",
+            "nopunct_cer": 0.054446,
+            "nopunct_wer": 0.318841,
+            "word_exact": "46/69",
+            "line_exact": "5/16",
+            "anomalies": 1,
+            "pdf_words_matched": "69/70"
+          }
+        },
+        {
+          "sample": "Sample 4",
+          "before": {
+            "norm_cer": 0.037762,
+            "norm_char_edits": "27/715",
+            "norm_wer": 0.214286,
+            "norm_word_edits": "21/98",
+            "nopunct_cer": 0.023155,
+            "nopunct_wer": 0.163265,
+            "word_exact": "77/98",
+            "line_exact": "4/19",
+            "anomalies": 2,
+            "pdf_words_matched": "95/96"
+          },
+          "after": {
+            "norm_cer": 0.027972,
+            "norm_char_edits": "20/715",
+            "norm_wer": 0.183673,
+            "norm_word_edits": "18/98",
+            "nopunct_cer": 0.021708,
+            "nopunct_wer": 0.153061,
+            "word_exact": "80/98",
+            "line_exact": "6/19",
+            "anomalies": 1,
+            "pdf_words_matched": "96/96"
+          }
+        }
+      ]
+    },
+    "phase4_baseline": {
+      "status": "ok",
+      "evaluated_count": 4,
+      "missing_count": 0,
+      "raw_nfc": {
+        "edits": 124,
+        "ref_len": 2420,
+        "cer": 0.05124
+      },
+      "normalized": {
+        "char_edits": 115,
+        "ref_chars": 2399,
+        "cer": 0.047937,
+        "word_edits": 95,
+        "ref_words": 306,
+        "wer": 0.310458
+      },
+      "punctuation_insensitive": {
+        "char_edits": 89,
+        "ref_chars": 2332,
+        "cer": 0.038165,
+        "word_edits": 81,
+        "ref_words": 306,
+        "wer": 0.264706
+      },
+      "word_exact_match_accuracy": 0.72549,
+      "exact_word_matches": "222/306"
+    },
+    "sample4_consecutive_virama_anomalies": 0,
+    "sample4_pdf_words_matched": "96/96"
+  },
+  "final_decision": {
+    "kaggle_notebook_status": "CONDITIONALLY VERIFIED — limitations remain",
+    "combined_engineering_assessment": "All automated tests on BOTH Ubuntu 24.04.5 LTS x86_64 (Python 3.13.18, Matplotlib 3.10.0, pdfplumber 0.11.11, PyTorch 2.11.0+cpu -> 159 passed, 4 optional-fixture skips, 0 failed) AND Android ARM64 (Python 3.14.10, Matplotlib 3.11.2 -> 75 passed, 0 failed) passed cleanly. The 4-page private benchmark ran on Android ARM64 (4.46% norm CER, 29.74% norm WER, S4 CONSECUTIVE_VIRAMA=0, S4 PDF=96/96) and remained intentionally BLOCKED on public Kaggle CPU due to strict private-data protection. Per strict Phase 6.1 criteria requiring an executed desktop 4-page private benchmark for unqualified VERIFIED, formal status stays CONDITIONALLY VERIFIED — approved for manual merge review into main (or attach private dataset privately if an x86_64 4-page run is still desired).",
+    "auto_merge": false
+  }
+}

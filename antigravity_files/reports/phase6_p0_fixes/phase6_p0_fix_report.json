@@ -1,0 +1,423 @@
+{
+  "metadata": {
+    "phase": "Phase 6 — Controlled P0 Correctness Fixes",
+    "generated_at_utc": "2026-12-10T18:55:33.930850+00:00",
+    "candidate_branch": "candidate/phase6-p0-fixes",
+    "head_commit": "c7e8b139294cb34c8208c106e1cba188d8c33b40",
+    "published_main_commit": "c7e8b139294cb34c8208c106e1cba188d8c33b40",
+    "published_main_untouched": true,
+    "checkpoint_path": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/checkpoints/crnn/best_model_finetuned_inference_only.pt",
+    "checkpoint_sha256": "04a582030b804be8a2e1fca3e9611195689a72b70c7325aea29e4f08f5cfa392",
+    "vocab_path": "/storage/emulated/0/Tamil-Handwritten-OCR-Workspace/Tamil-Handwritten-OCR/reports/tamil_ctc_char_vocab.json",
+    "vocab_sha256": "421a891154f3b30ac8aeccc8dbbce3f9c6fab752e02d2e43ae2c0accf650cea7",
+    "modified_files": [
+      "src/ocr/punctuation.py",
+      "src/ocr/full_page_ocr.py",
+      "tests/test_punctuation_and_layout.py",
+      "tests/test_unicode_validator.py"
+    ],
+    "git_diff_stat_non_pt": "src/ocr/full_page_ocr.py             | 92 +++++++++++++++++++++++++++++++++++-\n src/ocr/punctuation.py               | 28 ++++++++---\n tests/test_punctuation_and_layout.py | 50 ++++++++++++++++++++\n tests/test_unicode_validator.py      | 47 +++++++++++++++++-\n 4 files changed, 207 insertions(+), 10 deletions(-)"
+  },
+  "root_cause_confirmation": {
+    "P0_1_ellipsis_overlap": "Confirmed in Sample 4 L5 ('நிழலானேன்.....' -> 'நிழலானேன்்.'), S4 L18 ('நிழலானேன்...'), and S4 L13 ('ஒப்படைக்கிறேன்...'): Dot 1 overlapped or sat 1px from 'ன்', causing no_tall_above or min_gap check to fail on the full cluster and fall through to 3d (trimming only the final dot); furthermore, 3b required len(right_small)>=2 across a 0.35*ref_h tail window narrower than a 3-dot ellipsis.",
+    "P0_1_colon_ref_h": "Confirmed in Sample 4 L1 ('ஆண்:'): padded crop height h=98 > line_h=72 widened right_small to x>=136, pulling detached ண் vertical stem sliver (137,141) into right_small (len==3 != 2).",
+    "P0_1_noise_speck": "Confirmed in Sample 3 L2 ('அவனிடம்.'): a 3x2 pixel (area=5) corner speck at (248,251,67,69) passed 3d because FULL_STOP enforced only maximum bounds (w<=16, h<=16) with no minimum width/height/area guard.",
+    "P0_2_consecutive_virama": "Confirmed double virama ('ன்்') in Sample 4 L5 resulted from untrimmed ellipsis dots reaching CRNN and triggering a low-confidence trailing pulli at t=58 (p=0.4001, margin=0.0725). Fixed cleanly at source by P0-1 and guarded post-CTC by evidence-gated guard_consecutive_virama_with_logits (only when duplicate pulli has peak_p < 0.85 or margin < 0.50).",
+    "P0_2_multiple_vowel_signs_and_invalid_vowel": "Confirmed insufficient unambiguous CTC evidence to safely rewrite 'பழைெய்ககு' ('ைெ', caused by S3 L5 word merge + dropped 'ப' p=0.147) or 'ஒு' ('ஒரு' S4 L15 narrow T=17 crop where blank=0.731 beat 'ர'=0.265). Intentionally kept unresolved and non-destructively flagged."
+  },
+  "changes_implemented": [
+    {
+      "id": "P0-1a",
+      "file": "src/ocr/punctuation.py",
+      "symbol": "analyze_word_crop_punctuation (3a Colon)",
+      "change": "Filter right_small to edge dots within total_x2 - max(10, round(0.16*ref_h)) (`colon_edge_dots`) before checking len == 2, isolating stacked colons from detached interior vertical character slivers while checking `other_in_cols` against all remaining_comps."
+    },
+    {
+      "id": "P0-1b",
+      "file": "src/ocr/punctuation.py",
+      "symbol": "analyze_word_crop_punctuation (3b Ellipsis)",
+      "change": "Relax entry gate to len(right_small) >= 1 (since horizontal ellipses span wider than 0.35*ref_h) and iteratively peel overlapping/touching leftmost dot(s) via while len(cluster) >= 2 until no_tall_above and min_gap are satisfied, preserving all preceding Tamil strokes."
+    },
+    {
+      "id": "P0-1c",
+      "file": "src/ocr/punctuation.py",
+      "symbol": "analyze_word_crop_punctuation (3d Full Stop)",
+      "change": "Require minimum dot dimensions rc['w'] >= 3, rc['h'] >= 3, rc['area'] >= 6 for FULL_STOP to reject 3x2 noise specks while keeping valid compact 3x3 (area=6) handwritten periods."
+    },
+    {
+      "id": "P0-2a",
+      "file": "src/ocr/full_page_ocr.py",
+      "symbol": "guard_consecutive_virama_with_logits + TamilFullPageOCR.recognize_word_crop_detailed",
+      "change": "Add evidence-gated post-CTC guard suppressing illegal duplicate '\\u0bcd' immediately after '\\u0bcd' ONLY when the duplicate virama frame peak softmax < 0.85 or margin < 0.50; preserve all valid Tamil text, high-confidence emissions, and unresolved 'ைெ'/'ஒு' sequences."
+    },
+    {
+      "id": "TESTS",
+      "file": "tests/test_punctuation_and_layout.py, tests/test_unicode_validator.py",
+      "symbol": "TestStageAHandwrittenPunctuation, TestTamilUnicodeValidator",
+      "change": "Added 3 Stage A P0-1 regression tests (overlapping ellipsis cluster, tall-crop colon with interior sliver, 3x2 noise vs 3x3 dot) and 1 P0-2 suite covering weak duplicate pulli suppression, strong-logit negative control, and preservation of valid Tamil words + 'ைெ'/'ஒு'."
+    }
+  ],
+  "changes_rejected_or_deferred": [
+    {
+      "item": "Global ref_h shrinking from max(line_h, h, 16) to line_h / fg_h",
+      "status": "REJECTED & REVERTED",
+      "reason": "Reduced stem_x2 right-margin (0.04*ref_h) by 1px on Sample 4 L0 ('நிழலானேன்..' 269->268 px), causing a CRNN regression ('நிழலாேன்...' with new 'ாே' anomaly). Restoring original ref_h while using colon_edge_dots resolved S4 L1 with zero S4 L0 regression."
+    },
+    {
+      "item": "Post-CTC heuristic rewriting of 'ைெ' ('பழைெய்ககு') and 'ஒு'",
+      "status": "DEFERRED / INTENTIONALLY UNRESOLVED AT P0",
+      "reason": "CTC logits do not provide unambiguous character/boundary evidence (S3 L5 involves segmentation merge + 4 char confusions; S4 L15 has blank=0.7311 vs 'ர'=0.2647). Requires P1 segmentation/model/beam improvements."
+    },
+    {
+      "item": "P1/P2/P3 improvements (bimodal segmentation, word refusion, Kaggle M1 retraining, '. '/',' tolerance)",
+      "status": "DEFERRED TO PHASE 7+",
+      "reason": "Out of scope for strict P0 Phase 6 mandate."
+    }
+  ],
+  "test_results": {
+    "android_compatible_suites_run_1": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 pytest -p no:cacheprovider tests/test_punctuation_and_layout.py tests/test_unicode_validator.py tests/test_unicode_virama_repair.py tests/test_tamil_unicode_ocr.py tests/test_hardening_and_ux_fixes.py tests/test_full_page_ocr.py tests/test_app.py tests/test_mobile_android.py tests/test_adaptive_word_segmentation.py tests/test_word_refusion.py tests/test_security_and_hardening.py tests/test_boundary_filtering.py tests/test_bounded_padding.py tests/test_preflight_image_quality.py -v",
+      "passed": 125,
+      "failed": 0,
+      "skipped": 3,
+      "skipped_names": [
+        "tests/test_word_refusion.py::TestWordRefusionPrototype::test_incident_image_refusion_evaluation",
+        "tests/test_bounded_padding.py::TestBoundedInterLinePadding::test_06_real_notebook_regression_crop_boundaries",
+        "tests/test_preflight_image_quality.py::TestPreflightImageQuality::test_07_user_notebook_regression_example"
+      ]
+    },
+    "crnn_and_kaggle_run_2": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 pytest -p no:cacheprovider tests/test_crnn_dataset.py tests/test_kaggle_pipeline.py -k \"not test_ctc_loss_backward_step\" -v",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 1,
+      "deselected": 1,
+      "deselected_reason": "test_ctc_loss_backward_step requires sympy (desktop/CI dev dependency omitted in Android Termux)."
+    },
+    "blocked_desktop_pdfplumber_suites": {
+      "files": [
+        "tests/test_export_concurrency.py",
+        "tests/test_export_alignment.py",
+        "tests/test_pdf_unicode_rendering.py"
+      ],
+      "status": "ERROR during collection (ModuleNotFoundError: No module named 'pdfplumber' on Android Termux); PDF Unicode/thread concurrency tested via pypdfium2 + TestPDFExportCompatibilityAndHardening in test_hardening_and_ux_fixes.py & test_punctuation_and_layout.py."
+    }
+  },
+  "benchmark_comparison": {
+    "aggregate_before": {
+      "status": "ok",
+      "evaluated_count": 4,
+      "missing_count": 0,
+      "raw_nfc": {
+        "edits": 124,
+        "ref_len": 2420,
+        "cer": 0.05124
+      },
+      "normalized": {
+        "char_edits": 115,
+        "ref_chars": 2399,
+        "cer": 0.047937,
+        "word_edits": 95,
+        "ref_words": 306,
+        "wer": 0.310458
+      },
+      "punctuation_insensitive": {
+        "char_edits": 89,
+        "ref_chars": 2332,
+        "cer": 0.038165,
+        "word_edits": 81,
+        "ref_words": 306,
+        "wer": 0.264706
+      },
+      "word_exact_match_accuracy": 0.72549,
+      "exact_word_matches": "222/306"
+    },
+    "aggregate_after": {
+      "status": "ok",
+      "evaluated_count": 4,
+      "missing_count": 0,
+      "raw_nfc": {
+        "edits": 116,
+        "ref_len": 2420,
+        "cer": 0.047934
+      },
+      "normalized": {
+        "char_edits": 107,
+        "ref_chars": 2399,
+        "cer": 0.044602,
+        "word_edits": 91,
+        "ref_words": 306,
+        "wer": 0.297386
+      },
+      "punctuation_insensitive": {
+        "char_edits": 88,
+        "ref_chars": 2332,
+        "cer": 0.037736,
+        "word_edits": 80,
+        "ref_words": 306,
+        "wer": 0.261438
+      },
+      "word_exact_match_accuracy": 0.738562,
+      "exact_word_matches": "226/306"
+    },
+    "raw_full_text_before": {
+      "status": "ok",
+      "evaluated_count": 4,
+      "missing_count": 0,
+      "raw_nfc": {
+        "edits": 137,
+        "ref_len": 2420,
+        "cer": 0.056612
+      },
+      "normalized": {
+        "char_edits": 128,
+        "ref_chars": 2399,
+        "cer": 0.053356,
+        "word_edits": 104,
+        "ref_words": 306,
+        "wer": 0.339869
+      },
+      "punctuation_insensitive": {
+        "char_edits": 89,
+        "ref_chars": 2332,
+        "cer": 0.038165,
+        "word_edits": 81,
+        "ref_words": 306,
+        "wer": 0.264706
+      }
+    },
+    "raw_full_text_after": {
+      "status": "ok",
+      "evaluated_count": 4,
+      "missing_count": 0,
+      "raw_nfc": {
+        "edits": 129,
+        "ref_len": 2420,
+        "cer": 0.053306
+      },
+      "normalized": {
+        "char_edits": 120,
+        "ref_chars": 2399,
+        "cer": 0.050021,
+        "word_edits": 100,
+        "ref_words": 306,
+        "wer": 0.326797
+      },
+      "punctuation_insensitive": {
+        "char_edits": 88,
+        "ref_chars": 2332,
+        "cer": 0.037736,
+        "word_edits": 80,
+        "ref_words": 306,
+        "wer": 0.261438
+      }
+    },
+    "exact_line_matches_before": "14/65",
+    "exact_line_matches_after": "16/65",
+    "exact_pages_before": "0/4",
+    "exact_pages_after": "0/4",
+    "per_sample": [
+      {
+        "sample": "Sample 1",
+        "before": {
+          "norm_cer": 0.039356,
+          "norm_char_edits": "22/559",
+          "norm_wer": 0.342857,
+          "norm_word_edits": "24/70",
+          "nopunct_cer": 0.034862,
+          "nopunct_wer": 0.3,
+          "word_exact": "49/70",
+          "line_exact": "2/15",
+          "anomalies": 0,
+          "pdf_words_matched": "72/72"
+        },
+        "after": {
+          "norm_cer": 0.039356,
+          "norm_char_edits": "22/559",
+          "norm_wer": 0.342857,
+          "norm_word_edits": "24/70",
+          "nopunct_cer": 0.034862,
+          "nopunct_wer": 0.3,
+          "word_exact": "49/70",
+          "line_exact": "2/15",
+          "anomalies": 0,
+          "pdf_words_matched": "72/72"
+        }
+      },
+      {
+        "sample": "Sample 2",
+        "before": {
+          "norm_cer": 0.050089,
+          "norm_char_edits": "28/559",
+          "norm_wer": 0.333333,
+          "norm_word_edits": "23/69",
+          "nopunct_cer": 0.044037,
+          "nopunct_wer": 0.318841,
+          "word_exact": "51/69",
+          "line_exact": "3/15",
+          "anomalies": 0,
+          "pdf_words_matched": "74/74"
+        },
+        "after": {
+          "norm_cer": 0.050089,
+          "norm_char_edits": "28/559",
+          "norm_wer": 0.333333,
+          "norm_word_edits": "23/69",
+          "nopunct_cer": 0.044037,
+          "nopunct_wer": 0.318841,
+          "word_exact": "51/69",
+          "line_exact": "3/15",
+          "anomalies": 0,
+          "pdf_words_matched": "74/74"
+        }
+      },
+      {
+        "sample": "Sample 3",
+        "before": {
+          "norm_cer": 0.067138,
+          "norm_char_edits": "38/566",
+          "norm_wer": 0.391304,
+          "norm_word_edits": "27/69",
+          "nopunct_cer": 0.054446,
+          "nopunct_wer": 0.318841,
+          "word_exact": "45/69",
+          "line_exact": "5/16",
+          "anomalies": 1,
+          "pdf_words_matched": "69/70"
+        },
+        "after": {
+          "norm_cer": 0.065371,
+          "norm_char_edits": "37/566",
+          "norm_wer": 0.376812,
+          "norm_word_edits": "26/69",
+          "nopunct_cer": 0.054446,
+          "nopunct_wer": 0.318841,
+          "word_exact": "46/69",
+          "line_exact": "5/16",
+          "anomalies": 1,
+          "pdf_words_matched": "69/70"
+        }
+      },
+      {
+        "sample": "Sample 4",
+        "before": {
+          "norm_cer": 0.037762,
+          "norm_char_edits": "27/715",
+          "norm_wer": 0.214286,
+          "norm_word_edits": "21/98",
+          "nopunct_cer": 0.023155,
+          "nopunct_wer": 0.163265,
+          "word_exact": "77/98",
+          "line_exact": "4/19",
+          "anomalies": 2,
+          "pdf_words_matched": "95/96"
+        },
+        "after": {
+          "norm_cer": 0.027972,
+          "norm_char_edits": "20/715",
+          "norm_wer": 0.183673,
+          "norm_word_edits": "18/98",
+          "nopunct_cer": 0.021708,
+          "nopunct_wer": 0.153061,
+          "word_exact": "80/98",
+          "line_exact": "6/19",
+          "anomalies": 1,
+          "pdf_words_matched": "96/96"
+        }
+      }
+    ]
+  },
+  "unicode_and_export_results": {
+    "is_nfc_all_samples": true,
+    "consecutive_virama_after": 0,
+    "remaining_anomalies": {
+      "Sample 1": [],
+      "Sample 2": [],
+      "Sample 3": [
+        {
+          "line_idx": 5,
+          "type": "MULTIPLE_VOWEL_SIGNS",
+          "pos": 33,
+          "sequence": "ைெ",
+          "codepoints": "U+0BC8 + U+0BC6",
+          "description": "Consecutive dependent vowel signs 'ைெ' detected"
+        }
+      ],
+      "Sample 4": [
+        {
+          "line_idx": 15,
+          "type": "INVALID_VOWEL_COMBINATION",
+          "pos": 0,
+          "sequence": "ஒு",
+          "codepoints": "U+0B92 + U+0BC1",
+          "description": "Independent vowel 'ஒ' is illegally followed by combining mark 'ு'"
+        }
+      ]
+    },
+    "export_audit_after": {
+      "Sample 1": {
+        "txt_exact_nfc_match": true,
+        "txt_bytes": 1509,
+        "docx_bytes": 37459,
+        "docx_exact_line_count": true,
+        "docx_all_lines_match": true,
+        "pdf_bytes": 68583,
+        "pdf_header_ok": true,
+        "pdf_fontfile2_present": true,
+        "pdf_tounicode_present": true,
+        "pdf_pages": 1,
+        "pdf_render_nonblank": true,
+        "pdf_words_matched_best_order": "72/72"
+      },
+      "Sample 2": {
+        "txt_exact_nfc_match": true,
+        "txt_bytes": 1506,
+        "docx_bytes": 37459,
+        "docx_exact_line_count": true,
+        "docx_all_lines_match": true,
+        "pdf_bytes": 67892,
+        "pdf_header_ok": true,
+        "pdf_fontfile2_present": true,
+        "pdf_tounicode_present": true,
+        "pdf_pages": 1,
+        "pdf_render_nonblank": true,
+        "pdf_words_matched_best_order": "74/74"
+      },
+      "Sample 3": {
+        "txt_exact_nfc_match": true,
+        "txt_bytes": 1511,
+        "docx_bytes": 37464,
+        "docx_exact_line_count": true,
+        "docx_all_lines_match": true,
+        "pdf_bytes": 69465,
+        "pdf_header_ok": true,
+        "pdf_fontfile2_present": true,
+        "pdf_tounicode_present": true,
+        "pdf_pages": 1,
+        "pdf_render_nonblank": true,
+        "pdf_words_matched_best_order": "69/70"
+      },
+      "Sample 4": {
+        "txt_exact_nfc_match": true,
+        "txt_bytes": 1890,
+        "docx_bytes": 37494,
+        "docx_exact_line_count": true,
+        "docx_all_lines_match": true,
+        "pdf_bytes": 80090,
+        "pdf_header_ok": true,
+        "pdf_fontfile2_present": true,
+        "pdf_tounicode_present": true,
+        "pdf_pages": 1,
+        "pdf_render_nonblank": true,
+        "pdf_words_matched_best_order": "96/96"
+      }
+    }
+  },
+  "remaining_defects": [
+    "Sample 3 Line 5 MULTIPLE_VOWEL_SIGNS ('ைெ' in 'பழைெய்ககு' vs GT 'மழை பெய்தது.') caused by P1 segmentation merge + CRNN omissions.",
+    "Sample 4 Line 15 INVALID_VOWEL_COMBINATION ('ஒு' vs GT 'ஒரு') caused by narrow T=17 crop where blank beat 'ர' (0.731 vs 0.265).",
+    "Sample 3 PDF unmatched word count (69/70) caused solely by unresolved malformed 'பழைெய்ககு' visual matra shaping.",
+    "P1 word splits (11) / merges (5), genuine CRNN character confusions (அ->வ 10x, உ->வ 5x, த->க 4x, ண->ன 3x, ப->ழ 2x), and Stage A '. '/',' misses on 'உழைப்பாளி.'/'மாறியது,'."
+  ],
+  "phase7_recommendation": "Proceed with Phase 7 (P1 improvements): (1) bimodal/valley-calibrated inter-word spacing in page_segmentation.py + unpadded refuse_adjacent_word_segments calibration, (2) targeted Kaggle GPU M1 fine-tuning focusing on அ/ஆ->வ, உ->வ, த->க, ண->ன, ப->ழ and short-vowel deletions gated strictly against the 4-page 600 DPI benchmark, and (3) P2 Stage A '.'/',' stem proximity handling + desktop CI pdfplumber verification."
+}

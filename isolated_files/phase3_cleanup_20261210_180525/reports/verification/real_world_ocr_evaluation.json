@@ -1,0 +1,156 @@
+{
+  "mode": "live_m1",
+  "gt_dir": "/storage/emulated/0/Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth",
+  "zip_path": "/storage/emulated/0/Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_new.zip",
+  "results_dir": null,
+  "methodology": {
+    "normalization": "Unicode NFC + LF line-endings; raw_nfc compares exact lines, normalized collapses repeated inline whitespace and blank lines while keeping punctuation sensitive; punctuation_insensitive strips [.,?!:;\"'()-\\u201c\\u201d\\u2018\\u2019\\u2026]. Handwritten spellings in ground truth are preserved untouched.",
+    "cer_formula": "(substitutions + deletions + insertions) / len(reference_chars)",
+    "wer_formula": "(word_substitutions + word_deletions + word_insertions) / len(reference_words)",
+    "empty_reference_handling": "Returns null rate with status=empty_reference when denominator N=0."
+  },
+  "samples": [
+    {
+      "sample": "Sample 1",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 22,
+        "ref_len": 563,
+        "cer": 0.039076,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 22,
+        "ref_chars": 559,
+        "cer": 0.039356,
+        "word_edits": 24,
+        "ref_words": 70,
+        "wer": 0.342857
+      },
+      "punctuation_insensitive": {
+        "char_edits": 19,
+        "ref_chars": 545,
+        "cer": 0.034862,
+        "word_edits": 21,
+        "ref_words": 70,
+        "wer": 0.3
+      },
+      "source": "live_m1:Full_page_sample_1/Full_page_sample_1.jpg",
+      "total_lines": 15,
+      "total_words": 72
+    },
+    {
+      "sample": "Sample 2",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 30,
+        "ref_len": 563,
+        "cer": 0.053286,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 28,
+        "ref_chars": 559,
+        "cer": 0.050089,
+        "word_edits": 23,
+        "ref_words": 69,
+        "wer": 0.333333
+      },
+      "punctuation_insensitive": {
+        "char_edits": 24,
+        "ref_chars": 545,
+        "cer": 0.044037,
+        "word_edits": 22,
+        "ref_words": 69,
+        "wer": 0.318841
+      },
+      "source": "live_m1:Full_page_sample_2/Full_page_sample_2.jpg",
+      "total_lines": 15,
+      "total_words": 74
+    },
+    {
+      "sample": "Sample 3",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 39,
+        "ref_len": 572,
+        "cer": 0.068182,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 38,
+        "ref_chars": 566,
+        "cer": 0.067138,
+        "word_edits": 27,
+        "ref_words": 69,
+        "wer": 0.391304
+      },
+      "punctuation_insensitive": {
+        "char_edits": 30,
+        "ref_chars": 551,
+        "cer": 0.054446,
+        "word_edits": 22,
+        "ref_words": 69,
+        "wer": 0.318841
+      },
+      "source": "live_m1:Full_page_sample_3/Full_page_sample_3.jpg",
+      "total_lines": 16,
+      "total_words": 70
+    },
+    {
+      "sample": "Sample 4",
+      "status": "evaluated",
+      "raw_nfc": {
+        "edits": 33,
+        "ref_len": 722,
+        "cer": 0.045706,
+        "status": "ok"
+      },
+      "normalized": {
+        "char_edits": 27,
+        "ref_chars": 715,
+        "cer": 0.037762,
+        "word_edits": 21,
+        "ref_words": 98,
+        "wer": 0.214286
+      },
+      "punctuation_insensitive": {
+        "char_edits": 16,
+        "ref_chars": 691,
+        "cer": 0.023155,
+        "word_edits": 16,
+        "ref_words": 98,
+        "wer": 0.163265
+      },
+      "source": "live_m1:Full_page_sample_4/Full_page_sample_4.jpg",
+      "total_lines": 19,
+      "total_words": 97
+    }
+  ],
+  "overall": {
+    "status": "ok",
+    "evaluated_count": 4,
+    "missing_count": 0,
+    "raw_nfc": {
+      "edits": 124,
+      "ref_len": 2420,
+      "cer": 0.05124
+    },
+    "normalized": {
+      "char_edits": 115,
+      "ref_chars": 2399,
+      "cer": 0.047937,
+      "word_edits": 95,
+      "ref_words": 306,
+      "wer": 0.310458
+    },
+    "punctuation_insensitive": {
+      "char_edits": 89,
+      "ref_chars": 2332,
+      "cer": 0.038165,
+      "word_edits": 81,
+      "ref_words": 306,
+      "wer": 0.264706
+    }
+  }
+}

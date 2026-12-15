@@ -1,0 +1,114 @@
+{
+  "metadata": {
+    "phase": "Phase 7 Engineering Readiness Plan",
+    "title": "Adaptive Word Segmentation and Word Refusion Improvements",
+    "generated_at_utc": "2026-12-11T17:59:56.850206+00:00",
+    "release_baseline_commit": "bc9b179640aecc4dcde5ba834e565492c4e49685",
+    "mode": "Investigation and planning only — no implementation, training, checkpoint, vocab, or architecture edits."
+  },
+  "observed_telemetry": {
+    "core_h_vs_line_h_median_px": {
+      "Sample 1": {
+        "line_h_med": 84.0,
+        "core_h_med": 54.0,
+        "word_space_med": 66.5
+      },
+      "Sample 2": {
+        "line_h_med": 81.0,
+        "core_h_med": 45.0,
+        "word_space_med": 69.0
+      },
+      "Sample 3": {
+        "line_h_med": 97.5,
+        "core_h_med": 80.5,
+        "word_space_med": 65.0
+      },
+      "Sample 4": {
+        "line_h_med": 79.0,
+        "core_h_med": 45.0,
+        "word_space_med": 51.0
+      }
+    },
+    "enable_word_refusion_baseline_on_4_pages": {
+      "Sample 1": "No events (padded gaps 4..14px missed triggers or > max_gap_px=8)",
+      "Sample 2": "2 events accepted ('வ'+'ழைப்பாளி.' -> 'உழைப்பாளி' [lost '.'], 'வ'+'ழைப்பும்' -> 'உழைப்பும்')",
+      "Sample 3": "No events ('வ'+'ழைப்பம்' padded gap=19px > 8)",
+      "Sample 4": "No events"
+    }
+  },
+  "prioritized_issues": [
+    {
+      "id": "P7-01",
+      "priority": "P1-HIGH",
+      "status": "CONFIRMED DEFECT",
+      "area": "Adaptive segmentation threshold collision (17–33 px) causing splits & merges",
+      "location": "src/ocr/page_segmentation.py :: PageSegmenter.process_page (lines 728–753) and segment_words_in_line (lines 527–564)",
+      "current_algorithm": "Computes adaptive_gap = max(7, round(eff_h * gap_ratio)) with gap_ratio=0.25 (or 0.30 if eff_h >= 120) using bounding-box line height `line_h = y2 - y1`, clamped via `eff_h = max(line_h, min(round(0.78*med_line_h), round(1.35*line_h)))`.",
+      "reproducible_failure": "Measured across all 4 600 DPI samples (prepared 1556x2200): bounding-box `line_h` (median 79.0–97.5 px) is inflated 1.21x–1.80x above horizontal core ink height `core_h` (median 45.0–80.5 px) by ascenders/descenders. Intra-word syllable gaps of 17–33 px exceed `adaptive_gap` (16–29 px) on 11 split events (e.g. S1 L4 `விதைப் பான்.` gap=26>18, S1 L7 `பசுமை யாக` gap=20>19, S2 L7 `முளைத் தன` 20==20, S2 L14 `என் பதாகும்.` 17>16, S3 L8 `மகிழ்ச் சி` 33>29) even though true inter-word spaces on those lines are 46–99 px. Conversely, tight true inter-word spaces of 18–25 px fall below inflated `adaptive_gap` (21–28 px) on 5 merge events (S1 L5 `மழைபெய்தது.` 20<24, S3 L5 `ஒருநாள்` 23<28, S3 L5 `பழைெய்ககு` 25<28 [which causes 'ைெ'], S4 L4 `நீபிம்பம்` 18<21, S4 L14 `ஏங்கிவீசிட்` 20<22).",
+      "expected_behavior": "Separate intra-word glyph gaps cleanly from inter-word spaces per page/line spacing regime.",
+      "actual_behavior": "A single rigid percentage of protruding bounding-box `line_h` collides across the 17–33 px band, producing both over-splits on wide-spaced pages (S1–S3) and under-splits (merges) on tight-spaced lines (S4, S1 L5, S3 L5).",
+      "proposed_minimal_correction": "1) Measure `core_h` (rows with ink >= 25% of line peak row sum) alongside page-wide inter-segment gap distribution; 2) When a page shows bimodal gap separation (typical intra-char cluster 5–16 px vs true word space median 51–69 px), set baseline `adaptive_gap` near the empirical valley calibrated by `core_h` + page median word-gap ratio (staying >= ~0.28 * core_h and adapting downward on tight-spaced scripts like Sample 4 while resisting false splits in the 17–33 px trough on wide-spaced prose S1–S3).",
+      "required_tests": [
+        "tests/test_adaptive_word_segmentation.py (all 5 existing tests including `நீ தான்`, `வா கை போ`, pulli, intra-word 4px gaps)",
+        "New synthetic bimodal spacing regression tests (wide prose spaces 55–80px with 22px syllable lift; tight poetry spaces 18–20px with tall ascenders)",
+        "4-page real-world benchmark comparison verifying net reduction in split+merge counts and WER drop without CER regression."
+      ],
+      "risk": "MEDIUM — over-raising gap cuts risks merging short 2-word gaps (`மழை பெய்தது.`); over-lowering risks splitting wide pen lifts (`உ ழைப்பும்`). Must guard via bimodal valley detection + refusion fallback."
+    },
+    {
+      "id": "P7-02",
+      "priority": "P1-HIGH",
+      "status": "CONFIRMED DEFECT",
+      "area": "Word refusion padding-offset distortion, narrow-suffix blindness, and Stage A punctuation loss",
+      "location": "src/ocr/full_page_ocr.py :: refuse_adjacent_word_segments (lines 400–495) and process_document (lines 625–650); src/ocr/page_segmentation.py (line 782)",
+      "current_algorithm": "PageSegmenter pads each word bbox horizontally by `pad_x = max(3, round(0.10*line_h))`. Then `refuse_adjacent_word_segments` computes `gap_px = w2['bbox'][0] - (w1['bbox'][0] + w1['bbox'][2])`, requires `gap_px <= 8` (and `gap_ratio <= 0.15`) or `gap_px <= 4`, checks only `w1` for narrow width/bare consonant, re-runs `self.recognize_word_crop(comb_crop)`, requires `comb_pred.startswith(t1)` for bare consonants, and replaces `(w1, w2)` without running Stage A punctuation or preserving `lead_p`/`trail_p`.",
+      "reproducible_failure": "Live run with `enable_word_refusion=True` on all 4 pages showed: (1) On Sample 2 (`வ` + `ழைப்பாளி.` gap=7px -> `'உழைப்பாளி'`), Stage A's trailing period `'.'` was DROPPED from `combined_pred`! (2) On Sample 1 L12 (`'\"வ'` + `'ழைப்பும்'`, raw gap=32px) and Sample 3 L12 (`'வ'` + `'ழைப்பம்'`, raw gap=47px), padded `gap_px` was 14px and 19px (`> max_gap_px=8`) so refusion never fired. (3) On Sample 1 L7 (`'பசுமை'` `conf=0.998` + `'யாக'` `conf=0.448`, padded `gap_px=4`), `w2` was narrow/uncertain while `w1` was wide and `gap_px > 3`, so refusion never fired. (4) Requiring `comb_pred.startswith(t1)` rejects valid corrections when isolated `உ` was misrecognized as bare consonant `'வ'` (`'வ' + 'ழைப்பும்' -> 'உழைப்பும்'` only succeeded via the `is_narrow` branch!).",
+      "expected_behavior": "Compare unpadded segment boundaries (or account for `2 * pad_x`), trigger candidate fusion checks on narrow/uncertain right-hand suffix fragments (`யாக`, `தன`, `பான்.`) as well as left-hand prefixes, compare acoustic CTC confidence (`min_char_prob` / `mean_char_confidence` + anomaly elimination) between split vs merged recognition, and preserve/re-run Stage A punctuation on the fused crop.",
+      "actual_behavior": "Refusion ignores right-side fragments, rejects moderate raw gaps when padded offsets don't cancel, blocks `comb_pred` when initial glyph flips `வ->உ`, drops Stage A leading/trailing punctuation (`\"`, `.`), and remains disabled (`False`) by default.",
+      "proposed_minimal_correction": "1) Store `unpadded_x1`/`unpadded_x2` (or subtract `2*pad_x` / use binary_mask x-extents) in word metadata for exact raw gap measurement; 2) Allow candidate test when raw_gap is in the collision zone and EITHER `w1` or `w2` is narrow (`< 0.45*line_h`) or low-confidence (`min_char_confidence < 0.75`); 3) Accept fusion only if `comb_pred` is non-anomalous, improves or matches mean character confidence cleanly, respects `INDEPENDENT_SHORT_WORDS`, and runs `analyze_word_crop_punctuation` on the combined binary mask before CRNN so `.` / `\"` punctuation is never stripped; 4) Keep default flag opt-in until validated against 4-page CER/WER & `test_word_refusion.py`.",
+      "required_tests": [
+        "tests/test_word_refusion.py (existing 7+ tests, keeping `நீ தான்` safeguard passing)",
+        "New unit test verifying trailing '.' and leading '\"' preservation during fusion",
+        "New unit test verifying narrow low-conf `w2` suffix fusion ('பசுமை' + 'யாக') and `வ`->`உ` prefix flip allowance when confidence increases."
+      ],
+      "risk": "MEDIUM — aggressive fusion could re-merge genuinely separate short words (e.g. `ஒரு நாள்`); strict `INDEPENDENT_SHORT_WORDS` + confidence improvement + page median word-gap ratio guard (< 0.60 * page_med_word_gap) mitigates false merges."
+    },
+    {
+      "id": "P7-03",
+      "priority": "P2-MEDIUM",
+      "status": "CONFIRMED DEFECT (Interaction: Segmentation x Stage A Punctuation)",
+      "area": "Trailing/leading punctuation interaction & fragment filtering (`segment_words_in_line` + `punctuation.py`)",
+      "location": "src/ocr/page_segmentation.py :: segment_words_in_line (lines 540–600); src/ocr/punctuation.py (lines 136–158, 320–349)",
+      "current_algorithm": "`segment_words_in_line` uses `effective_min_word = max(12, round(0.22 * line_h))` (~18–21 px) and merges segments narrower than `effective_min_word` up to `max_fragment_gap`. Meanwhile Stage A treats standalone horizontal dashes in separate word segments (`'-'`), whereas in S3 L15 (`-கமலகண்ணன்`), gap=20px > `adapt_gap`=16px split `'-'` into its own word segment (`'- கமலகண்ணன்'`). And in `S1 L2`/`S3 L2` (`உழைப்பாளி.`), `0–1 px` gap to `.` fell below `min_gap = max(2, round(0.025*ref_h))`, leaving `.` untrimmed inside CRNN input; in `S1 L8` (`மாறியது,`), adjacent-line overhang triggered `top_clear == False`.",
+      "reproducible_failure": "Measured in Phase 5/6 diagnostics: S3 L15 splits `-கமலகண்ணன்` at 20px; S1 L2 / S3 L2 miss `.` at 0–1px gap; S1 L8 misses `,` due to upper overhang at `y=0..20`.",
+      "expected_behavior": "Preserve hyphen attachment when `-` directly prefixes a signature (`-கமலகண்ணன்` or explicit rule) OR keep consistent spacing; avoid losing `,`/`.` solely from `0–1 px` contour proximity or padded upper-zone bleed.",
+      "actual_behavior": "Inter-stage coupling turns small punctuation proximity into missing punctuation edits and splits signature hyphens.",
+      "proposed_minimal_correction": "Keep Phase 7 tightly scoped: evaluate only Stage A upper-zone `top_clear` bounding to active ink height band (avoiding top padding bleed like S1 L8 `,`) and document hyphen segmentation behavior cleanly; avoid weakening `min_gap` on `.` without regression verification on curved Tamil glyph hooks (`ள`, `ழ`, `ி`).",
+      "required_tests": [
+        "tests/test_punctuation_and_layout.py (comma with upper overhang, standalone hyphen, pulli negative control)",
+        "4-page real-world punctuation accuracy audit."
+      ],
+      "risk": "LOW–MEDIUM — lowering `min_gap` on trailing dots could misclassify broken `ள`/`ழ` tips as `.`, so must stay gated against pulli/stroke negative controls."
+    },
+    {
+      "id": "P7-04",
+      "priority": "P2-LOW/MEDIUM (HYPOTHESIS TO BENCHMARK)",
+      "status": "HYPOTHESIS — NEEDS PARAMETERIZED ABLATION",
+      "area": "Short-line / touching-line boundary height (`eff_h`) & `col_thresh` sensitivity",
+      "location": "src/ocr/page_segmentation.py :: segment_words_in_line (line 528 `col_thresh = max(0.0, h * 0.03)`) and process_page (lines 739–776)",
+      "current_algorithm": "`is_blank = (vproj <= h * 0.03)` allows up to `~2–4` foreground pixels per column to still count as blank space, which helps ignore faint paper speckles or tiny slant overhang, but on tall lines (`line_h=134`) turns `0.30 * eff_h = 40 px` into `adaptive_gap=40`.",
+      "reproducible_failure": "Observed `S3 L12` (`line_h=134 px`, `adaptive_gap=40 px` due to `eff_h >= 120` 0.30 boost) where true inter-word space `41 px` barely cleared `40 px`, while internal gap `47 px` in `\"உழைப்பும்` still split.",
+      "expected_behavior": "Tall-line boost should not inflate `adaptive_gap` when `line_h` height comes from single ascender/descender spikes while core handwriting size is normal.",
+      "actual_behavior": "Using raw `line_h >= 120` triggers the `0.30` boost even when `core_h` is `~50–80 px`.",
+      "proposed_minimal_correction": "Gate the `>= 120` tall-line boost on `core_h` (or median page line height) rather than single-line raw bounding height `eff_h`.",
+      "required_tests": [
+        "tests/test_bounded_padding.py, tests/test_boundary_filtering.py, tests/test_adaptive_word_segmentation.py"
+      ],
+      "risk": "LOW — single tall-ascender lines will no longer inflate inter-word threshold artificially."
+    }
+  ],
+  "validation_strategy": {
+    "android_arm64": "Run all segmentation, refusion, boundary, bounded-padding, preflight, punctuation, mobile, and 4-page private benchmark comparisons with zero model changes.",
+    "desktop_x86_64": "Validate full pytest suite (including pdfplumber export tests and sympy tests) on Kaggle/Linux x86_64 via isolated candidate patch before any promotion."
+  }
+}

@@ -1,0 +1,186 @@
+# Pre-Migration Workspace Inventory & Security Scan (Stage 5)
+
+- **Text Files Content-Scanned for Secrets:** `223`
+- **Secret Pattern Matches:** `0`
+- **Slide Preview PNGs Accounted For:** `23` / 23
+
+## Area Summary
+| Area | Included Files | Included MB | Excluded Files | Excluded MB | Review |
+|---|---:|---:|---:|---:|---:|
+| `Tamil-Handwritten-OCR` | 122 | 49.79 | 96 | 47.42 | 0 |
+| `antigravity_files` | 148 | 11.78 | 0 | 0.00 | 0 |
+| `isolated_files` | 5 | 0.11 | 71 | 1.07 | 0 |
+| `workspace_management` | 8 | 0.29 | 0 | 0.00 | 0 |
+| `workspace_root` | 3 | 0.00 | 3 | 4.96 | 0 |
+
+## Excluded Items
+- `Tamil-Handwritten-OCR/.pytest_cache/.gitignore` (37 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/.pytest_cache/CACHEDIR.TAG` (191 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/.pytest_cache/README.md` (302 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/.pytest_cache/v/cache/lastfailed` (2 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/.pytest_cache/v/cache/nodeids` (20,066 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/__pycache__/gunicorn.conf.cpython-311.pyc` (1,621 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/__pycache__/gunicorn.conf.cpython-314.pyc` (1,676 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/app/__pycache__/__init__.cpython-311.pyc` (267 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/app/__pycache__/__init__.cpython-314.pyc` (269 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/app/__pycache__/main.cpython-311.pyc` (60,432 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/app/__pycache__/main.cpython-314.pyc` (57,337 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/app/__pycache__/unicode_converter.cpython-311.pyc` (32,292 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/app/__pycache__/unicode_converter.cpython-314.pyc` (31,438 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/__pycache__/__init__.cpython-311.pyc` (232 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/__pycache__/__init__.cpython-314.pyc` (240 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/data/__pycache__/__init__.cpython-311.pyc` (239 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/data/__pycache__/__init__.cpython-314.pyc` (247 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/data/__pycache__/dataset.cpython-311.pyc` (23,933 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/data/__pycache__/vocab.cpython-311.pyc` (10,094 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/data/__pycache__/vocab.cpython-314.pyc` (10,553 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/inference/__pycache__/__init__.cpython-311.pyc` (243 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/inference/__pycache__/__init__.cpython-314.pyc` (251 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/inference/__pycache__/ctc_decoder.cpython-311.pyc` (11,586 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/inference/__pycache__/ctc_decoder.cpython-314.pyc` (11,301 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/models/__pycache__/__init__.cpython-311.pyc` (222 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/models/__pycache__/__init__.cpython-314.pyc` (230 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/models/__pycache__/crnn.cpython-311.pyc` (3,998 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/models/__pycache__/crnn.cpython-314.pyc` (4,105 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/__init__.cpython-311.pyc` (246 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/__init__.cpython-314.pyc` (254 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/full_page_ocr.cpython-311.pyc` (50,419 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/full_page_ocr.cpython-314.pyc` (49,877 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/page_segmentation.cpython-311.pyc` (48,740 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/page_segmentation.cpython-314.pyc` (48,611 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/punctuation.cpython-311.pyc` (34,906 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/src/ocr/__pycache__/punctuation.cpython-314.pyc` (31,810 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/__init__.cpython-311.pyc` (226 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/__init__.cpython-314.pyc` (234 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/evaluate_real_world_ocr.cpython-311.pyc` (25,067 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/evaluate_real_world_ocr.cpython-314.pyc` (25,688 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_adaptive_word_segmentation.cpython-311-pytest-9.2.0.pyc` (13,030 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_adaptive_word_segmentation.cpython-314-pytest-9.2.0.pyc` (11,396 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_app.cpython-311-pytest-9.2.0.pyc` (11,576 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_app.cpython-314-pytest-9.2.0.pyc` (10,945 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_boundary_filtering.cpython-311-pytest-9.2.0.pyc` (10,660 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_boundary_filtering.cpython-314-pytest-9.2.0.pyc` (9,716 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_bounded_padding.cpython-311-pytest-9.2.0.pyc` (15,474 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_bounded_padding.cpython-314-pytest-9.2.0.pyc` (13,739 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_crnn_dataset.cpython-311-pytest-9.2.0.pyc` (14,407 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_export_alignment.cpython-311-pytest-9.2.0.pyc` (15,532 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_export_concurrency.cpython-311-pytest-9.2.0.pyc` (10,774 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_full_page_ocr.cpython-311-pytest-9.2.0.pyc` (6,938 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_full_page_ocr.cpython-314-pytest-9.2.0.pyc` (6,359 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_hardening_and_ux_fixes.cpython-311-pytest-9.2.0.pyc` (25,838 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_hardening_and_ux_fixes.cpython-314-pytest-9.2.0.pyc` (23,253 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_kaggle_pipeline.cpython-311-pytest-9.2.0.pyc` (15,863 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_kaggle_pipeline.cpython-314-pytest-9.2.0.pyc` (13,902 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_mobile_android.cpython-311-pytest-9.2.0.pyc` (31,176 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_mobile_android.cpython-314-pytest-9.2.0.pyc` (28,868 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_pdf_unicode_rendering.cpython-311-pytest-9.2.0.pyc` (18,754 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_preflight_image_quality.cpython-311-pytest-9.2.0.pyc` (15,420 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_preflight_image_quality.cpython-314-pytest-9.2.0.pyc` (14,404 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_punctuation_and_layout.cpython-311-pytest-9.2.0.pyc` (29,186 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_punctuation_and_layout.cpython-314-pytest-9.2.0.pyc` (26,206 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_render_ocr_production.cpython-311-pytest-9.2.0.pyc` (25,119 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_render_ocr_production.cpython-314-pytest-9.2.0.pyc` (22,865 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_security_and_hardening.cpython-311-pytest-9.2.0.pyc` (47,369 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_security_and_hardening.cpython-314-pytest-9.2.0.pyc` (43,611 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_tamil_unicode_ocr.cpython-311-pytest-9.2.0.pyc` (10,062 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_tamil_unicode_ocr.cpython-314-pytest-9.2.0.pyc` (9,258 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_validator.cpython-311-pytest-9.2.0.pyc` (12,457 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_validator.cpython-314-pytest-9.2.0.pyc` (10,947 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_virama_repair.cpython-311-pytest-9.2.0.pyc` (6,970 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_unicode_virama_repair.cpython-314-pytest-9.2.0.pyc` (6,418 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_word_refusion.cpython-311-pytest-9.2.0.pyc` (23,521 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/__pycache__/test_word_refusion.cpython-314-pytest-9.2.0.pyc` (20,975 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test.zip` (12,065,676 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_new.zip` (12,067,718 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_new_after_correction.zip` (12,068,130 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/Full_page_sample_test_newest.zip` (12,068,315 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_1.txt` (1,517 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_2.txt` (1,519 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_3.txt` (1,540 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/tests/fixtures/real_world_600dpi/ground_truth/gt_sample_4.txt` (1,911 B) — **EXCLUDE**: Private benchmark archives and ground truth fixtures (excluded by policy)
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_audit.cpython-311.pyc` (26,234 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_audit.cpython-314.pyc` (23,970 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_utils.cpython-311.pyc` (14,746 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/dataset_utils.cpython-314.pyc` (15,456 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/evaluate_m1_kaggle.cpython-311.pyc` (15,888 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/evaluate_m1_kaggle.cpython-314.pyc` (15,361 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/export_checkpoint.cpython-311.pyc` (10,167 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/export_checkpoint.cpython-314.pyc` (9,712 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/train_m1_kaggle.cpython-311.pyc` (31,622 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/train_m1_kaggle.cpython-314.pyc` (31,127 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/vocabulary_audit.cpython-311.pyc` (9,535 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Tamil-Handwritten-OCR/training/kaggle/__pycache__/vocabulary_audit.cpython-314.pyc` (9,057 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/old_exports/Tamil_OCR_Kaggle_Training_Package.zip` (34,187 B) — **EXCLUDE**: Kaggle training package ZIP (excluded from GitHub by user decision; preserved locally)
+- `isolated_files/phase3_cleanup_20261210_180525/__pycache__/gunicorn.conf.cpython-314.pyc` (1,676 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/app/__pycache__/__init__.cpython-314.pyc` (195 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/app/__pycache__/main.cpython-314.pyc` (57,088 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/app/__pycache__/unicode_converter.cpython-314.pyc` (31,364 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/experiments/m1_accuracy_improvement/scripts/__pycache__/analyze_errors.cpython-314.pyc` (39,203 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/experiments/m1_accuracy_improvement/scripts/__pycache__/prepare_dataset.cpython-314.pyc` (16,857 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/experiments/m1_accuracy_improvement/scripts/__pycache__/run_finetune.cpython-314.pyc` (10,177 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/__pycache__/__init__.cpython-314.pyc` (240 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/data/__pycache__/__init__.cpython-314.pyc` (247 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/data/__pycache__/dataset.cpython-314.pyc` (23,149 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/data/__pycache__/vocab.cpython-314.pyc` (10,553 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/inference/__pycache__/__init__.cpython-314.pyc` (251 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/inference/__pycache__/ctc_decoder.cpython-314.pyc` (11,301 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/inference/__pycache__/evaluate_crnn.cpython-314.pyc` (10,096 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/models/__pycache__/__init__.cpython-314.pyc` (230 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/models/__pycache__/crnn.cpython-314.pyc` (4,105 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/__init__.cpython-314.pyc` (254 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/full_page_ocr.cpython-314.pyc` (37,042 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/page_segmentation.cpython-314.pyc` (48,700 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/ocr/__pycache__/punctuation.cpython-314.pyc` (30,040 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/training/__pycache__/__init__.cpython-314.pyc` (180 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/src/training/__pycache__/train_crnn.cpython-314.pyc` (19,922 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/__init__.cpython-314.pyc` (234 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/evaluate_real_world_ocr.cpython-314.pyc` (25,614 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_adaptive_word_segmentation.cpython-314-pytest-9.2.0.pyc` (6,975 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_adaptive_word_segmentation.cpython-314.pyc` (6,820 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_app.cpython-314-pytest-9.2.0.pyc` (10,913 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_app.cpython-314.pyc` (10,758 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_boundary_filtering.cpython-314-pytest-9.2.0.pyc` (9,684 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_boundary_filtering.cpython-314.pyc` (9,529 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_bounded_padding.cpython-314-pytest-9.2.0.pyc` (13,707 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_bounded_padding.cpython-314.pyc` (13,552 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_crnn_dataset.cpython-314-pytest-9.2.0.pyc` (13,378 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_crnn_dataset.cpython-314.pyc` (13,223 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_alignment.cpython-314-pytest-9.2.0.pyc` (14,261 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_alignment.cpython-314.pyc` (14,074 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_concurrency.cpython-314-pytest-9.2.0.pyc` (8,412 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_export_concurrency.cpython-314.pyc` (9,032 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_full_page_ocr.cpython-314-pytest-9.2.0.pyc` (6,327 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_full_page_ocr.cpython-314.pyc` (6,172 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_hardening_and_ux_fixes.cpython-314-pytest-9.2.0.pyc` (23,253 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_hardening_and_ux_fixes.cpython-314.pyc` (23,066 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_kaggle_pipeline.cpython-314-pytest-9.2.0.pyc` (13,870 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_kaggle_pipeline.cpython-314.pyc` (13,715 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_mobile_android.cpython-314-pytest-9.2.0.pyc` (28,868 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_mobile_android.cpython-314.pyc` (28,681 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_pdf_unicode_rendering.cpython-314-pytest-9.2.0.pyc` (16,576 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_pdf_unicode_rendering.cpython-314.pyc` (16,421 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_preflight_image_quality.cpython-314-pytest-9.2.0.pyc` (14,372 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_preflight_image_quality.cpython-314.pyc` (14,217 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_punctuation_and_layout.cpython-314-pytest-9.2.0.pyc` (18,738 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_punctuation_and_layout.cpython-314.pyc` (18,551 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_render_ocr_production.cpython-314-pytest-9.2.0.pyc` (20,510 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_render_ocr_production.cpython-314.pyc` (20,355 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_security_and_hardening.cpython-314-pytest-9.2.0.pyc` (43,579 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_security_and_hardening.cpython-314.pyc` (43,424 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_tamil_unicode_ocr.cpython-314-pytest-9.2.0.pyc` (9,226 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_tamil_unicode_ocr.cpython-314.pyc` (9,071 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_validator.cpython-314-pytest-9.2.0.pyc` (8,743 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_validator.cpython-314.pyc` (8,588 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_virama_repair.cpython-314-pytest-9.2.0.pyc` (6,386 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_unicode_virama_repair.cpython-314.pyc` (6,231 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_word_refusion.cpython-314-pytest-9.2.0.pyc` (13,248 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/tests/__pycache__/test_word_refusion.cpython-314.pyc` (13,093 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/dataset_audit.cpython-314.pyc` (23,896 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/dataset_utils.cpython-314.pyc` (15,382 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/evaluate_m1_kaggle.cpython-314.pyc` (15,287 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/export_checkpoint.cpython-314.pyc` (9,638 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/train_m1_kaggle.cpython-314.pyc` (31,053 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `isolated_files/phase3_cleanup_20261210_180525/training/kaggle/__pycache__/vocabulary_audit.cpython-314.pyc` (8,983 B) — **EXCLUDE**: Python/pytest cache or temporary file
+- `Mini Project PPT Format.ppt` (587,776 B) — **EXCLUDE**: Original college PPT template (excluded from GitHub by user decision; preserved locally)
+- `documentation that my friend completed fully.zip` (2,110,373 B) — **EXCLUDE**: Third-party friend project archive (excluded by user policy; preserved locally)
+- `sample documents send from clg side.zip` (2,503,700 B) — **EXCLUDE**: Third-party college reference archive (excluded by user policy; preserved locally)
