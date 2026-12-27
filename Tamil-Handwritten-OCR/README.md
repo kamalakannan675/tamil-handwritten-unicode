@@ -214,3 +214,34 @@ Tamil-Handwritten-OCR/
 - Full-page OCR inference (`_ocr_processing_lock`) and PDF generation (`_pdf_export_lock`) serialize concurrent CPU requests cleanly; cold CPU startup and first lazy `scipy.ndimage` preflight import add initial latency.
 
 See [docs/PROJECT_LIMITATIONS.md](docs/PROJECT_LIMITATIONS.md) for the complete analysis.
+
+---
+
+## MCA Mini Project Presentation
+
+**Project:** Tamil Handwritten Character Recognition and Unicode Conversion System
+
+**Presentation:** MCA Mini Project
+
+**Authors:**
+- Kamalakannan R — Register Number `25800119`
+- Jeevanantham M — Register Number `25800118`
+
+**Internal Guide:**
+- Mrs. M. ANANDHI, M.C.A.
+
+**Institution:**
+- Christ College of Engineering & Technology
+- Department of Computer Applications
+- Moolakulam, Puducherry – 605 010
+- Pondicherry University
+
+**Academic Period:**
+- July 2026 – December 2026
+
+**Deliverables:**
+- [Final PowerPoint Presentation (29 slides, PPTX)](docs/mca-presentation/Tamil_Handwritten_OCR_MCA_Presentation_Final_Redesigned.pptx)
+- [Final PDF Presentation (29 pages, PDF)](docs/mca-presentation/Tamil_Handwritten_OCR_MCA_Presentation_Final_Redesigned.pdf)
+- [Presentation Quality Assurance Report](docs/mca-presentation/PRESENTATION_QUALITY_REPORT.md)
+- [Rendered Slide Previews (29 PNGs)](docs/mca-presentation/slide_previews/)
+- [Build & Validation Scripts](docs/mca-presentation/scripts/)
