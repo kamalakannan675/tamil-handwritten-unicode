@@ -245,3 +245,12 @@ See [docs/PROJECT_LIMITATIONS.md](docs/PROJECT_LIMITATIONS.md) for the complete 
 - [Presentation Quality Assurance Report](docs/mca-presentation/PRESENTATION_QUALITY_REPORT.md)
 - [Rendered Slide Previews (29 PNGs)](docs/mca-presentation/slide_previews/)
 - [Build & Validation Scripts](docs/mca-presentation/scripts/)
+
+---
+
+## MCA Project Documentation
+
+- [Final Corrected Project Report (DOCX, 76 pages)](docs/mca-report/Tamil_Handwritten_OCR_Mini_Project_Report_Final_v2.docx)
+- [Final Corrected Project Report (PDF, 76 pages)](docs/mca-report/Tamil_Handwritten_OCR_Mini_Project_Report_Final_v2.pdf)
+- [Documentation Quality Report (v2)](docs/mca-report/DOCUMENTATION_QUALITY_REPORT_v2.md)
+- [Documentation Correction Audit](docs/mca-report/DOCUMENTATION_CORRECTION_AUDIT.md)
