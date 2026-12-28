@@ -1,0 +1,35 @@
+[Scene 01 - Opening Title]
+கையால் எழுதப்பட்ட தமிழ் ஆவணங்களில் மதிப்புமிக்க தகவல்கள் உள்ளன. ஆனால், அவற்றை editable digital text ஆக மாற்றுவது சவாலான செயல். கையால் எழுதப்பட்ட தமிழை அடையாளம் கண்டு, Unicode text ஆக மாற்றும் system ஒன்றை எங்கள் project அறிமுகப்படுத்துகிறது.
+
+[Scene 02 - The Problem]
+வழக்கமாக கையால் எழுதியதை manual ஆக type செய்வது அதிக நேரமும் உழைப்பும் எடுக்கும். இதை automate செய்ய, எங்கள் system image processing மற்றும் deep learning அடிப்படையிலான OCR தொழில்நுட்பத்தை பயன்படுத்துகிறது.
+
+[Scene 03 - Step 01: User Input]
+முதலில், user தனது கையால் எழுதப்பட்ட தமிழ் image ஐ web interface வழியாக upload செய்கிறார். இது 10 MB வரை உள்ள PNG, JPG, JPEG, மற்றும் BMP formats ஐ support செய்கிறது. மேலும், non-blocking pre-flight quality check உடனே நடைபெறுகிறது.
+
+[Scene 04 - Backend Receives the Image]
+Image upload ஆனதும், frontend அந்த request ஐ document OCR API endpoint மூலம் Python Flask backend க்கு அனுப்புகிறது. Backend அந்த file ஐ validate செய்து, high-resolution scans ஐ பாதுகாப்பாக downscale செய்து, OCR workflow ஐ தொடங்குகிறது.
+
+[Scene 05 - Step 02: Image Processing & Segmentation]
+அடையாளம் காணும் முன், image ஆனது Otsu adaptive binarization, notebook ruling-line removal, மற்றும் border artifact filtering வழியாக செல்கிறது. பின்னர், horizontal projection profile மூலம் text lines பிரிக்கப்பட்டு, adaptive vertical projection மூலம் தனித்தனி word crops எடுக்கப்படுகின்றன.
+
+[Scene 06 - Step 03: TamilCRNN Neural Network]
+இந்த system இன் மையமாக TamilCRNN model உள்ளது. 4-stage CNN அடுக்கு visual features ஐ பிரித்தெடுத்து, height ஐ 64 இலிருந்து 1 ஆக குறைக்கிறது. Linear projection க்குப் பிறகு, 2-layer BiLSTM எழுத்து வடிவங்களை context உடன் பகுப்பாய்வு செய்கிறது. Character-by-character segmentation இல்லாமலேயே, CTC output layer 73 token probabilities ஐ கணிக்கிறது.
+
+[Scene 07 - Step 04: CTC Decoding]
+Model ஒவ்வொரு time step இலும் frame-level predictions ஐ உருவாக்குகிறது. Greedy CTC decoder, ஒவ்வொரு step இலும் அதிக probability உள்ள token ஐ தேர்ந்தெடுத்து, தொடர்ந்து வரும் duplicate எழுத்துக்களை இணைத்து, blank symbols ஐ நீக்கி, இறுதி character sequence ஐ உருவாக்குகிறது.
+
+[Scene 08 - Step 05: Tamil Unicode Conversion]
+அடையாளம் காணப்பட்ட token IDs, 73-token vocabulary மூலம் நேரடியாக தமிழ் Unicode எழுத்துக்களாக மாற்றப்படுகின்றன. Post-processing மூலம் தனித்த combining marks இணைக்கப்படுகின்றன, தவறான virama வரிசைகள் சரிசெய்யப்படுகின்றன, Unicode NFC normalization செய்யப்படுகிறது, மற்றும் தேவையான இடங்களில் sentence punctuation மீட்டமைக்கப்படுகிறது.
+
+[Scene 09 - Step 06: Final Editable Output]
+இறுதியாக, கண்டறியப்பட்ட தமிழ் text, frontend க்கு அனுப்பப்பட்டு, live line, word, மற்றும் character counts உடன் காட்டப்படுகிறது. உள்ளிடப்பட்ட Noto Sans Tamil font உதவியுடன், user நேரடியாக browser இலேயே இந்த Unicode output ஐ edit செய்யலாம்.
+
+[Scene 10 - Export Functionality]
+User இந்த text ஐ copy செய்யலாம், அல்லது மூன்று A4 document formats இல் export செய்யலாம். அவை: UTF-8 plain TXT, complex-script தமிழ் typography கொண்ட Microsoft Word DOCX, மற்றும் embedded தமிழ் glyphs கொண்ட paginated vector PDF ஆகும்.
+
+[Scene 11 - Complete System Architecture]
+Image processing, page மற்றும் word segmentation, TamilCRNN deep learning recognition, CTC decoding, மற்றும் தமிழ் Unicode normalization ஆகியவற்றை இணைப்பதன் மூலம், இந்த முழு workflow உம் கையால் எழுதப்பட்ட தமிழ் ஆவணங்களை editable digital text ஆக மாற்றுகிறது. இது Windows இல் முழுமையாக offline இல் இயங்குகிறது.
+
+[Scene 12 - Closing]
+Deep learning தொழில்நுட்பம், கையால் எழுதப்பட்ட தமிழ் ஆவணங்களுக்கும் digital text க்கும் இடையிலான இடைவெளியை குறைக்க உதவுகிறது என்பதை எங்கள் project நிரூபிக்கிறது. இதனால் தமிழ் உள்ளடக்கத்தை எளிதாக அணுகவும், edit செய்யவும், பாதுகாக்கவும் முடியும்.
