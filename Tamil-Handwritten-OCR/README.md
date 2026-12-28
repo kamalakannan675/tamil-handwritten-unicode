@@ -263,3 +263,12 @@ See [docs/PROJECT_LIMITATIONS.md](docs/PROJECT_LIMITATIONS.md) for the complete 
 - [Revised Project Report v3 (PDF, 84 pages)](docs/mca-report-v3/Tamil_Handwritten_OCR_Mini_Project_Report_Final_v3.pdf)
 - [Documentation Quality Report (v3)](docs/mca-report-v3/DOCUMENTATION_QUALITY_REPORT_v3.md)
 - [Documentation Correction Audit (v3)](docs/mca-report-v3/DOCUMENTATION_CORRECTION_AUDIT_v3.md)
+
+---
+
+## MCA Project Documentation — V4
+
+- [Corrected Project Report v4 (DOCX, 84 pages)](docs/mca-report-v4/Tamil_Handwritten_OCR_Mini_Project_Report_Final_v4.docx)
+- [Corrected Project Report v4 (PDF, 84 pages)](docs/mca-report-v4/Tamil_Handwritten_OCR_Mini_Project_Report_Final_v4.pdf)
+- [Documentation Quality Report (v4)](docs/mca-report-v4/DOCUMENTATION_QUALITY_REPORT_v4.md)
+- [Documentation Correction Audit (v4)](docs/mca-report-v4/DOCUMENTATION_CORRECTION_AUDIT_v4.md)
